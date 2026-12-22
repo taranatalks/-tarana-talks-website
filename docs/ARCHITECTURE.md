@@ -1,0 +1,60 @@
+# How the content system works
+
+```
+Dashboard (src/admin)                          Public pages
+  forms from schemas.js                          listings, templates, featured, related, filters
+        |                                              ^
+        v                                              |
+  storage interface  ----------------------->  resolve.js  (ids become names, people, images)
+   |- demoRepository      this browser only
+   |- supabaseRepository  database, sign-in, files
+```
+
+## Where things are
+
+| File | Purpose |
+|---|---|
+| `src/content/model.js` | Collections, how they relate, and which fields are database columns |
+| `src/content/resolve.js` | Turns records into what pages show, and leaves out drafts |
+| `src/content/ContentProvider.jsx` | Loads the catalogue and shares it with every page |
+| `src/content/repositories/` | The two storage versions. Both offer `loadAll`, `save`, `remove`, `uploadImage`, `removeImage` |
+| `src/content/seed.json` | Starter catalogue. Used only until a backend is connected |
+| `src/admin/schemas.js` | Every dashboard form |
+| `src/admin/validate.js` | Rules that stop a save, and the "To finish" suggestions |
+| `src/templates/layouts.js` | Section order for each page type |
+| `src/templates/sections/index.jsx` | The sections themselves |
+| `supabase/schema.sql` | Tables, access rules and storage |
+
+## Data
+
+`categories`, `instructors` and `media` are shared. `ebooks`, `courses` and `liveClasses` point to them by id. `batches` belong to a live class. Every record has a unique id, and slugs are unique within their type.
+
+Fields used for filtering, linking or money are real database columns. Everything else about a product is kept in one flexible `details` column, so new page content does not need a database change.
+
+## Changing the templates (next stage)
+
+**Reorder or remove a section:** edit its list in `layouts.js`. Every page of that type changes.
+
+**Add a field and show it:**
+
+1. Add one line to the form in `schemas.js`.
+2. Write a section in `templates/sections/index.jsx` that uses `item.yourField`.
+3. Place its key in `layouts.js`.
+
+A section with no content leaves itself out, so older products keep working.
+
+## Status
+
+| | Feature |
+|---|---|
+| **Working now** | Public pages driven by shared data. Templates, filters, featured, related items. All dashboard screens: add, edit, duplicate, delete, publish, feature, reorder, preview, validation |
+| **Demo data only** | Saving and image uploads before a backend is connected. Kept in one browser, with no sign-in |
+| **Needs your Supabase project** | Sign-in, permanent saving, permanent images, changes visible to all visitors. The code and database rules are written and tested locally against the real schema, but not yet against a live Supabase project |
+| **Not built** | Payments and file delivery, learner accounts, seat counting, more than one admin role |
+
+## Known limits
+
+- The public site loads the whole published catalogue at once. That is fine for hundreds of products. With thousands, add server-side paging in `publicApi.js`.
+- If two admins edit the same item at once, the last save wins.
+- Image links inside eBook previews are checked by the dashboard, not by the database.
+- The WhatsApp number, social links and legal text are still in the code (`src/data/site.js`, `src/pages/LegalPage.jsx`).

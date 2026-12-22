@@ -1,0 +1,54 @@
+# Using the dashboard
+
+Open `/admin` on your website, or the small lock beside the copyright line in the footer.
+To remove the lock, set `showAdminLink: false` in `src/data/site.js`.
+
+| I want to | Do this |
+|---|---|
+| Add an eBook, course or class | Choose the section, then **Add**. Only a title and slug are required |
+| Put it on the website | **Publish**. **Save draft** keeps it private |
+| Take it off the website | **Unpublish**, or use the switch in the list. Nothing is lost |
+| See a page before publishing | Save, then **Preview page** |
+| Show it on the homepage | Turn on **Featured on the homepage**. The homepage shows the newest four eBooks, four courses and two classes that are featured |
+| Change a cover | Open the item, then **Replace** under the image, then save |
+| Make a similar product | Use the copy icon in the list. The copy starts as a draft |
+| Add a new instrument | **Settings**, then **Add category** |
+| Add a teacher | **Instructors**, then **Add instructor** |
+
+## Live classes and batches
+
+A **live class** is the page: what is taught, by whom, and its images.
+A **batch** is one group within it: days, time, time zone, price, places and enrolment link.
+
+- *Beginner Flute* on Monday, Wednesday and Friday, plus a second group on Saturday: one class with two batches.
+- *One-on-One Flute* and *Weekend Flute Workshop*: separate classes, because the page content differs.
+
+Each batch is published separately and can have its own instructor, level and image.
+When a class has more than one published batch, visitors choose between them on its page.
+Full batches and waiting lists send visitors to WhatsApp instead of the payment link.
+
+## Images
+
+JPG, PNG or WebP, up to 15 MB. A smaller copy is made for the website and your original is kept.
+Images are never stretched. If the shape differs from the frame, the edges are cropped as the
+preview shows. Choose **Show the whole image** to avoid cropping.
+
+| Image | Shape | Suggested size |
+|---|---|---|
+| eBook cover | 3:4 | 1200 x 1600 px |
+| Course cover | 16:10 | 1600 x 1000 px |
+| Class or batch | 4:3 | 1600 x 1200 px |
+| Instructor | 1:1 | 800 x 800 px |
+
+An eBook cover can be shown as a 3D book or exactly as uploaded.
+Removing an image from a product leaves it in **Settings > Image library**, where unused images can be deleted.
+
+## Deleting
+
+You are asked to confirm, and told what else is affected. Deleting a class deletes its batches.
+An instructor or category that is still in use cannot be deleted until its items use another one.
+
+## Demo mode
+
+Until the backend is connected, `npm run dev` offers a demo dashboard. It has no password, and
+everything you change stays in that one browser. **Do not enter real work in it.**
