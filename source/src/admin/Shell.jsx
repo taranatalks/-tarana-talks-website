@@ -1,0 +1,58 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { BookOpen, CircleCheck, CircleAlert, ExternalLink, LayoutDashboard, LogOut, Menu, MonitorPlay, Settings as Cog, Users, Video, X } from 'lucide-react'
+import Logo from '../components/Logo.jsx'
+import Button from '../components/Button.jsx'
+import { useAdmin } from './AdminContext.jsx'
+
+const links = [
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/admin/ebooks', label: 'eBooks', icon: BookOpen },
+  { to: '/admin/courses', label: 'Courses', icon: MonitorPlay },
+  { to: '/admin/live-classes', label: 'Live Classes', icon: Video },
+  { to: '/admin/instructors', label: 'Instructors', icon: Users },
+  { to: '/admin/settings', label: 'Settings', icon: Cog },
+]
+
+export default function Shell() {
+  const { mode, user, signOut, notice, closeNotice, status, reload } = useAdmin()
+  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => { setOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
+
+  return (
+    <div className={`admin admin-shell ${open ? 'is-menu-open' : ''}`}>
+      <aside className="side">
+        <div className="side__top">
+          <Link to="/admin" aria-label="Dashboard overview"><Logo tone="white" height={38} /></Link>
+          <button type="button" className="icon-btn side__toggle" aria-expanded={open} aria-controls="admin-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
+        </div>
+        <div className="side__menu" id="admin-menu">
+          <nav aria-label="Dashboard">
+            <ul>{links.map(({ to, label, icon: Icon, end }) => <li key={to}><NavLink to={to} end={end}><Icon size={19} aria-hidden="true" />{label}</NavLink></li>)}</ul>
+          </nav>
+          <ul className="side__end">
+            <li><Link to="/"><ExternalLink size={19} aria-hidden="true" />View website</Link></li>
+            <li><button type="button" onClick={signOut}><LogOut size={19} aria-hidden="true" />{mode === 'demo' ? 'Leave demo' : 'Log out'}</button></li>
+            {user && <li className="side__user">{user.email}</li>}
+          </ul>
+        </div>
+      </aside>
+      <main className="admin-main" id="main">
+        {mode === 'demo' && <p className="demo-note"><strong>Demo mode.</strong> Changes are saved in this browser only. Visitors will not see them.</p>}
+        {status === 'loading' && <p role="status" className="loading">Loading your catalogue</p>}
+        {status === 'error' && <div className="panel" role="alert"><h2>Your catalogue could not be loaded</h2><p>Check your connection, then try again.</p><Button onClick={reload}>Try again</Button></div>}
+        {status === 'ready' && <Outlet />}
+      </main>
+      <div className="notices" aria-live="polite">
+        {notice && (
+          <p className={`notice notice--${notice.tone}`}>
+            {notice.tone === 'error' ? <CircleAlert size={20} aria-hidden="true" /> : <CircleCheck size={20} aria-hidden="true" />}
+            <span>{notice.text}</span>
+            <button type="button" className="icon-btn" onClick={closeNotice} aria-label="Dismiss"><X size={16} /></button>
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}

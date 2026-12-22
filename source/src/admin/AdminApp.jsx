@@ -1,0 +1,79 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { mode } from '../content/repositories/config.js'
+import { AdminProvider } from './AdminContext.jsx'
+import SignIn from './SignIn.jsx'
+import Shell from './Shell.jsx'
+import Overview from './Overview.jsx'
+import ItemList from './ItemList.jsx'
+import Editor from './Editor.jsx'
+import Settings from './Settings.jsx'
+import DraftPreview from './DraftPreview.jsx'
+import './admin.css'
+
+const loadBackend = () => import('../content/repositories/supabaseRepository.js')
+const loadDemo = () => import('../content/repositories/demoRepository.js')
+
+/**
+ * Entry point for /admin. This gate only decides which screen to show.
+ * The protection is on the server: without a valid admin session, the database
+ * refuses every change and never returns drafts.
+ */
+export default function AdminApp() {
+  const [session, setSession] = useState({ status: mode === 'backend' ? 'checking' : 'signed-out' })
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    document.title = 'Dashboard | Tarana Talks'
+    let tag = document.head.querySelector('meta[name="robots"]')
+    if (!tag) { tag = document.createElement('meta'); tag.name = 'robots'; document.head.append(tag) }
+    tag.content = 'noindex, nofollow'
+  }, [])
+
+  useEffect(() => {
+    if (mode !== 'backend') return
+    let stop = () => {}
+    let active = true
+    loadBackend().then(async ({ supabaseAuth, supabaseRepository }) => {
+      if (!active) return
+      stop = supabaseAuth.onSignedOut(() => setSession({ status: 'signed-out' }))
+      const user = await supabaseAuth.getUser()
+      if (active) setSession(user ? { status: 'signed-in', user, repository: supabaseRepository } : { status: 'signed-out' })
+    }).catch((error) => active && setSession({ status: 'signed-out', error: error.message }))
+    return () => { active = false; stop() }
+  }, [])
+
+  const signIn = async (email, password) => {
+    const { supabaseAuth, supabaseRepository } = await loadBackend()
+    const user = await supabaseAuth.signIn(email, password)
+    setSession({ status: 'signed-in', user, repository: supabaseRepository })
+  }
+  const openDemo = async () => {
+    const { demoRepository } = await loadDemo()
+    setSession({ status: 'signed-in', user: null, repository: demoRepository })
+  }
+  const signOut = useCallback(async () => {
+    if (mode === 'backend') await (await loadBackend()).supabaseAuth.signOut()
+    setSession({ status: 'signed-out' })
+    navigate('/admin', { replace: true })
+  }, [navigate])
+
+  if (session.status === 'checking') return <div className="admin admin-wait" role="status">Checking your session</div>
+  if (session.status !== 'signed-in') return <SignIn mode={mode} initialError={session.error} onSignIn={signIn} onOpenDemo={openDemo} />
+
+  return (
+    <AdminProvider repository={session.repository} user={session.user} onSignOut={signOut}>
+      <Routes>
+        <Route path="preview/:path/:id/:batchId?" element={<DraftPreview />} />
+        <Route element={<Shell />}>
+          <Route index element={<Overview />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="live-classes/:classId/batches/:id" element={<Editor collection="batches" />} />
+          <Route path=":path" element={<ItemList />} />
+          <Route path=":path/:id" element={<Editor />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Route>
+      </Routes>
+    </AdminProvider>
+  )
+}

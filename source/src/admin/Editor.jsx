@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router-dom'
+import { ChevronLeft, Eye, Trash2 } from 'lucide-react'
+import Button from '../components/Button.jsx'
+import Field from './Fields.jsx'
+import DeleteDialog from './DeleteDialog.jsx'
+import { BatchList } from './ItemList.jsx'
+import { ConfirmDialog, StatusBadge } from './ui.jsx'
+import { useAdmin } from './AdminContext.jsx'
+import { byPath, nameOf, schemas } from './schemas.js'
+import { suggestions, tidy, validate } from './validate.js'
+import { slugify } from '../content/model.js'
+
+/** One editor for every collection. What it shows comes from schemas.js. */
+export default function Editor({ collection: fixed }) {
+  const { path, id, classId } = useParams()
+  const { content } = useAdmin()
+  const collection = fixed || byPath(path)
+  const record = id === 'new' ? null : content[collection]?.find((r) => r.id === id)
+  const parent = classId && content.liveClasses.find((c) => c.id === classId)
+  if (!collection || (classId && !parent)) return <Navigate to="/admin" replace />
+  if (id !== 'new' && !record) {
+    return <div className="panel panel--empty"><h1>This {schemas[collection].one} no longer exists</h1><Button to={`/admin/${schemas[collection].path}`} variant="outline">Back to the list</Button></div>
+  }
+  return <Form key={`${collection}-${id}`} collection={collection} record={record} parent={parent} />
+}
+
+function Form({ collection, record, parent }) {
+  const schema = schemas[collection]
+  const { content, save, notify, closeNotice } = useAdmin()
+  const navigate = useNavigate()
+  const initial = useMemo(() => record || { ...structuredClone(schema.blank), ...(schema.publishable && { status: 'draft' }), ...(schema.featurable && { featured: false }), ...(parent && { classId: parent.id }) }, []) // eslint-disable-line
+  const [form, setForm] = useState(initial)
+  const [dirty, setDirty] = useState(false)
+  const [errors, setErrors] = useState({})
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [deleting, setDeleting] = useState(null)
+  const slugTouched = useRef(Boolean(record))
+  const leaving = useRef(false)
+
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  const set = (key, value) => {
+    setDirty(true)
+    setErrors(({ [key]: _, ...rest }) => rest)
+    setForm((f) => {
+      const next = { ...f, [key]: value }
+      const slugField = schema.groups[0].fields.find((x) => x.type === 'slug')
+      if (key === 'slug') slugTouched.current = true
+      if (key === slugField?.from && !slugTouched.current) next.slug = slugify(value)
+      // A price you typed yourself is no longer a sample.
+      if (key === 'price' && f.placeholders) next.placeholders = f.placeholders.filter((p) => p !== 'price')
+      if (['days', 'startTime'].includes(key) && f.placeholders) next.placeholders = f.placeholders.filter((p) => p !== 'schedule')
+      return next
+    })
+  }
+
+  const listPath = parent ? `/admin/live-classes/${parent.id}` : `/admin/${schema.path}`
+  const submit = async (status) => {
+    const clean = tidy(collection, { ...form, ...(status && { status }) })
+    const found = validate(collection, clean, content)
+    setErrors(found)
+    setProblem('')
+    const first = Object.keys(found)[0]
+    if (first) {
+      setProblem(Object.keys(found).length === 1 ? 'One field needs attention.' : `${Object.keys(found).length} fields need attention.`)
+      document.querySelector(`[data-field="${first}"]`)?.focus()
+      return
+    }
+    setBusy(true)
+    closeNotice()
+    try {
+      const saved = await save(collection, clean)
+      setForm(saved)
+      setDirty(false)
+      const live = saved.status === 'published'
+      notify(!schema.publishable ? `${nameOf(collection, saved)} is saved` : live ? `${saved.title} is saved and on the website` : `${saved.title} is saved as a draft`)
+      if (!record) {
+        leaving.current = true
+        navigate(parent ? `${listPath}/batches/${saved.id}` : `${listPath}/${saved.id}`, { replace: true })
+      }
+    } catch (error) { setProblem(error.message) }
+    setBusy(false)
+  }
+
+  const drawGroup = (g) => (!g.when || g.when(form)) && (
+    <section className="panel" key={g.title}>
+      <h2>{g.title}</h2>
+      <div className="fields">
+        {g.fields.map((f) => <Field key={f.key} field={f} collection={collection} record={form} value={form[f.key]} error={errors[f.key]} onChange={(v) => set(f.key, v)} />)}
+      </div>
+    </section>
+  )
+  const live = form.status === 'published'
+  const tips = suggestions(collection, form, content)
+  const previewTo = record && schema.publishable && (parent ? `/admin/preview/live-classes/${parent.id}/${record.id}` : `/admin/preview/${schema.path}/${record.id}`)
+
+  return (
+    <form className="editor" noValidate onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <div className="editor__head">
+        <Link to={listPath} className="back"><ChevronLeft size={18} aria-hidden="true" />{parent ? parent.title : schema.label}</Link>
+        <h1>{record ? nameOf(collection, form) : `Add ${/^[aeiou]/i.test(schema.one) ? 'an' : 'a'} ${schema.one}`}</h1>
+      </div>
+      <div className="editor__body">
+        <div className="editor__main">
+          {schema.groups.filter((g) => !g.side).map(drawGroup)}
+          {collection === 'liveClasses' && (
+            <section className="panel">
+              <h2>Batches</h2>
+              <p className="panel__text">Each batch has its own days, time, price, places and enrolment link, and can be published separately.</p>
+              {record ? <BatchList parent={record} onDelete={(r) => setDeleting({ collection: 'batches', record: r })} /> : <p className="field__help">Save this class first, then add its batches here.</p>}
+            </section>
+          )}
+        </div>
+        <div className="editor__side">
+          <section className="panel panel--save">
+            {schema.publishable && <div className="save-status"><h2>Status</h2><StatusBadge status={form.status} /></div>}
+            {schema.featurable && <button type="button" className="switch" role="switch" aria-checked={!!form.featured} onClick={() => set('featured', !form.featured)}><i aria-hidden="true" /><span>Featured on the homepage</span></button>}
+            {problem && <p className="field__error" role="alert">{problem}</p>}
+            <div className="save-buttons">
+              {!schema.publishable && <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving' : 'Save'}</button>}
+              {schema.publishable && live && <><button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving' : 'Save changes'}</button><Button variant="outline" disabled={busy} onClick={() => submit('draft')}>Unpublish</Button></>}
+              {schema.publishable && !live && <><Button variant="accent" disabled={busy} onClick={() => submit('published')}>{busy ? 'Saving' : 'Publish'}</Button><button type="submit" className="btn btn--outline" disabled={busy}>Save draft</button></>}
+            </div>
+            <p className="field__help" aria-live="polite">{dirty ? 'You have unsaved changes.' : record ? 'All changes are saved.' : 'Only the title and slug are required.'}</p>
+            {record && (
+              <div className="save-links">
+                {previewTo && <Link to={previewTo} className="link-btn"><Eye size={16} aria-hidden="true" />Preview page</Link>}
+                <button type="button" className="link-btn link-btn--danger" onClick={() => setDeleting({ collection, record })}><Trash2 size={16} aria-hidden="true" />Delete</button>
+              </div>
+            )}
+          </section>
+          {schema.publishable && tips.length > 0 && <section className="panel"><h2>To finish</h2><ul className="tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul></section>}
+          {schema.groups.filter((g) => g.side).map(drawGroup)}
+        </div>
+      </div>
+      {deleting && <DeleteDialog {...deleting} onClose={() => setDeleting(null)} onDeleted={() => { if (deleting.record.id === record?.id) { leaving.current = true; navigate(listPath, { replace: true }) } }} />}
+      {blocker.state === 'blocked' && (
+        <ConfirmDialog title="Leave without saving?" confirm="Leave" onConfirm={() => blocker.proceed()} onClose={() => blocker.state === 'blocked' && blocker.reset()}>
+          <p>Your changes to {record ? nameOf(collection, form) : `this ${schema.one}`} will be lost.</p>
+        </ConfirmDialog>
+      )}
+    </form>
+  )
+}

@@ -7,7 +7,7 @@ Your website files can stay on the host they are on now.
 ## Set it up
 
 1. **Create a project** at supabase.com. Choose the region nearest your visitors.
-2. **Create the tables.** In the SQL editor, run `supabase/schema.sql`, then `supabase/seed.sql` for the starter catalogue.
+2. **Create the tables.** In the SQL editor, run `supabase/setup.sql`. It creates the tables, access rules and starter catalogue.
 3. **Close public sign-up.** In the Authentication settings, turn off new user sign-ups.
 4. **Create your admin account.** Under Authentication > Users, add a user with your email and a long, unique password. Then run this in the SQL editor with your email:
 
@@ -16,8 +16,8 @@ Your website files can stay on the host they are on now.
    select id from auth.users where email = 'you@example.com';
    ```
 
-5. **Connect the website.** Copy `.env.example` to `.env.local` and fill in the project URL and the *publishable* key from the project's API key settings. On your host or in GitHub Actions, set the same two values as build variables.
-6. **Build and publish** with `npm run build`.
+5. **Connect the website.** Put the project URL and the *publishable* key in `source/.env.production`. Both are public by design.
+6. **Save the change to `main` on GitHub.** The site rebuilds itself in a few minutes.
 
 Sign in at `/admin`, change one description, and check it in a private window.
 
@@ -38,8 +38,8 @@ GitHub Pages only serves files. It cannot check a password, write to a database 
 
 Two limits remain:
 
-- GitHub's [published limits](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) say Pages is not intended or allowed as free hosting for an online business or e-commerce site. For selling, plan a move to a static host that permits commercial use. The same `dist/` folder works on any of them. Check each plan's terms.
-- A product added after the last build opens normally for visitors, but its first load is served through `404.html`. Search engines may skip it and shared links show no title or picture until the next build. Build again after adding products. `docs/examples/deploy-github-pages.yml` does this daily.
+- GitHub's [published limits](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) say Pages is not intended or allowed as free hosting for an online business or e-commerce site. For selling, plan a move to a static host that permits commercial use. The built files work on any of them. Check each plan's terms.
+- A product added after the last build opens normally for visitors, but its first load is served through `404.html`. Search engines may skip it and shared links show no title or picture until the next build. `.github/workflows/build.yml` rebuilds the site daily. To do it sooner, use Actions > Build website > Run workflow.
 
 ## Costs to expect
 

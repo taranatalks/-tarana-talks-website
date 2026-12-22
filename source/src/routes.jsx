@@ -1,0 +1,35 @@
+import { lazy, Suspense } from 'react'
+import Layout from './components/Layout.jsx'
+import HomePage from './pages/HomePage.jsx'
+import EbooksPage from './pages/EbooksPage.jsx'
+import CoursesPage from './pages/CoursesPage.jsx'
+import LiveClassesPage from './pages/LiveClassesPage.jsx'
+import PartnerPage from './pages/PartnerPage.jsx'
+import LegalPage from './pages/LegalPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import { EbookPage, CoursePage, LiveClassPage, InstructorPage } from './pages/DetailPages.jsx'
+
+// Downloaded only when /admin is opened, so visitors never load it.
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
+
+export const routes = [
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/ebooks', element: <EbooksPage /> },
+      { path: '/ebooks/:slug', element: <EbookPage /> },
+      { path: '/courses', element: <CoursesPage /> },
+      { path: '/courses/:slug', element: <CoursePage /> },
+      { path: '/live-classes', element: <LiveClassesPage /> },
+      { path: '/live-classes/:slug', element: <LiveClassPage /> },
+      { path: '/live-classes/:slug/:batch', element: <LiveClassPage /> },
+      { path: '/instructors/:slug', element: <InstructorPage /> },
+      { path: '/become-a-partner', element: <PartnerPage /> },
+      { path: '/privacy-policy', element: <LegalPage type="privacy" /> },
+      { path: '/terms', element: <LegalPage type="terms" /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  { path: '/admin/*', element: <Suspense fallback={null}><AdminApp /></Suspense> },
+]

@@ -1,0 +1,27 @@
+/** Converts between app records (camelCase) and database rows (snake_case + details). */
+import { collections } from '../model.js'
+
+const snake = (s) => s.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())
+const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase())
+const managed = new Set(['createdAt', 'updatedAt'])
+
+export function toRow(collection, record) {
+  const { fields } = collections[collection]
+  const row = {}
+  const details = {}
+  for (const [key, value] of Object.entries(record)) {
+    if (managed.has(key) || value === undefined) continue
+    if (fields.includes(key)) row[snake(key)] = value === '' ? null : value
+    else details[key] = value
+  }
+  if (collection !== 'categories' && collection !== 'media') row.details = details
+  return row
+}
+
+export function fromRow(collection, { details, ...row }, base = '') {
+  const record = { ...details }
+  for (const [key, value] of Object.entries(row)) record[camel(key)] = value
+  if (record.startTime) record.startTime = record.startTime.slice(0, 5)
+  if (collection === 'media' && record.path) record.url = `${base}/storage/v1/object/public/media/${record.path}`
+  return record
+}

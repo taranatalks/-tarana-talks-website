@@ -1,0 +1,51 @@
+/* DESIGN TOKENS. Change a value here and it changes across the whole website. */
+:root {
+  /* Brand */
+  --primary: #463561;
+  --secondary: #efecf4;
+  --accent: #dbad43;
+
+  /* Shades made from the brand colours */
+  --primary-deep: #33264a;
+  --primary-ink: #2a1f3d;
+  --lilac: #cdc3de;
+  --accent-hover: #e6bd5c;
+  --soft: #faf9fc;
+  --white: #ffffff;
+
+  /* Text */
+  --ink: #26222e;
+  --muted: #5f596b;
+  --on-dark: #ffffff;
+  --on-dark-muted: #d3cae1;
+  --line: #ddd7e6;
+  --line-dark: #6a5a85;
+
+  /* Type */
+  --font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-script: 'WindSong', cursive;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);
+  --text-h3: clamp(1.25rem, 0.4vw + 1.1rem, 1.5rem);
+  --text-h2: clamp(2rem, 2.6vw + 0.9rem, 3.375rem);
+  --text-h1: clamp(2.5rem, 4.4vw + 0.9rem, 4.75rem);
+
+  /* Space */
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section: clamp(4.5rem, 9vw, 8.5rem);
+  --gap: clamp(1.25rem, 2.2vw, 2rem);
+
+  /* Shape. The large curve on one corner comes from the flag in the logo. */
+  --radius: 6px;
+  --flag-sm: 4px 4px 16px 4px;
+  --flag: 6px 6px 56px 6px;
+  --flag-lg: 8px 8px clamp(64px, 9vw, 128px) 8px;
+
+  /* Depth */
+  --shadow-sm: 0 1px 2px rgb(51 38 74 / 0.06), 0 6px 18px rgb(51 38 74 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(51 38 74 / 0.06), 0 26px 50px -14px rgb(51 38 74 / 0.24);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --nav-height: 80px;
+}

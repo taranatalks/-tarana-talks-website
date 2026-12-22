@@ -1,0 +1,7 @@
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/windsong/latin-500.css';
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './sections.css';
+@import './detail.css';
