@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import Reveal from './Reveal.jsx'
-import { asset } from '../utils/links.js'
+import PartnerScene from './PartnerScene.jsx'
 
 /** The partnership section. `compact` is the shorter version used on listing pages. */
 export default function PartnerCta({ compact, title, text }) {
@@ -17,8 +17,9 @@ export default function PartnerCta({ compact, title, text }) {
             <WhatsAppButton>Become a Partner</WhatsAppButton>
             <Link className="text-link text-link--light" to="/become-a-partner">See how it works</Link>
           </div>
+          <p className="partner__note">It starts with a short chat on WhatsApp. There are no forms to fill in.</p>
         </Reveal>
-        <img className="partner__art" src={asset('/assets/scene/stage.webp')} alt="" width="1500" height="1300" loading="lazy" />
+        <div className="partner__art"><PartnerScene /></div>
       </div>
     </section>
   )

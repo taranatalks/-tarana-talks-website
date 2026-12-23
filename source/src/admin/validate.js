@@ -4,7 +4,7 @@ import { fieldsOf } from './schemas.js'
 /** Problems that stop a save, keyed by field. The database checks the same rules again. */
 export function validate(collection, record, content) {
   const errors = {}
-  for (const f of fieldsOf(collection)) {
+  for (const f of fieldsOf(collection, record)) {
     const v = record[f.key]
     const empty = v === undefined || v === null || v === '' || (typeof v === 'string' && !v.trim())
     if (f.required && empty) errors[f.key] = `Add ${f.type === 'slug' ? 'a URL slug' : `the ${f.label.startsWith('eBook') ? f.label : f.label.toLowerCase()}`}.`
@@ -15,6 +15,19 @@ export function validate(collection, record, content) {
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) errors[f.key] = 'Use lowercase letters, numbers and single hyphens only.'
       else if (content[collection].some((r) => r.slug === v && r.id !== record.id && (collection !== 'batches' || r.classId === record.classId))) errors[f.key] = 'Another item already uses this slug. Choose a different one.'
     }
+  }
+  if (record.offerOn) {
+    if (record.offerPrice == null) errors.offerPrice = 'Add the offer price, or switch the offer off.'
+    else if (record.price == null) errors.price = 'Add the regular price first.'
+    else if (Number(record.offerPrice) >= Number(record.price)) errors.offerPrice = 'The offer price must be lower than the regular price.'
+    // An offer that already ended may stay as it is. Only a new end has to lie ahead.
+    const before = content[collection]?.find((r) => r.id === record.id)
+    if (record.offerEndsAt && record.offerEndsAt !== before?.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.now()) errors.offerEndsAt = 'Choose an end that is still ahead.'
+  }
+  if (collection === 'pages') {
+    if (!record.title?.trim()) errors.title = 'This cannot be empty.'
+    if (record.upiId && !/^[\w.-]{2,}@[a-z][\w.-]*$/i.test(record.upiId)) errors.upiId = 'A UPI ID looks like name@bank.'
+    if (record.slug === 'payment-help' && !/^\+?[\d\s()-]{10,18}$/.test(record.whatsapp || '')) errors.whatsapp = 'Enter the full WhatsApp number, for example +91 98765 43210.'
   }
   if (collection === 'categories' && !errors.name && content.categories.some((c) => c.id !== record.id && c.name.toLowerCase() === record.name.trim().toLowerCase())) errors.name = 'This category already exists.'
   return errors
@@ -33,7 +46,11 @@ export function suggestions(collection, r, content) {
     if (r.price === null || r.price === undefined || r.price === '') list.push('Add a price')
   }
   if (collection === 'liveClasses' && r.id && !content.batches.some((b) => b.classId === r.id && b.status === 'published')) list.push('Publish at least one batch')
-  if (r.placeholders?.length) list.push(`Confirm sample details: ${r.placeholders.join(', ')}`)
+  if (r.offerOn && r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now()) list.push('This offer has ended. Set a new end or switch it off')
+  if (r.placeholders?.some((p) => p !== 'price')) list.push(`Confirm these, so visitors can see them: ${r.placeholders.filter((p) => p !== 'price').join(', ')}`)
+  if (collection === 'pages' && r.slug === 'payment-help' && !r.photoId) list.push('Upload your QR code')
+  if (collection === 'pages' && r.slug === 'payment-help' && !r.upiId) list.push('Add your UPI ID')
+  if (collection === 'pages' && r.slug !== 'payment-help' && !r.photoId) list.push('Add a photograph')
   return list
 }
 
@@ -54,5 +71,5 @@ export function tidy(collection, record) {
     }
     return out
   }
-  return clean(fieldsOf(collection), record)
+  return clean(fieldsOf(collection, record), record)
 }

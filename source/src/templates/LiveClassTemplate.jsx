@@ -14,10 +14,10 @@ export default function LiveClassTemplate({ item, batchSlug }) {
   const several = item.batches.length > 1
   const person = batch?.person || item.person
   // What the visitor pays for: the chosen batch, named so an enquiry is clear.
-  const offer = batch ? { ...batch, title: several ? `${item.title}, ${batch.title}` : item.title } : { ...item, price: null, paymentUrl: '' }
+  const offer = batch ? { ...batch, title: several ? `${item.title}, ${batch.title}` : item.title } : { ...item, price: null, offer: null, paymentUrl: '' }
   return (
     <DetailLayout
-      item={batch ? { ...item, placeholders: [...new Set([...(item.placeholders || []), ...(batch.placeholders || [])])] } : item}
+      item={item}
       offer={offer}
       parent={{ to: '/live-classes', label: 'Live Classes' }}
       tags={[classLabel(item), item.category, several && batch.title]}

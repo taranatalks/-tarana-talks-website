@@ -1,5 +1,4 @@
 import { InstructorPortrait } from '../components/InstructorCard.jsx'
-import { SampleNote } from '../components/Price.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import CourseCard from '../components/CourseCard.jsx'
@@ -26,7 +25,6 @@ export default function InstructorTemplate({ person }) {
             {person.role && <p className="detail-hero__by">{person.role}</p>}
             {(person.bio || person.shortBio || '').split(/\n{2,}/).filter(Boolean).map((p) => <p key={p}>{p}</p>)}
             {person.approach?.length > 0 && <><h2 className="profile__sub">Approach to teaching</h2><CheckList items={person.approach} /></>}
-            <SampleNote item={person} />
           </div>
         </div>
       </section>

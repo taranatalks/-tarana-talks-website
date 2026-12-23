@@ -11,10 +11,10 @@ export default function CourseCard({ item }) {
         <CoverImage item={item} />
       </Link>
       <div className="card__body">
-        <p className="card__meta">{item.level && <span className="level" data-level={item.level}>{item.level}</span>}{item.category && <span>{item.category}</span>}</p>
         <h3><Link to={to}>{item.title}</Link></h3>
         {item.person && <p className="card__by">with {item.person.name}</p>}
         <p className="card__text">{item.description}</p>
+        <p className="card__meta">{item.level && <span className="level" data-level={item.level}>{item.level}</span>}{item.category && <span>{item.category}</span>}</p>
         <div className="card__foot">
           <Price item={item} />
           <Button to={to} variant="outline" size="sm" aria-label={`Explore course: ${item.title}`}>Explore Course</Button>

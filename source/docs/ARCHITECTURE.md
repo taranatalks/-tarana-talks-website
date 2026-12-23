@@ -58,3 +58,11 @@ A section with no content leaves itself out, so older products keep working.
 - If two admins edit the same item at once, the last save wins.
 - Image links inside eBook previews are checked by the dashboard, not by the database.
 - The WhatsApp number, social links and legal text are still in the code (`src/data/site.js`, `src/pages/LegalPage.jsx`).
+
+## Visual scenes and motion
+
+- `HeroScene`, `PartnerScene` and `Book3D` use pre-rendered images and CSS, not a 3D engine. `hooks/useMotion.js` runs their movement only while they are on screen, and never with reduced motion.
+- `src/data/heroScene.json` and `partnerScene.json` place each layer, in percent.
+- `pages` holds one record each for `founder`, `payment-help` and `tribute`.
+- `content/resolve.js` hides details still marked as examples, and works out the current price.
+- The build puts a copy of the published catalogue in each page, so the first screen does not wait for the database.

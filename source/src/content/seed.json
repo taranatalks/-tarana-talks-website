@@ -243,7 +243,7 @@
         },
         {
           "q": "How will I receive the eBook?",
-          "a": "It is a digital PDF. Delivery details will be confirmed here once checkout is connected."
+          "a": "After payment, we email you a link to the PDF. It usually arrives within a few minutes."
         },
         {
           "q": "Do I need to read staff notation?",
@@ -366,12 +366,8 @@
           "a": "It helps, but it is not required. You should be able to play a basic scale in tune."
         },
         {
-          "q": "Which raags are included?",
-          "a": "The final list will be published here before launch. The preview shows Yaman and Bhupali."
-        },
-        {
           "q": "How will I receive the eBook?",
-          "a": "It is a digital PDF. Delivery details will be confirmed here once checkout is connected."
+          "a": "After payment, we email you a link to the PDF. It usually arrives within a few minutes."
         },
         {
           "q": "Does it include audio?",
@@ -516,8 +512,8 @@
           "a": "The first module explains sizes and scales. If you already own a bansuri, you can start with that."
         },
         {
-          "q": "How long will I have access?",
-          "a": "The access period will be confirmed here before the course opens for purchase."
+          "q": "How will I get the course?",
+          "a": "After payment, we email you a link to the video lessons. It usually arrives within a few minutes."
         },
         {
           "q": "Can I ask questions?",
@@ -668,8 +664,8 @@
           "a": "The course follows the Hindustani approach to the bansuri."
         },
         {
-          "q": "How long will I have access?",
-          "a": "The access period will be confirmed here before the course opens for purchase."
+          "q": "How will I get the course?",
+          "a": "After payment, we email you a link to the video lessons. It usually arrives within a few minutes."
         },
         {
           "q": "Will I get feedback on my playing?",
@@ -759,10 +755,6 @@
         {
           "q": "Can a complete beginner join?",
           "a": "Yes. Tell us your experience on WhatsApp so we can suggest the right batch."
-        },
-        {
-          "q": "What if I miss a class?",
-          "a": "The policy on recordings and missed classes will be confirmed here before the batch opens."
         },
         {
           "q": "Are individual classes available?",
@@ -930,6 +922,77 @@
       "name": "group-flute-classes.webp",
       "createdAt": "2026-12-22T11:44:00Z",
       "updatedAt": "2026-12-22T11:44:00Z"
+    }
+  ],
+  "pages": [
+    {
+      "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a01",
+      "slug": "founder",
+      "title": "Prateek Jha",
+      "photoId": null,
+      "createdAt": "2026-12-24T00:00:00Z",
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "signature": "by Prateek Jha",
+      "role": "Founder of Tarana Talks",
+      "headline": "Music is learned one honest note at a time.",
+      "intro": "Prateek Jha is a flute player and the founder of Tarana Talks. He creates the flute eBooks, courses and live classes on this website.",
+      "storyTitle": "Why Tarana Talks began",
+      "story": "Tarana Talks began with a simple wish: that anyone who wants to learn music should be able to find a clear place to start.\n\nGood teaching has an order to it. You hear a note, you play it, and someone helps you hear the difference. This website is an attempt to keep that order, whether you are reading an eBook, following a course or learning live.",
+      "visionTitle": "A vision for music education",
+      "vision": "Learning music should not depend on where you live or whom you know. It should be possible to study seriously, at your own pace, with teachers who care how you sound.",
+      "mission": "To bring musicians who teach and people who want to learn into one place, and to keep the material clear, practical and honest.",
+      "philosophyTitle": "What we believe",
+      "philosophy": [
+        {
+          "title": "Tone before speed",
+          "detail": "A slow, steady note teaches more than a fast phrase played without listening."
+        },
+        {
+          "title": "A little, every day",
+          "detail": "Short and regular practice goes further than one long session a week."
+        },
+        {
+          "title": "Tradition, made approachable",
+          "detail": "Raag and alankaar are explained in plain words, without making them smaller than they are."
+        }
+      ],
+      "closing": "Thank you for being here. Whatever you play, and wherever you are starting from, I hope you find something here worth practising today."
+    },
+    {
+      "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a02",
+      "slug": "payment-help",
+      "title": "Having Payment Issues?",
+      "photoId": null,
+      "createdAt": "2026-12-24T00:00:00Z",
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "buttonOn": true,
+      "manualOn": true,
+      "upiId": "",
+      "upiName": "Tarana Talks",
+      "whatsapp": "+91 87092 68496",
+      "email": "contact@taranatalks.com",
+      "intro": "Did a payment fail, or did the payment window not open? You can try again, or pay by UPI here and we will confirm it for you.",
+      "instructions": [
+        "Scan the QR code, or copy the UPI ID into Google Pay, PhonePe or any UPI app.",
+        "Pay the exact price shown on the product page.",
+        "Take a screenshot that shows the UPI transaction ID.",
+        "Send it to us on WhatsApp with your name, email and the product you want."
+      ]
+    },
+    {
+      "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a03",
+      "slug": "tribute",
+      "title": "Pandit Ravi Shankar",
+      "photoId": null,
+      "createdAt": "2026-12-24T00:00:00Z",
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "on": true,
+      "role": "Legendary sitar maestro",
+      "years": "1920 to 2012",
+      "quote": "We follow the traditional teaching that sound is God – Nada Brahma.",
+      "source": "On Appreciation of Indian Classical Music",
+      "sourceUrl": "https://www.ravishankar.org/music",
+      "photoCredit": ""
     }
   ]
 }

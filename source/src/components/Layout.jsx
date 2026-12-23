@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
+import PaymentHelp from './PaymentHelp.jsx'
 import { rememberSource } from '../utils/shop.js'
 import { metaFor, pagesFor } from '../utils/seo.js'
 import { useContent } from '../content/ContentProvider.jsx'
@@ -23,8 +24,8 @@ export default function Layout() {
   const pages = useMemo(() => pagesFor(content), [content])
 
   useEffect(() => {
-    if (content.status === 'loading') return
     const meta = metaFor(pathname, pages)
+    if (content.status === 'loading' && !meta.found) return
     document.title = meta.title
     setMeta('name', 'description', meta.description)
     setMeta('property', 'og:title', meta.title)
@@ -50,6 +51,7 @@ export default function Layout() {
       <Navbar />
       <main id="main" tabIndex={-1}><Outlet /></main>
       <Footer />
+      <PaymentHelp />
     </>
   )
 }

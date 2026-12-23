@@ -2,6 +2,7 @@ import WhatsAppButton from '../components/WhatsAppButton.jsx'
 import CtaSection from '../components/CtaSection.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import Script from '../components/Script.jsx'
+import PartnerScene from '../components/PartnerScene.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { asset } from '../utils/links.js'
 
@@ -51,7 +52,7 @@ export default function PartnerPage() {
               }}>How it works</a>
             </div>
           </div>
-          <img className="partner__art" src={asset('/assets/scene/stage.webp')} alt="A microphone, guitar and tabla on a round stage" width="1500" height="1300" />
+          <div className="partner__art"><PartnerScene eager /></div>
         </div>
       </section>
 

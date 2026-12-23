@@ -53,7 +53,7 @@ export default function Catalogue({ items, filters, noun, nounPlural, renderItem
       && filters.every((f) => f.key === skip || !params.get(f.key) || item[f.key] === params.get(f.key))
   }
   const results = useMemo(() => items.filter((i) => matches(i)).sort(sorters[sort]), [items, params]) // eslint-disable-line
-  if (status !== 'ready') return <CatalogueStatus status={status} nounPlural={nounPlural} />
+  if (status !== 'ready' && !items.length) return <CatalogueStatus status={status} nounPlural={nounPlural} />
   const active = filters.map((f) => params.get(f.key)).filter(Boolean)
   const reset = () => { setShown(PAGE); setParams({}, { replace: true, preventScrollReset: true }) }
 
@@ -75,7 +75,8 @@ export default function Catalogue({ items, filters, noun, nounPlural, renderItem
           </select>
         </label>
       </div>
-      {filters.map((f) => (
+      {/* A filter appears once there is something to choose between. */}
+      {filters.map((f) => ({ ...f, options: f.options.filter((o) => items.some((i) => i[f.key] === o)) })).filter((f) => f.options.length > 1).map((f) => (
         <fieldset className="chips" key={f.key}>
           <legend>{f.label}</legend>
           <div className="chips__row">

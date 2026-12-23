@@ -11,7 +11,7 @@ export default function EbookTemplate({ item }) {
     <DetailLayout
       item={item}
       parent={{ to: '/ebooks', label: 'eBooks' }}
-      tags={['eBook', item.category]}
+      tags={[item.category]}
       byline={item.person && `by ${item.person.name}`}
       media={<Book3D book={item} size="lg" eager />}
       facts={facts}

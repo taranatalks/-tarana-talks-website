@@ -11,7 +11,7 @@ const value = (v) =>
       : typeof v === 'object' ? `${quote(JSON.stringify(v))}::jsonb`
         : typeof v === 'string' ? quote(v) : String(v)
 
-const order = ['media', 'categories', 'instructors', 'ebooks', 'courses', 'liveClasses', 'batches']
+const order = ['media', 'categories', 'instructors', 'ebooks', 'courses', 'liveClasses', 'batches', 'pages']
 let sql = '-- Starter catalogue. Made by `npm run seed:sql`. Run after schema.sql.\n'
 for (const name of order) {
   for (const record of seed[name]) {

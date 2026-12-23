@@ -1,11 +1,12 @@
 /* Shared by the eBook, course, live class and instructor templates */
-.detail-hero { background: var(--secondary); }
+.detail-hero { background: linear-gradient(180deg, var(--secondary), #e4ddee); overflow: clip; }
 .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 18px; font-size: 0.9375rem; color: var(--muted); }
 .breadcrumb li + li::before { content: '/'; margin-right: 10px; color: #a79db6; }
 .breadcrumb a { font-weight: 500; color: var(--primary); }
 .breadcrumb a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .detail-hero__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: 20px clamp(3rem, 6vw, 5.5rem); }
-.detail-hero .card__meta span { background: #fff; }
+.detail-hero__by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.detail-hero__by span { padding: 3px 11px; font-size: var(--text-sm); background: #fff; border-radius: 3px 3px 10px 3px; }
 .detail-hero h1 { font-size: clamp(2.5rem, 4.6vw, 4.5rem); }
 .detail-hero__by { margin-top: 12px; font-weight: 500; font-size: 1.125rem; color: var(--primary); }
 .detail-hero .lead { margin-top: 20px; }
@@ -39,8 +40,9 @@
 .buy { display: grid; gap: 20px; padding: 32px; background: var(--secondary); border-radius: var(--flag-lg); }
 .buy h2 { font-size: 1.375rem; letter-spacing: -0.02em; }
 .buy .btn { width: 100%; }
+.buy .price--large .countdown__time { flex-wrap: wrap; }
 .buy .checklist { grid-template-columns: 1fr; gap: 10px; font-size: 1rem; }
-.buy .text-link { justify-self: start; padding-block: 4px; }
+.buy .text-link { justify-self: start; padding: 4px 0; border: 0; background: none; font-size: inherit; text-align: left; }
 @media (max-width: 1000px) { .detail-body { grid-template-columns: 1fr; } .detail-body__aside { position: static; } }
 
 .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 36px; }
@@ -103,9 +105,13 @@
 
 /* Price and action stay within reach on phones */
 .buy-bar { display: none; }
+@media (min-width: 721px) { html { --buy-bar: 0px !important; } }
 @media (max-width: 720px) {
   .buy-bar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
-  .buy-bar .sample-tag { display: none; }
+  .buy-bar .price { gap: 1px; min-width: 0; }
+  .buy-bar .price strong { font-size: 1.25rem; }
+  .buy-bar .btn { flex: none; }
+  .buy-bar .countdown__label { font-size: 0.8125rem; }
 }
 
 /* Batch choice on live class pages */

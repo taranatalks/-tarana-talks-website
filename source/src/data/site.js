@@ -23,17 +23,13 @@ export const site = {
       "Hello Tarana Talks! I'm interested in becoming a partner. I'd like to know more about the partnership opportunities.",
   },
 
-  // Leave a value empty to show it as "to be added" in the footer.
+  // A value left empty is not shown.
   contact: { email: 'contact@taranatalks.com', phone: '+91 87092 68496', location: '' },
   social: [
     { label: 'Instagram', url: '' },
     { label: 'YouTube', url: '' },
     { label: 'Facebook', url: '' },
   ],
-
-  // Shows small "Sample" labels beside prices, dates and other placeholder details.
-  // Set to false once your real information is in place.
-  showSampleLabels: true,
 
   // A small lock icon beside the copyright line that opens /admin.
   // Set to false to reach the dashboard by its address only.

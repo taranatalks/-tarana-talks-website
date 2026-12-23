@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, X } from 'lucide-react'
 import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
+import { Countdown } from './Price.jsx'
+import { openPaymentHelp, PaymentHelpLink } from './PaymentHelp.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
 import { checkPayment, deliveryOn, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
@@ -12,7 +14,7 @@ const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-de
 
 /**
  * Purchase flow: details, then Razorpay, then a result the server has confirmed.
- * step: form | busy | failed | closed | unfinished | paid | pending | saved
+ * step: form | busy | price | failed | closed | unfinished | paid | pending | saved
  */
 export default function CheckoutDialog({ item, onClose }) {
   const ref = useRef(null)
@@ -78,6 +80,8 @@ export default function CheckoutDialog({ item, onClose }) {
       if (result.status === 'saved') return setStep('saved')
       if (result.status === 'successful') return setStep('paid')
       setOrder(result)
+      // An offer can end while this is open. Nobody pays a price they have not seen.
+      if (item.price != null && Math.round(item.price * 100) !== result.amount) return setStep('price')
       await pay(result)
     } catch (err) {
       if (ref.current && !ref.current.open) ref.current.showModal()
@@ -94,7 +98,7 @@ export default function CheckoutDialog({ item, onClose }) {
   const close = () => { ref.current?.close(); onClose() }
   const busy = step === 'busy'
   const price = item.price == null ? null : formatPrice(item.price, item.currency)
-  const help = <WhatsAppButton message={enquiryMessage(item.title)} variant="outline">Message us on WhatsApp</WhatsAppButton>
+  const help = <PaymentHelpLink />
 
   return (
     <dialog ref={ref} className="dialog" aria-labelledby="checkout-title" onCancel={(e) => { e.preventDefault(); if (!busy) close() }}>
@@ -106,7 +110,7 @@ export default function CheckoutDialog({ item, onClose }) {
         {(step === 'form' || busy) && (
           <form onSubmit={submit}>
             <h2 id="checkout-title">{busy ? 'One moment' : 'Your details'}</h2>
-            <p className="checkout__item"><span>{item.title}</span>{price && <strong>{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}</p>
+            <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer?.timer && <Countdown until={item.offer.until} small />}</p>
             <fieldset disabled={busy}>
               <label><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={details.name} /></label>
               <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={details.email} /></label>
@@ -116,7 +120,15 @@ export default function CheckoutDialog({ item, onClose }) {
               {error && <p className="checkout__error" role="alert">{error}</p>}
               <button type="submit" className="btn btn--accent">{busy ? (order ? 'Checking your payment' : 'Opening payment') : 'Continue to payment'}</button>
             </fieldset>
+            {!busy && <button type="button" className="checkout__help" onClick={openPaymentHelp}>Having payment issues?</button>}
           </form>
+        )}
+        {step === 'price' && (
+          <>
+            <h2 id="checkout-title">The price has changed</h2>
+            <p>{order.amount > item.price * 100 ? 'The offer has just ended.' : 'The price was updated a moment ago.'} <strong>{item.title}</strong> is now <strong>{formatPrice(order.amount / 100, order.currency)}</strong>.</p>
+            <div className="btn-row"><Button variant="accent" onClick={retry}>Pay {formatPrice(order.amount / 100, order.currency)}</Button><Button variant="outline" onClick={close}>Not now</Button></div>
+          </>
         )}
         {step === 'paid' && (
           <>

@@ -25,7 +25,9 @@ const pages = pagesFor(resolveContent(raw))
 const routes = Object.keys(pages)
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
-const template = await readFile(join(dist, 'index.html'), 'utf8')
+// Visitors see the catalogue at once from this copy, then the live one replaces it.
+const copy = JSON.stringify({ ...raw, media: raw.media.map(({ id, url, alt }) => ({ id, url, alt })) }).replace(/</g, '\\u003c')
+const template = (await readFile(join(dist, 'index.html'), 'utf8')).replace('<div id="root"></div>', () => `<div id="root"></div>\n    <script id="tt-content" type="application/json">${copy}</script>`)
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 function html(path) {

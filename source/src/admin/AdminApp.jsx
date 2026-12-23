@@ -7,6 +7,7 @@ import Shell from './Shell.jsx'
 import Overview from './Overview.jsx'
 import ItemList from './ItemList.jsx'
 import Editor from './Editor.jsx'
+import Pages from './Pages.jsx'
 import Settings from './Settings.jsx'
 import DraftPreview from './DraftPreview.jsx'
 import './admin.css'
@@ -70,6 +71,7 @@ export default function AdminApp() {
           <Route index element={<Overview />} />
           <Route path="crm/:tab?" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><CrmPage /></Suspense> : <div className="panel panel--empty"><h1>CRM & Analytics</h1><p>Sales and customer records need the live backend. They are not part of the demo.</p></div>} />
           <Route path="settings" element={<Settings />} />
+          <Route path="pages" element={<Pages />} />
           <Route path="live-classes/:classId/batches/:id" element={<Editor collection="batches" />} />
           <Route path=":path" element={<ItemList />} />
           <Route path=":path/:id" element={<Editor />} />

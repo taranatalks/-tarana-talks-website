@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import ImageField from './ImageField.jsx'
 import { useAdmin } from './AdminContext.jsx'
@@ -56,6 +56,27 @@ function RowsField({ field, value = [], onChange }) {
   )
 }
 
+/** One moment, typed as an India-time date and time and stored exactly, so every visitor shares it. */
+function DateTime({ field, value, onChange, error, base, id }) {
+  const local = value ? new Date(Date.parse(value) + 5.5 * 36e5).toISOString() : ''
+  const [day, setDay] = useState(local.slice(0, 10))
+  const [time, setTime] = useState(local.slice(11, 16))
+  const put = (d, t) => { setDay(d); setTime(t); onChange(d ? new Date(`${d}T${t || '23:59'}:00+05:30`).toISOString() : null) }
+  return (
+    <fieldset className="field when">
+      <legend className="field__label">{field.label}</legend>
+      <div className="when__row">
+        <label><span>Date</span><input {...base} type="date" value={day} onChange={(e) => put(e.target.value, time)} /></label>
+        <label><span>Time</span><input type="time" value={time} onChange={(e) => put(day, e.target.value)} /></label>
+        {day && <button type="button" className="link-btn" onClick={() => put('', '')}>Clear</button>}
+      </div>
+      {error && <p className="field__error" id={`${id}-e`}>{error}</p>}
+      {day && !time && <p className="field__help">Without a time, the offer ends at 11:59 pm.</p>}
+      <p className="field__help" id={`${id}-h`}>{field.help}</p>
+    </fieldset>
+  )
+}
+
 /** Draws any field described in schemas.js. */
 export default function Field({ field, record, value, onChange, error, collection }) {
   const { content } = useAdmin()
@@ -91,6 +112,17 @@ export default function Field({ field, record, value, onChange, error, collectio
       </fieldset>
     )
   }
+
+  if (field.type === 'switch') {
+    const on = value ?? field.blank ?? false
+    return (
+      <div className="field">
+        <button type="button" className="switch" role="switch" aria-checked={on} aria-describedby={describedBy} data-field={field.key} onClick={() => onChange(!on)}><i aria-hidden="true" /><span>{field.label}</span></button>
+        {field.help && <p className="field__help" id={`${id}-h`}>{field.help}</p>}
+      </div>
+    )
+  }
+  if (field.type === 'datetime') return <DateTime {...{ field, value, onChange, error, base, id }} />
 
   const set = (e) => onChange(e.target.value)
   let control

@@ -1,5 +1,4 @@
 import PageHero from '../components/PageHero.jsx'
-import { site } from '../data/site.js'
 
 /* DRAFT TEXT. Replace with wording reviewed for your business before launch. */
 const documents = {
@@ -17,7 +16,7 @@ const documents = {
     title: 'Terms & Conditions',
     sections: [
       ['Using the website', 'You may browse the website and use the material you buy for your own learning.'],
-      ['Purchases', 'Prices are shown on each product page and charged through Razorpay. An order is confirmed when the payment is confirmed. Write to contact@taranatalks.com about any problem with an order. Access periods, cancellations and refund terms are still to be added.'],
+      ['Purchases', 'Prices are shown on each product page and charged through Razorpay. An order is confirmed when the payment is confirmed. Payments made directly by UPI are confirmed after we have checked them. Write to contact@taranatalks.com about access, cancellations, refunds or any problem with an order.'],
       ['Content', 'eBooks, courses and class material belong to their creators and may not be resold or shared publicly.'],
       ['Partner offerings', 'Independent educators may offer material through Tarana Talks under terms agreed with each partner.'],
     ],
@@ -28,7 +27,7 @@ export default function LegalPage({ type }) {
   const doc = documents[type]
   return (
     <>
-      <PageHero title={doc.title} text={site.showSampleLabels ? 'Draft wording. The final text will be published before launch.' : undefined} />
+      <PageHero title={doc.title} />
       <section className="section">
         <div className="container prose">
           {doc.sections.map(([h, p]) => <div key={h}><h2>{h}</h2><p>{p}</p></div>)}

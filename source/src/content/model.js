@@ -12,7 +12,7 @@
  * need no database change.
  */
 const product = ['id', 'slug', 'title', 'status', 'featured', 'categoryId', 'instructorId', 'coverId', 'description', 'createdAt', 'updatedAt']
-const priced = ['price', 'originalPrice', 'currency', 'paymentUrl']
+const priced = ['price', 'originalPrice', 'currency', 'paymentUrl', 'offerOn', 'offerPrice', 'offerEndsAt', 'offerTimer']
 
 export const collections = {
   categories: { table: 'categories', fields: ['id', 'name', 'slug', 'position', 'appliesTo', 'createdAt', 'updatedAt'] },
@@ -25,6 +25,8 @@ export const collections = {
     fields: ['id', 'classId', 'slug', 'title', 'status', 'instructorId', 'coverId', 'days', 'startTime', 'timezone', 'duration',
       'startDate', 'capacity', 'availability', ...priced, 'priceUnit', 'createdAt', 'updatedAt'],
   },
+  // One record each: founder, payment-help and tribute.
+  pages: { table: 'pages', fields: ['id', 'slug', 'title', 'photoId', 'createdAt', 'updatedAt'] },
   media: { table: 'media', fields: ['id', 'path', 'originalPath', 'url', 'name', 'alt', 'width', 'height', 'createdAt', 'updatedAt'] },
 }
 
@@ -57,7 +59,7 @@ export function usage(content, collection, id) {
   if (collection === 'categories') return products.flatMap((t) => content[t].filter((r) => r.categoryId === id).map(label(t)))
   if (collection === 'instructors') return [...products, 'batches'].flatMap((t) => content[t].filter((r) => r.instructorId === id).map(label(t)))
   if (collection === 'liveClasses') return content.batches.filter((b) => b.classId === id).map(label('batches'))
-  if (collection === 'media') return [...products, 'batches', 'instructors'].flatMap((t) => content[t].filter((r) => imageIds(r).includes(id)).map(label(t)))
+  if (collection === 'media') return [...products, 'batches', 'instructors', 'pages'].flatMap((t) => content[t].filter((r) => imageIds(r).includes(id)).map(label(t)))
   return []
 }
 

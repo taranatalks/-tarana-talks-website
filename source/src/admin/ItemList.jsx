@@ -7,7 +7,7 @@ import { PageHeader, StatusBadge } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
 import { byPath, nameOf, schemas } from './schemas.js'
 import { formatPrice, plural, unitLabel } from '../utils/format.js'
-import { resolveContent, scheduleText, zoneName } from '../content/resolve.js'
+import { priceNow, resolveContent, scheduleText, zoneName } from '../content/resolve.js'
 import { usage } from '../content/model.js'
 import { asset } from '../utils/links.js'
 
@@ -58,7 +58,7 @@ export function BatchList({ parent, onDelete }) {
       {batches.map((b) => (
         <div className="batch-row" key={b.id}>
           <div><Link to={`${base}/${b.id}`}>{b.title}</Link><span>{scheduleText({ ...b, zone: zoneName(b.timezone) })}</span></div>
-          <span>{b.price == null ? 'No price' : `${formatPrice(b.price, b.currency)} ${unitLabel(b.priceUnit)}`}</span>
+          <span>{b.price == null ? 'No price' : `${formatPrice(priceNow(b).price, b.currency)} ${unitLabel(b.priceUnit)}${priceNow(b).offer ? ', offer' : ''}`}</span>
           <PublishSwitch collection="batches" record={b} />
           <RowActions collection="batches" record={b} editTo={`${base}/${b.id}`} copyTo={(s) => `${base}/${s.id}`} onDelete={onDelete} />
         </div>

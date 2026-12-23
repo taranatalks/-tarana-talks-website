@@ -3,12 +3,15 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import Button from './Button.jsx'
+import Script from './Script.jsx'
 import { navigation } from '../data/site.js'
+import { useContent } from '../content/ContentProvider.jsx'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { key } = useLocation()
+  const founder = useContent().pages?.founder
 
   useEffect(() => setOpen(false), [key])
   useEffect(() => {
@@ -38,7 +41,10 @@ export default function Navbar() {
   return (
     <header className={`navbar ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
       <div className="container navbar__row">
-        <Link to="/" className="navbar__logo" aria-label="Tarana Talks, home"><Logo height={46} /></Link>
+        <div className="navbar__brand">
+          <Link to="/" className="navbar__logo" aria-label="Tarana Talks, home"><Logo height={46} /></Link>
+          {founder && <Link to="/founder" className="navbar__sign" aria-label={`Tarana Talks ${founder.signature || `by ${founder.title}`}, meet the founder`}><Script>{founder.signature || `by ${founder.title}`}</Script></Link>}
+        </div>
         <nav className="navbar__links" aria-label="Main"><ul>{links}</ul></nav>
         <Button to="/#explore" size="sm" className="navbar__cta">Explore</Button>
         <button type="button" className="navbar__toggle" aria-expanded={open} aria-controls="mobile-menu"
@@ -48,7 +54,7 @@ export default function Navbar() {
       </div>
       <div className="navbar__sheet" id="mobile-menu" inert={!open}>
         <nav aria-label="Mobile" className="container">
-          <ul>{links}</ul>
+          <ul>{links}{founder && <li><NavLink to="/founder">Our Founder</NavLink></li>}</ul>
           <Button to="/#explore">Explore Learning</Button>
         </nav>
       </div>

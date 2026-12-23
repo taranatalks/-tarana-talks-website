@@ -178,6 +178,40 @@ create policy "Public reads published" on public.live_classes for select to anon
 create policy "Public reads published" on public.batches for select to anon, authenticated
   using (status = 'published' and exists (select 1 from public.live_classes c where c.id = class_id and c.status = 'published'));
 
+-- ---------- Offers ----------
+-- price is the regular price. While an offer runs, customers pay offer_price.
+do $$ declare t text; begin
+  foreach t in array array['ebooks', 'courses', 'batches'] loop
+    execute format('alter table public.%I add column offer_on boolean not null default false, add column offer_price public.money_amount, add column offer_ends_at timestamptz, add column offer_timer boolean not null default true', t);
+    execute format('alter table public.%I add constraint %I check (not offer_on or (offer_price is not null and price is not null and offer_price < price))', t, t || '_offer_is_lower');
+  end loop;
+end $$;
+
+create function public.price_now(p_price numeric, p_on boolean, p_offer numeric, p_ends timestamptz) returns numeric language sql stable set search_path = '' as
+$$ select case when p_on and p_offer is not null and (p_ends is null or p_ends > now()) then p_offer else p_price end $$;
+-- The website counts down by this clock, so a wrong clock on a phone changes nothing.
+create function public.server_now() returns timestamptz language sql stable set search_path = '' as $$ select now() $$;
+grant execute on function public.price_now(numeric, boolean, numeric, timestamptz), public.server_now() to anon, authenticated;
+
+-- ---------- Editable pages ----------
+create table public.pages (
+  id uuid primary key default gen_random_uuid(),
+  slug public.slug not null unique,
+  title text not null,
+  photo_id uuid references public.media (id) on delete set null,
+  details jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create trigger touch before update on public.pages for each row execute function public.touch_updated_at();
+alter table public.pages enable row level security;
+revoke all on public.pages from anon, authenticated;
+grant select on public.pages to anon, authenticated;
+grant insert, update on public.pages to authenticated;
+create policy "Public reads" on public.pages for select to anon, authenticated using (true);
+create policy "Admins add" on public.pages for insert to authenticated with check ((select public.is_admin()));
+create policy "Admins change" on public.pages for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
 -- ---------- Image storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('media', 'media', true, 5242880, array['image/jpeg', 'image/png', 'image/webp']),

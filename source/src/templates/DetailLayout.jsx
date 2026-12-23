@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import Price, { SampleNote } from '../components/Price.jsx'
+import Price from '../components/Price.jsx'
 import PurchaseButton from '../components/PurchaseButton.jsx'
 import { FaqAccordion } from '../components/Accordion.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
+import { openPaymentHelp } from '../components/PaymentHelp.jsx'
 import { CheckList } from './sections/parts.jsx'
 import { site } from '../data/site.js'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
@@ -20,6 +22,17 @@ import { whatsappLink, enquiryMessage } from '../utils/links.js'
  * related   section shown after the FAQs
  */
 export default function DetailLayout({ item, parent, tags, byline, media, buy, facts, children, related, offer = item }) {
+  // The floating help button sits just above this bar, whatever its height.
+  const bar = useRef(null)
+  useEffect(() => {
+    const root = document.documentElement
+    const measure = () => root.style.setProperty('--buy-bar', `${bar.current?.offsetHeight || 0}px`)
+    const watch = new ResizeObserver(measure)
+    watch.observe(bar.current)
+    window.addEventListener('resize', measure)
+    measure()
+    return () => { watch.disconnect(); window.removeEventListener('resize', measure); root.style.removeProperty('--buy-bar') }
+  }, [])
   return (
     <>
       <section className="detail-hero">
@@ -29,9 +42,8 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
           </nav>
           <div className="detail-hero__row">
             <div className="detail-hero__copy">
-              <p className="card__meta">{tags.filter(Boolean).map((t) => <span key={t}>{t}</span>)}</p>
               <h1>{item.title}</h1>
-              {byline && <p className="detail-hero__by">{byline}</p>}
+              {(byline || tags.some(Boolean)) && <p className="detail-hero__by">{byline}{tags.filter(Boolean).map((t) => <span key={t}>{t}</span>)}</p>}
               <p className="lead">{item.longDescription || item.description}</p>
               <div className="detail-hero__buy">
                 <Price item={offer} large />
@@ -58,7 +70,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
             {buy.includes?.length > 0 && <CheckList items={buy.includes} />}
             <PurchaseButton item={offer} enquire={buy.enquire}>{buy.label}</PurchaseButton>
             <a className="text-link" href={whatsappLink(enquiryMessage(item.title))} target="_blank" rel="noopener noreferrer">Ask a question on WhatsApp</a>
-            <SampleNote item={item} />
+            <button type="button" className="text-link buy__help" onClick={openPaymentHelp}>Having payment issues?</button>
           </div>
         </aside>
       </div>
@@ -74,7 +86,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
 
       {related}
 
-      <div className="buy-bar"><Price item={offer} /><PurchaseButton item={offer} enquire={buy.enquire} size="sm">{buy.label}</PurchaseButton></div>
+      <div className="buy-bar" ref={bar}><Price item={offer} /><PurchaseButton item={offer} enquire={buy.enquire} size="sm">{buy.label}</PurchaseButton></div>
     </>
   )
 }

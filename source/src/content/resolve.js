@@ -2,6 +2,8 @@
  * Turns stored records into what the pages show: ids become names, people and image links.
  * Listings, product pages, featured sections, filters and related items all read this result.
  */
+import { now } from '../utils/time.js'
+
 const byId = (list) => new Map(list.map((r) => [r.id, r]))
 const newest = (a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')
 
@@ -19,13 +21,43 @@ export function zoneName(timezone) {
   } catch { return timezone || '' }
 }
 export function scheduleText(batch) {
-  if (!batch) return 'Schedule to be announced'
+  if (!batch || batch.timePending) return 'Timings to be announced'
   const days = batch.days?.length ? new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(batch.days) : ''
   const time = batch.startTime ? `${clock(minutes(batch.startTime))} ${batch.zone}` : ''
   return [days, time].filter(Boolean).join(', ') || 'Flexible timing'
 }
 
-export function resolveContent(raw, { includeDrafts = false } = {}) {
+/** The price right now. While an offer runs, the regular price becomes the crossed-out one. */
+export function priceNow(r, at = now()) {
+  const until = r.offerEndsAt || null
+  const on = r.offerOn && r.offerPrice != null && r.price != null && r.offerPrice < r.price && (!until || Date.parse(until) > at)
+  return on ? { price: r.offerPrice, originalPrice: r.price, offer: { until, timer: Boolean(until) && r.offerTimer !== false } } : { price: r.price, originalPrice: null, offer: null }
+}
+/** When the next running offer ends, so the page can change at that moment. */
+export const nextOfferEnd = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].map((r) => (r.offerOn && r.offerEndsAt ? Date.parse(r.offerEndsAt) : 0)).filter((t) => t > at))
+
+/**
+ * Details still marked as sample in the dashboard were written as examples, so visitors
+ * never see them. Removing the mark there shows the detail here.
+ */
+const hidden = {
+  contents: (r) => { r.contents = [] },
+  'preview pages': (r) => { r.previewPages = [] },
+  curriculum: (r) => { r.curriculum = [] },
+  language: (r) => { r.facts = (r.facts || []).filter((f) => f.label !== 'Language') },
+  'batch details': (r) => { r.structure = [] },
+  schedule: (r) => { Object.assign(r, { days: [], startTime: null, duration: null, timePending: true }) },
+  biography: (r) => { r.bio = '' },
+}
+function confirmed(record) {
+  if (!record.placeholders?.length) return record
+  const r = { ...record }
+  record.placeholders.forEach((p) => hidden[p]?.(r))
+  return r
+}
+
+export function resolveContent(source, { includeDrafts = false } = {}) {
+  const raw = { ...source, ...Object.fromEntries(['instructors', 'ebooks', 'courses', 'liveClasses', 'batches'].map((k) => [k, source[k].map(confirmed)])) }
   const live = (list) => [...list].filter((r) => includeDrafts || r.status === 'published').sort(newest)
   const media = byId(raw.media)
   const image = (id) => media.get(id)?.url || ''
@@ -43,12 +75,14 @@ export function resolveContent(raw, { includeDrafts = false } = {}) {
   })
   const ebooks = live(raw.ebooks).map(common('ebooks')).map((r) => ({
     ...r,
+    ...priceNow(r),
     previewPages: (r.previewPages || []).map((p) => ({ ...p, image: image(p.imageId) })).filter((p) => p.image),
   }))
-  const courses = live(raw.courses).map(common('courses'))
+  const courses = live(raw.courses).map(common('courses')).map((r) => ({ ...r, ...priceNow(r) }))
   const liveClasses = live(raw.liveClasses).map(common('liveClasses')).map((r) => {
     const batches = live(raw.batches).filter((b) => b.classId === r.id).reverse().map((b) => ({
       ...b,
+      ...priceNow(b),
       image: image(b.coverId),
       person: people.get(b.instructorId) || r.person,
       zone: zoneName(b.timezone),
@@ -56,10 +90,11 @@ export function resolveContent(raw, { includeDrafts = false } = {}) {
       startLabel: b.startTime ? clock(minutes(b.startTime)) : '',
     }))
     const cheapest = batches.filter((b) => b.price != null).sort((a, b) => a.price - b.price)[0]
-    return { ...r, batches, price: cheapest?.price ?? null, currency: cheapest?.currency, priceUnit: cheapest?.priceUnit, priceFrom: new Set(batches.map((b) => b.price)).size > 1,
+    return { ...r, batches, price: cheapest?.price ?? null, originalPrice: cheapest?.originalPrice ?? null, offer: cheapest?.offer ?? null, currency: cheapest?.currency, priceUnit: cheapest?.priceUnit, priceFrom: new Set(batches.map((b) => b.price)).size > 1,
       placeholders: [...new Set([...(r.placeholders || []), ...(cheapest?.placeholders || [])])] }
   })
-  return { ebooks, courses, liveClasses, instructors, categories }
+  const pages = Object.fromEntries((raw.pages || []).map((p) => [p.slug, { ...p, photo: image(p.photoId) }]))
+  return { ebooks, courses, liveClasses, instructors, categories, pages }
 }
 
 export const categoriesFor = (content, type) => content.categories.filter((c) => !c.appliesTo?.length || c.appliesTo.includes(type)).map((c) => c.name)

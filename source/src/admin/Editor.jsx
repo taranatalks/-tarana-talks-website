@@ -23,6 +23,7 @@ export default function Editor({ collection: fixed }) {
   const record = id === 'new' ? null : content[collection]?.find((r) => r.id === id)
   const parent = classId && content.liveClasses.find((c) => c.id === classId)
   if (!collection || (classId && !parent)) return <Navigate to="/admin" replace />
+  if (schemas[collection].fixed && !record) return <Navigate to="/admin/pages" replace />
   if (id !== 'new' && !record) {
     return <div className="panel panel--empty"><h1>This {schemas[collection].one} no longer exists</h1><Button to={`/admin/${schemas[collection].path}`} variant="outline">Back to the list</Button></div>
   }
@@ -117,7 +118,7 @@ function Form({ collection, record, parent }) {
     <section className="panel" key={g.title}>
       <h2>{g.title}</h2>
       <div className="fields">
-        {g.fields.map((f) => <Field key={f.key} field={f} collection={collection} record={form} value={form[f.key]} error={errors[f.key]} onChange={(v) => set(f.key, v)} />)}
+        {g.fields.filter((f) => !f.when || f.when(form)).map((f) => <Field key={f.key} field={f} collection={collection} record={form} value={form[f.key]} error={errors[f.key]} onChange={(v) => set(f.key, v)} />)}
       </div>
     </section>
   )
@@ -163,11 +164,12 @@ function Form({ collection, record, parent }) {
             {record && (
               <div className="save-links">
                 {previewTo && <Link to={previewTo} className="link-btn"><Eye size={16} aria-hidden="true" />Preview page</Link>}
-                <button type="button" className="link-btn link-btn--danger" onClick={() => setDeleting({ collection, record })}><Trash2 size={16} aria-hidden="true" />Delete</button>
+                {collection === 'pages' && form.slug !== 'payment-help' && <a href={form.slug === 'founder' ? '/founder' : '/ebooks'} target="_blank" rel="noopener" className="link-btn"><Eye size={16} aria-hidden="true" />See it on the website</a>}
+                {!schema.fixed && <button type="button" className="link-btn link-btn--danger" onClick={() => setDeleting({ collection, record })}><Trash2 size={16} aria-hidden="true" />Delete</button>}
               </div>
             )}
           </section>
-          {schema.publishable && tips.length > 0 && <section className="panel"><h2>To finish</h2><ul className="tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul></section>}
+          {(schema.publishable || schema.fixed) && tips.length > 0 && <section className="panel"><h2>To finish</h2><ul className="tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul></section>}
           {schema.groups.filter((g) => g.side).map(drawGroup)}
         </div>
       </div>

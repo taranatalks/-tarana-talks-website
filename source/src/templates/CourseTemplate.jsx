@@ -23,7 +23,7 @@ export default function CourseTemplate({ item }) {
     <DetailLayout
       item={item}
       parent={{ to: '/courses', label: 'Courses' }}
-      tags={['Online course', item.category]}
+      tags={[item.category]}
       byline={item.person && `with ${item.person.name}`}
       media={
         <div className="frame">

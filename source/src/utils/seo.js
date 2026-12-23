@@ -10,6 +10,7 @@ const fixedPages = {
   '/courses': { title: 'Online music courses', description: 'Pre-recorded music courses you can follow at your own pace, from beginner to advanced.' },
   '/live-classes': { title: 'Live music classes', description: 'Learn music live online in group classes, individual lessons and workshops.' },
   '/become-a-partner': { title: 'Become a partner', description: 'Join Tarana Talks and share your musical knowledge through eBooks, courses, live classes and workshops.' },
+  '/founder': { title: 'Our founder', description: 'Meet the founder of Tarana Talks, and read why it began and what it stands for.' },
   '/privacy-policy': { title: 'Privacy policy', description: 'How Tarana Talks handles personal information.' },
   '/terms': { title: 'Terms and conditions', description: 'The terms for using Tarana Talks.' },
 }
@@ -26,6 +27,8 @@ export function pagesFor(content) {
   content.liveClasses.forEach((c) => c.batches.length > 1 && c.batches.forEach((b) => {
     pages[`/live-classes/${c.slug}/${b.slug}`] = { title: `${c.title}, ${b.title}`, description: c.description || site.description, image: b.image || c.image, canonical: `/live-classes/${c.slug}` }
   }))
+  const founder = content.pages?.founder
+  if (founder) pages['/founder'] = { title: `${founder.title}, ${founder.role || 'founder'}`, description: founder.intro?.slice(0, 160) || fixedPages['/founder'].description, image: founder.photo }
   content.instructors.forEach((i) => {
     pages[`/instructors/${i.slug}`] = { title: i.role ? `${i.name}, ${i.role}` : i.name, description: i.shortBio || site.description, image: i.photo }
   })

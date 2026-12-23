@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CheckList, DetailList, DetailSection, PersonSection } from './parts.jsx'
 import Accordion from '../../components/Accordion.jsx'
-import Price, { SampleTag } from '../../components/Price.jsx'
+import Price from '../../components/Price.jsx'
 import { asset } from '../../utils/links.js'
 import { plural } from '../../utils/format.js'
 import { weekDays, availability } from '../../data/taxonomy.js'
@@ -31,7 +31,7 @@ const Contents = ({ item }) => has(item.contents) ? (
 ) : null
 
 const Preview = ({ item }) => has(item.previewPages) ? (
-  <DetailSection title="Look inside" text={<>A few pages from the eBook. {item.placeholders?.includes('preview pages') && <SampleTag>Sample pages</SampleTag>}</>}>
+  <DetailSection title="Look inside" text={"A few pages from the eBook."}>
     <div className="pages" tabIndex={0} role="group" aria-label="Preview pages, scroll sideways">
       {item.previewPages.map((p, i) => (
         <figure key={i}>
@@ -104,7 +104,7 @@ const Structure = ({ item }) => {
 }
 
 const Schedule = ({ batch }) => has(batch?.days) ? (
-  <DetailSection title="Schedule" text={<>All times in {batch.zone}. {batch.placeholders?.includes('schedule') && <SampleTag>Sample timings</SampleTag>}</>}>
+  <DetailSection title="Schedule" text={`All times in ${batch.zone}.`}>
     <ol className="week">
       {weekDays.map((day) => {
         const on = batch.days.includes(day)

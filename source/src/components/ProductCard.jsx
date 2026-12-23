@@ -11,9 +11,9 @@ export default function ProductCard({ item }) {
         <Book3D book={item} />
       </Link>
       <div className="card__body">
-        <p className="card__meta">{item.category && <span>{item.category}</span>}{item.level && <span>{item.level}</span>}</p>
         <h3><Link to={to}>{item.title}</Link></h3>
         <p className="card__text">{item.description}</p>
+        <p className="card__meta">{item.category && <span>{item.category}</span>}{item.level && <span>{item.level}</span>}</p>
         <div className="card__foot">
           <Price item={item} />
           <Button to={to} variant="outline" size="sm" aria-label={`Explore ${item.title}`}>Explore eBook</Button>

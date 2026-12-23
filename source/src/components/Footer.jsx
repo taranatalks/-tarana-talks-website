@@ -1,18 +1,18 @@
 import { Link } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { Lock } from 'lucide-react'
+import { openPaymentHelp } from './PaymentHelp.jsx'
 import { site, navigation } from '../data/site.js'
 import { useContent } from '../content/ContentProvider.jsx'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
-
-const Pending = ({ label }) => <span className="footer__pending">{label} <small>to be added</small></span>
 
 function Column({ title, children }) {
   return <div className="footer__col"><h2>{title}</h2><ul>{children}</ul></div>
 }
 
 export default function Footer() {
-  const { ebooks, courses, liveClasses } = useContent()
+  const { ebooks, courses, liveClasses, pages } = useContent()
+  const social = site.social.filter((s) => s.url)
   const { email, phone, location } = site.contact
   return (
     <footer className="footer">
@@ -24,6 +24,7 @@ export default function Footer() {
           </div>
           <Column title="Explore">
             {navigation.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
+            {pages?.founder && <li><Link to="/founder">Our Founder</Link></li>}
           </Column>
           <Column title="Start learning">
             {ebooks.slice(0, 2).map((i) => <li key={i.id}><Link to={`/ebooks/${i.slug}`}>{i.title}</Link></li>)}
@@ -32,17 +33,12 @@ export default function Footer() {
           </Column>
           <Column title="Contact">
             <li><a href={whatsappLink(enquiryMessage('your courses and classes'))} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-            <li>{email ? <a href={`mailto:${email}`}>{email}</a> : <Pending label="Email" />}</li>
-            <li>{phone ? <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a> : <Pending label="Phone" />}</li>
-            <li>{location || <Pending label="Location" />}</li>
+            {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+            {phone && <li><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></li>}
+            {location && <li>{location}</li>}
+            <li><button type="button" onClick={openPaymentHelp}>Payment help</button></li>
           </Column>
-          <Column title="Follow">
-            {site.social.map((s) => (
-              <li key={s.label}>
-                {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a> : <Pending label={s.label} />}
-              </li>
-            ))}
-          </Column>
+          {social.length > 0 && <Column title="Follow">{social.map((s) => <li key={s.label}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</Column>}
         </div>
         <div className="footer__bottom">
           <p>

@@ -37,7 +37,6 @@ Without a backend, visitors see the starter catalogue in `src/content/seed.json`
 2. In the dashboard, work through **To finish** on the Overview page.
 3. Add your WhatsApp number, domain, email and social links in `src/data/site.js`.
 4. Replace the draft Privacy Policy and Terms in `src/pages/LegalPage.jsx`.
-5. Set `showSampleLabels` to `false` in `src/data/site.js`.
 
 ### Update the WhatsApp number
 

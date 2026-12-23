@@ -27,6 +27,24 @@ Each batch is published separately and can have its own instructor, level and im
 When a class has more than one published batch, visitors choose between them on its page.
 Full batches and waiting lists send visitors to WhatsApp instead of the checkout.
 
+## Limited-time offers
+
+1. Open an eBook, course or batch and find **Limited-time offer**.
+2. Switch on **Run an offer** and type the offer price. Your regular price becomes the crossed-out one.
+3. Choose the date and time it ends (India time), then save.
+
+Customers pay the offer price until that moment. Then the website and the checkout go back to the regular price by themselves. Use a regular price you really charge.
+
+## Pages and payment help
+
+Under **Pages & Payment Help** you can edit the founder page, the payment help panel (QR code, UPI ID, steps, WhatsApp number) and the tribute on the eBooks page.
+
+When someone pays by UPI, add it under CRM, Direct payments, and choose **Verify** after you see the money. Only then is the product sent. A screenshot is not proof of payment.
+
+## Details hidden until you confirm them
+
+Some chapter lists, preview pages, timings and the instructor biography were written as examples. Visitors do not see them. On each product, check the box **Hidden until you confirm** on the right: correct the detail, remove its label, and save.
+
 ## What customers receive after paying
 
 - **eBook or course**: open it, find Digital Delivery Settings, paste the Google Drive link, switch it on, save.
