@@ -58,7 +58,7 @@ export default function CrmPage() {
           <span>Days follow India time.</span>
         </div>
       )}
-      {!ranged && <View key={test} test={test} showTest={setTest} />}
+      {!ranged && <View key={tab === 'connections' ? tab : String(test)} test={test} showTest={setTest} />}
       {ranged && data.status === 'loading' && <p className="loading" role="status">Loading your figures</p>}
       {ranged && data.status === 'error' && <div className="panel" role="alert"><h2>The figures could not be loaded</h2><p className="panel__text">{data.error}</p><Button onClick={refresh}>Try again</Button></div>}
       {ranged && data.status === 'ready' && <View {...data} refresh={refresh} />}
