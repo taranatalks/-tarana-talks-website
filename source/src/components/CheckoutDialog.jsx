@@ -5,7 +5,7 @@ import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
-import { checkPayment, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
+import { checkPayment, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
 import { site } from '../data/site.js'
 
 const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
@@ -99,6 +99,7 @@ export default function CheckoutDialog({ item, onClose }) {
       <div className="dialog__inner checkout" aria-live="polite">
         {!busy && <button type="button" className="dialog__close" onClick={close} aria-label="Close"><X size={20} /></button>}
         {testCode() && <p className="sample-tag checkout__test">Test checkout. No real money is taken.</p>}
+        {isStaff() && <p className="checkout__owner">Only you see this, because you are signed in to the dashboard. To pay with test money, <a href="/admin/crm/connections#test">turn on test checkout</a>.</p>}
 
         {(step === 'form' || busy) && (
           <form onSubmit={submit}>

@@ -50,10 +50,11 @@ export default function Connections({ showTest }) {
         </div>
       </section>
 
-      <section className="panel">
+      <section className="panel" id="test" ref={(el) => { if (el && window.location.hash === '#test') { window.history.replaceState(window.history.state, '', window.location.pathname); el.scrollIntoView({ block: 'center' }) } }}>
         <h2>Test checkout</h2>
         <p className="panel__text">Uses Razorpay's test mode in this browser only. Other visitors are not affected, and test orders never mix with real figures.</p>
         <button type="button" className="switch" role="switch" aria-checked={testing} onClick={() => { const on = !testing; setTestCode(on ? s.test_code : ''); setTesting(on); showTest(on) }}><i aria-hidden="true" /><span>Test checkout in this browser</span></button>
+        {testing && seen.test && <p className="panel__text">Test checkout is on. Open a product and buy it. In Razorpay choose Netbanking, any bank, then Success or Failure. <a className="link-btn" href="/ebooks/" target="_blank" rel="noopener">Open the website</a></p>}
         {testing && !seen.test && <p className="field__error">Add your Razorpay test keys first.</p>}
         <div className="btn-row"><Button variant="outline" size="sm" onClick={() => setAsk('clear')}>Delete test data</Button></div>
       </section>

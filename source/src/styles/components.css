@@ -288,4 +288,6 @@
 .checkout__trap { position: absolute; left: -9999px; }
 .checkout .checkout__error { margin: 0 0 4px; color: #a3263a; font-weight: 500; font-size: 0.9688rem; }
 .checkout .checkout__test { display: block; width: fit-content; margin: 0 0 14px; }
+.checkout .checkout__owner { margin: 0 36px 16px 0; padding: 10px 14px; background: var(--secondary); border-radius: var(--radius); font-size: 0.9375rem; line-height: 1.45; color: var(--ink); }
+.checkout__owner a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .checkout__icon { color: var(--primary); margin-bottom: 12px; }

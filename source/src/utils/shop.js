@@ -15,7 +15,7 @@ const store = {
 }
 
 /** The owner's own visits are not counted, except while testing. */
-const isStaff = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) && !testCode() } catch { return false } }
+export const isStaff = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) && !testCode() } catch { return false } }
 
 /** A random number for this browser. It says nothing about who the person is. */
 export function visitor() {
