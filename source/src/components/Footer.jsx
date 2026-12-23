@@ -33,7 +33,7 @@ export default function Footer() {
           <Column title="Contact">
             <li><a href={whatsappLink(enquiryMessage('your courses and classes'))} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
             <li>{email ? <a href={`mailto:${email}`}>{email}</a> : <Pending label="Email" />}</li>
-            <li>{phone ? <a href={`tel:${phone}`}>{phone}</a> : <Pending label="Phone" />}</li>
+            <li>{phone ? <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a> : <Pending label="Phone" />}</li>
             <li>{location || <Pending label="Location" />}</li>
           </Column>
           <Column title="Follow">

@@ -17,16 +17,14 @@ export const site = {
   locale: 'en-IN',
 
   whatsapp: {
-    // [INSERT WHATSAPP NUMBER] with country code and digits only, e.g. '919876543210'.
-    // While this is empty, WhatsApp buttons open WhatsApp with the message filled in
-    // and let the visitor pick a chat.
-    number: '',
+    // Country code and digits only.
+    number: '918709268496',
     partnerMessage:
       "Hello Tarana Talks! I'm interested in becoming a partner. I'd like to know more about the partnership opportunities.",
   },
 
   // Leave a value empty to show it as "to be added" in the footer.
-  contact: { email: '', phone: '', location: '' },
+  contact: { email: 'contact@taranatalks.com', phone: '+91 87092 68496', location: '' },
   social: [
     { label: 'Instagram', url: '' },
     { label: 'YouTube', url: '' },

@@ -43,7 +43,7 @@ export default function Overview() {
         <h2>To finish</h2>
         {todo.length ? (
           <ul className="todo">{todo.map((t) => <li key={t.id}><Link to={t.to}>{t.title}</Link><span>{t.list.join('. ')}.</span></li>)}</ul>
-        ) : <p>Every item has a cover, price, payment link and confirmed details.</p>}
+        ) : <p>Every item has a cover, price and confirmed details.</p>}
       </section>
     </>
   )

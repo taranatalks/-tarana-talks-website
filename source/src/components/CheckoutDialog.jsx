@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CircleCheck, Clock, X } from 'lucide-react'
+import Button from './Button.jsx'
+import WhatsAppButton from './WhatsAppButton.jsx'
+import { enquiryMessage } from '../utils/links.js'
+import { formatPrice, unitLabel } from '../utils/format.js'
+import { checkPayment, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
+import { site } from '../data/site.js'
+
+const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
+
+/**
+ * Purchase flow: details, then Razorpay, then a result the server has confirmed.
+ * step: form | busy | failed | closed | paid | pending | saved
+ */
+export default function CheckoutDialog({ item, onClose }) {
+  const ref = useRef(null)
+  const key = useRef(newKey())
+  const alive = useRef(true)
+  const [step, setStep] = useState('form')
+  const [error, setError] = useState('')
+  const [order, setOrder] = useState(null)
+  const [details, setDetails] = useState(remembered)
+  const target = item.classId ? { batch: item.id } : { product: item.id }
+
+  useEffect(() => {
+    alive.current = true
+    if (!ref.current.open) ref.current.showModal()
+    loadRazorpay().catch(() => {}) // a head start, so payment opens sooner
+    return () => { alive.current = false }
+  }, [])
+
+  const settle = async (current, response) => {
+    if (!alive.current) return
+    setStep('busy')
+    try {
+      const { status } = await checkPayment(current.order, response)
+      if (status === 'successful') setStep('paid')
+      else if (response || status === 'pending') setStep('pending')
+      else setStep(status === 'failed' ? 'failed' : 'closed')
+    } catch (e) {
+      setError(e.message)
+      setStep(response ? 'pending' : 'closed')
+    }
+  }
+
+  const pay = async (current) => {
+    const Razorpay = await loadRazorpay()
+    // The browser shows only one layer above everything, so this dialog steps aside for Razorpay's.
+    ref.current?.close()
+    const checkout = new Razorpay({
+      key: current.key, order_id: current.razorpay, amount: current.amount, currency: current.currency,
+      name: site.name, description: current.title,
+      prefill: { name: current.name, email: current.email, contact: current.phone },
+      theme: { color: '#463561' },
+      handler: (response) => { ref.current?.showModal(); settle(current, response) },
+      modal: { confirm_close: true, ondismiss: () => { reportProgress(current.order, 'closed'); ref.current?.showModal(); settle(current) } },
+    })
+    checkout.open()
+    reportProgress(current.order, 'opened')
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const form = Object.fromEntries(new FormData(e.currentTarget))
+    const next = { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim() }
+    // Changed details mean a new order. The same details keep the same one, so nothing is doubled.
+    if (order && JSON.stringify(next) !== JSON.stringify(details)) key.current = newKey()
+    setDetails(next)
+    try { sessionStorage.setItem('tt-details', JSON.stringify(next)) } catch { /* private window */ }
+    setError('')
+    setStep('busy')
+    try {
+      const result = await startCheckout(key.current, target, { ...next, website: form.website })
+      if (result.status === 'saved') return setStep('saved')
+      if (result.status === 'successful') return setStep('paid')
+      setOrder(result)
+      await pay(result)
+    } catch (err) {
+      if (ref.current && !ref.current.open) ref.current.showModal()
+      setError(err.message)
+      setStep('form')
+    }
+  }
+  const retry = async () => {
+    setError('')
+    setStep('busy')
+    try { await pay(order) } catch (err) { if (!ref.current.open) ref.current.showModal(); setError(err.message); setStep('closed') }
+  }
+
+  const close = () => { ref.current?.close(); onClose() }
+  const busy = step === 'busy'
+  const price = item.price == null ? null : formatPrice(item.price, item.currency)
+  const help = <WhatsAppButton message={enquiryMessage(item.title)} variant="outline">Message us on WhatsApp</WhatsAppButton>
+
+  return (
+    <dialog ref={ref} className="dialog" aria-labelledby="checkout-title" onCancel={(e) => { e.preventDefault(); if (!busy) close() }}>
+      <div className="dialog__inner checkout" aria-live="polite">
+        {!busy && <button type="button" className="dialog__close" onClick={close} aria-label="Close"><X size={20} /></button>}
+        {testCode() && <p className="sample-tag checkout__test">Test checkout. No real money is taken.</p>}
+
+        {(step === 'form' || busy) && (
+          <form onSubmit={submit}>
+            <h2 id="checkout-title">{busy ? 'One moment' : 'Your details'}</h2>
+            <p className="checkout__item"><span>{item.title}</span>{price && <strong>{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}</p>
+            <fieldset disabled={busy}>
+              <label><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={details.name} /></label>
+              <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={details.email} /></label>
+              <label><span>Phone or WhatsApp number</span><input name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={20} pattern="[0-9+ \(\)\-]{10,20}" title="At least 10 digits" defaultValue={details.phone} /></label>
+              <label className="checkout__trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+              <label className="checkout__consent"><input type="checkbox" required defaultChecked={false} /><span>I agree that Tarana Talks may use these details to process this order and contact me about it. See the <Link to="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>
+              {error && <p className="checkout__error" role="alert">{error}</p>}
+              <button type="submit" className="btn btn--accent">{busy ? (order ? 'Checking your payment' : 'Opening payment') : 'Continue to payment'}</button>
+            </fieldset>
+          </form>
+        )}
+        {step === 'paid' && (
+          <>
+            <CircleCheck className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
+            <h2 id="checkout-title">Payment received</h2>
+            <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. We will send the next steps to <strong>{details.email}</strong>.</p>
+            <div className="btn-row"><Button onClick={close}>Done</Button>{help}</div>
+          </>
+        )}
+        {step === 'pending' && (
+          <>
+            <Clock className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
+            <h2 id="checkout-title">We are confirming your payment</h2>
+            <p>This can take a few minutes. <strong>Please do not pay again.</strong> If money left your account, order {order?.code} will be confirmed automatically.</p>
+            <div className="btn-row"><Button onClick={() => settle(order)}>Check again</Button>{help}</div>
+          </>
+        )}
+        {(step === 'failed' || step === 'closed') && (
+          <>
+            <h2 id="checkout-title">{step === 'failed' ? 'The payment did not go through' : 'Payment not completed'}</h2>
+            <p>{step === 'failed' ? 'If any money was taken, your bank returns it.' : 'You have not been charged.'} You can try again with the same or another payment method.</p>
+            {error && <p className="checkout__error" role="alert">{error}</p>}
+            <div className="btn-row"><Button variant="accent" onClick={retry}>Try again</Button>{help}</div>
+          </>
+        )}
+        {step === 'saved' && (
+          <>
+            <h2 id="checkout-title">Online payment opens soon</h2>
+            <p>We have saved your interest in <strong>{item.title}</strong> and will contact you about it. To buy it now, message us on WhatsApp.</p>
+            <div className="btn-row"><WhatsAppButton message={enquiryMessage(item.title)} variant="primary">Message us on WhatsApp</WhatsAppButton><Button variant="outline" onClick={close}>Keep browsing</Button></div>
+          </>
+        )}
+      </div>
+    </dialog>
+  )
+}

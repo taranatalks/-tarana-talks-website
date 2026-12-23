@@ -1,6 +1,6 @@
 # Tarana Talks website, version 1.1
 
-A React and Vite frontend. Products are managed in a private dashboard that connects to Supabase. Payments are not processed by the site.
+A React and Vite frontend. Products are managed in a private dashboard that connects to Supabase. Payments, customer records and the Google Sheet are described in [docs/PAYMENTS-AND-CRM.md](docs/PAYMENTS-AND-CRM.md).
 
 ## Install and run
 
@@ -79,4 +79,4 @@ The instruments are pre-rendered 3D images. They move in layers with the pointer
 
 ## Not built yet
 
-Checkout and file delivery, course video hosting, learner accounts and seat counting. Purchase buttons open each product's payment link, or a notice while it is empty.
+File delivery, course video hosting, learner accounts and seat counting.

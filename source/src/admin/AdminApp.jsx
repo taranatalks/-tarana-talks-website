@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { mode } from '../content/repositories/config.js'
 import { AdminProvider } from './AdminContext.jsx'
@@ -11,6 +11,7 @@ import Settings from './Settings.jsx'
 import DraftPreview from './DraftPreview.jsx'
 import './admin.css'
 
+const CrmPage = lazy(() => import('./crm/CrmPage.jsx'))
 const loadBackend = () => import('../content/repositories/supabaseRepository.js')
 const loadDemo = () => import('../content/repositories/demoRepository.js')
 
@@ -67,6 +68,7 @@ export default function AdminApp() {
         <Route path="preview/:path/:id/:batchId?" element={<DraftPreview />} />
         <Route element={<Shell />}>
           <Route index element={<Overview />} />
+          <Route path="crm/:tab?" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><CrmPage /></Suspense> : <div className="panel panel--empty"><h1>CRM & Analytics</h1><p>Sales and customer records need the live backend. They are not part of the demo.</p></div>} />
           <Route path="settings" element={<Settings />} />
           <Route path="live-classes/:classId/batches/:id" element={<Editor collection="batches" />} />
           <Route path=":path" element={<ItemList />} />

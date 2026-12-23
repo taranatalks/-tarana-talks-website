@@ -50,7 +50,7 @@ A section with no content leaves itself out, so older products keep working.
 | **Working now** | Public pages driven by shared data. Templates, filters, featured, related items. All dashboard screens: add, edit, duplicate, delete, publish, feature, reorder, preview, validation |
 | **Demo data only** | Saving and image uploads before a backend is connected. Kept in one browser, with no sign-in |
 | **Needs your Supabase project** | Sign-in, permanent saving, permanent images, changes visible to all visitors. The code and database rules are written and tested locally against the real schema, but not yet against a live Supabase project |
-| **Not built** | Payments and file delivery, learner accounts, seat counting, more than one admin role |
+| **Not built** | File delivery, learner accounts, seat counting, more than one admin role |
 
 ## Known limits
 

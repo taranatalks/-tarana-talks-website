@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
+import { rememberSource } from '../utils/shop.js'
 import { metaFor, pagesFor } from '../utils/seo.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
@@ -31,6 +32,8 @@ export default function Layout() {
     setMeta('property', 'og:image', meta.image)
     setMeta('name', 'robots', meta.found ? 'index, follow' : 'noindex')
   }, [pathname, pages, content.status])
+
+  useEffect(rememberSource, [])
 
   // Scroll to "#section" links, otherwise start new pages at the top.
   useEffect(() => {

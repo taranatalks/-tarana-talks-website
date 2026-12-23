@@ -31,7 +31,6 @@ export function suggestions(collection, r, content) {
   }
   if (['ebooks', 'courses', 'batches'].includes(collection)) {
     if (r.price === null || r.price === undefined || r.price === '') list.push('Add a price')
-    if (!r.paymentUrl) list.push('Add a payment link')
   }
   if (collection === 'liveClasses' && r.id && !content.batches.some((b) => b.classId === r.id && b.status === 'published')) list.push('Publish at least one batch')
   if (r.placeholders?.length) list.push(`Confirm sample details: ${r.placeholders.join(', ')}`)

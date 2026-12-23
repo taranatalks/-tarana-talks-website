@@ -68,7 +68,7 @@ export default function Settings() {
           <div><dt>Catalogue</dt><dd>{mode === 'backend' ? 'Supabase database' : 'This browser only (demo)'}</dd></div>
           <div><dt>Images</dt><dd>{mode === 'backend' ? 'Supabase storage, originals kept privately' : 'This browser only (demo)'}</dd></div>
           <div><dt>Sign-in</dt><dd>{mode === 'backend' ? 'Supabase Auth, checked by the server' : 'Not connected (demo has no password)'}</dd></div>
-          <div><dt>WhatsApp number</dt><dd>{site.whatsapp.number || 'Not added. Set it in src/data/site.js'}</dd></div>
+          <div><dt>WhatsApp number</dt><dd>{site.whatsapp.number ? `+${site.whatsapp.number}` : 'Not added'}</dd></div>
         </dl>
         <div className="btn-row">
           {!import.meta.env.VITE_HOSTED_PREVIEW && <Button variant="outline" size="sm" icon={Download} onClick={backup}>Download catalogue backup</Button>}

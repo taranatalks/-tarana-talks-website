@@ -8,12 +8,14 @@ import { collections, collectionNames, emptyContent, newId } from '../model.js'
 import { fromRow, toRow } from './rows.js'
 import { supabaseUrl, supabaseKey } from './config.js'
 
-const client = createClient(supabaseUrl, supabaseKey)
+export const client = createClient(supabaseUrl, supabaseKey)
 const PAGE = 1000
 const extension = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }
 
-function explain(error) {
+export function explain(error) {
   const text = error.message || ''
+  if (error.code === 'P0400') return text
+  if (error.code === '23505' && /reference/.test(text)) return 'This UPI reference is already recorded.'
   if (error.code === '23505') return 'That URL slug is already used. Choose a different one.'
   if (error.code === '23503') return 'Something else still uses this item, so it was not deleted.'
   if (error.code === '42501' || /row-level security/i.test(text)) return 'Your account is not allowed to make this change. Sign in again.'

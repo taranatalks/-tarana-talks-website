@@ -40,7 +40,7 @@ const pricing = [
   { key: 'price', label: 'Price', type: 'money', width: 'half', help: 'Use 0 for free. Leave empty to show "Price to be announced".' },
   { key: 'originalPrice', label: 'Original price', type: 'money', width: 'half', help: 'Optional. Shown crossed out when higher.' },
   { key: 'currency', label: 'Currency', type: 'select', options: currencies, width: 'half', plain: true },
-  { key: 'paymentUrl', label: 'Payment link', type: 'url' },
+  { key: 'paymentUrl', label: 'Payment link', type: 'url', help: 'Not needed. Your website checkout takes the payment.' },
 ]
 const coverFit = { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, options: [{ value: 'cover', label: 'Fill the frame' }, { value: 'contain', label: 'Show the whole image' }] }
 const samples = { title: 'Sample details', side: true, when: (r) => r.placeholders?.length > 0, fields: [{ key: 'placeholders', label: 'Still marked as sample', type: 'tags', help: 'Remove a label once that detail is real. Its "Sample" note then leaves the page.' }] }

@@ -4,6 +4,7 @@ import PurchaseButton from '../components/PurchaseButton.jsx'
 import { FaqAccordion } from '../components/Accordion.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { CheckList } from './sections/parts.jsx'
+import { site } from '../data/site.js'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
 
 /**
@@ -65,7 +66,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
       {item.faqs?.length > 0 && (
         <section className="section section--tint">
           <div className="container faq">
-            <SectionHeading title="Questions and answers" text="Can't find what you need? Message us on WhatsApp." />
+            <SectionHeading title="Questions and answers" text={<>Need help? <a className="text-link" href={whatsappLink(enquiryMessage(item.title))} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a> or email <a className="text-link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</>} />
             <FaqAccordion faqs={item.faqs} />
           </div>
         </section>

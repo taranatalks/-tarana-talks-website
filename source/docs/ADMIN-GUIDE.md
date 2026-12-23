@@ -25,7 +25,7 @@ A **batch** is one group within it: days, time, time zone, price, places and enr
 
 Each batch is published separately and can have its own instructor, level and image.
 When a class has more than one published batch, visitors choose between them on its page.
-Full batches and waiting lists send visitors to WhatsApp instead of the payment link.
+Full batches and waiting lists send visitors to WhatsApp instead of the checkout.
 
 ## Images
 
