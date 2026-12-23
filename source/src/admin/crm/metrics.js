@@ -2,7 +2,6 @@
  * Dates, ratios and observations for the CRM. Counts and money come from crm_report in the
  * database. This file only divides them, always showing which numbers were used.
  */
-import { formatPrice } from '../../utils/format.js'
 
 const DAY = 864e5
 const IST = 5.5 * 36e5
@@ -31,14 +30,34 @@ export const before = ({ from, to }) => ({ from: new Date(+from - (to - from)), 
 
 export const ratio = (a, b) => (Number(b) > 0 ? Number(a) / Number(b) : null)
 export const percent = (v) => (v == null ? 'No data' : `${(v * 100).toFixed(v > 0 && v < 0.1 ? 1 : 0)}%`)
-export const money = (v) => formatPrice(Number(v) || 0, 'INR').replace('Free', '₹0')
+export const money = (v) => { const n = Math.round((Number(v) || 0) * 100) / 100; return `${n < 0 ? '−' : ''}₹${Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}` }
 export const count = (v) => new Intl.NumberFormat('en-IN').format(Number(v) || 0)
+
+export const GST = 18
+const paise = (n) => Math.round(n * 100 + 1e-7) / 100
+/** The part before GST, when the full amount already includes it. */
+export const beforeGst = (total) => paise((Number(total) || 0) / (1 + GST / 100))
+/** Razorpay's standard charge: 2.5%, plus 18% GST on that. */
+export const chargeOn = (amount) => { const c = paise(Number(amount) * 0.025); return paise(c + paise(c * 0.18)) }
+export const gstOf = (base) => Math.round((Number(base) || 0) * GST) / 100
+
+/**
+ * ROAS uses sales that came from Meta ads whenever visits or sales with an ad link were recorded.
+ * Otherwise it uses all sales and says so, because those sales may not have come from ads.
+ */
+export function roasOf({ ad_spend: spend, ad_revenue: fromAds, ad_events: seen, ad_purchases: sold, gross }) {
+  if (!(Number(spend) > 0)) return { value: null, basis: 'No spend' }
+  const known = seen > 0 || sold > 0
+  return { value: Number(known ? fromAds : gross) / Number(spend), basis: known ? 'From ad sales' : 'Blended, all sales' }
+}
+export const times = (v) => (v == null ? 'No spend' : `${v.toFixed(2)}x`)
 
 export function figures(r) {
   const net = r.gross - r.refunds
+  const charge = r.charge_on ? Number(r.charge) : 0
   return {
-    net, afterAds: net - r.ad_spend,
-    roas: ratio(r.ad_revenue, r.ad_spend), cpa: ratio(r.ad_spend, r.ad_purchases),
+    net, charge, afterCharge: net - charge, afterAds: net - charge - r.ad_spend, afterNote: r.charge_on ? 'and Razorpay charges, not profit' : 'not profit',
+    roas: roasOf(r), cpa: ratio(r.ad_spend, r.ad_purchases),
     checkoutRate: ratio(r.checkouts_paid, r.checkouts), leadRate: ratio(r.leads_bought, r.leads), leftRate: ratio(r.checkouts_left, r.checkouts_settled),
   }
 }

@@ -10,6 +10,7 @@
  */
 const SERVER = 'https://agouciguenpntsvtlbfp.supabase.co/functions/v1/shop/sync'
 const ZONE = 'Asia/Kolkata'
+const VERSION = 2
 const FIRST = 3 // data starts on row 3: row 1 says what the tab is, row 2 has the headings
 
 const TYPE_NAMES = { ebooks: 'eBook', courses: 'Course', liveClasses: 'Live Class' }
@@ -17,38 +18,44 @@ const ORDER_STATUS = { initiated: 'Initiated', pending: 'Pending', successful: '
 const DIRECT_STATUS = ['Pending Verification', 'Verified', 'Rejected']
 const FOLLOW_STATUS = ['Required', 'Contacted', 'Converted', 'Not interested']
 
-/** Column kinds: text, money, count, percent, time, date. `edit` marks what you may type in. */
+/**
+ * Column kinds: text, money, count, percent, ratio, time, date. A 1 marks what you may type in.
+ * `had` is how many columns the first version of this script made. Newer columns are only ever added after those.
+ */
 const TABS = {
   leads: {
-    name: 'Master Customers', note: 'One row for each person. Filled in automatically.', key: 0,
+    name: 'Master Customers', note: 'One row for each person. Filled in automatically.', key: 0, had: 19,
     columns: [['Lead ID'], ['Customer Name'], ['Email'], ['Phone'], ['First Visit', 'time'], ['Last Activity', 'time'], ['Product Interested'], ['Product Category'], ['Checkout Status'], ['Payment Status'], ['Payment Method'], ['Acquisition Source'], ['Campaign'], ['UTM Source'], ['UTM Medium'], ['UTM Campaign'], ['Customer Type'], ['Follow-up Status'], ['Notes']],
   },
   transactions: {
-    name: 'Transactions', note: 'One row for each payment attempt, including failed ones. Filled in automatically.', key: 0,
-    columns: [['Transaction ID'], ['Lead ID'], ['Order ID'], ['Razorpay Payment ID'], ['Customer Name'], ['Customer Email'], ['Customer Phone'], ['Product Name'], ['Product ID'], ['Product Category'], ['Product Price', 'money'], ['Discount', 'money'], ['Final Amount', 'money'], ['Payment Method'], ['Payment Gateway'], ['Transaction Status'], ['Payment Initiated At', 'time'], ['Payment Completed At', 'time'], ['Refund Status'], ['Refund Amount', 'money'], ['Payment Reference'], ['Notes'], ['Gateway Fee', 'money']],
+    name: 'Transactions', note: 'One row for each payment attempt, including failed ones. Archived rows stay here but count in no figure. Filled in automatically.', key: 0, had: 23,
+    columns: [['Transaction ID'], ['Lead ID'], ['Order ID'], ['Razorpay Payment ID'], ['Customer Name'], ['Customer Email'], ['Customer Phone'], ['Product Name'], ['Product ID'], ['Product Category'], ['Product Price', 'money'], ['Discount', 'money'], ['Final Amount', 'money'], ['Payment Method'], ['Payment Gateway'], ['Transaction Status'], ['Payment Initiated At', 'time'], ['Payment Completed At', 'time'], ['Refund Status'], ['Refund Amount', 'money'], ['Payment Reference'], ['Notes'], ['Gateway Fee', 'money'],
+      ['Record Status'], ['Archived At', 'time'], ['Archived By'], ['Archive Reason'], ['Restored At', 'time'], ['Restored By'], ['Razorpay Charges (2.5% + GST)', 'money']],
   },
   checkouts: {
-    name: 'Checkout Activity', note: 'One row for each checkout, step by step. Filled in automatically.', key: 17,
-    columns: [['Customer ID'], ['Customer Name'], ['Email'], ['Phone'], ['Product'], ['Product Price', 'money'], ['Purchase Button Clicked', 'time'], ['Checkout Started', 'time'], ['Razorpay Order Created'], ['Checkout Opened', 'time'], ['Payment Attempted', 'time'], ['Payment Completed', 'time'], ['Checkout Abandoned', 'time'], ['Payment Failed', 'time'], ['Last Activity', 'time'], ['Follow-up Required'], ['Follow-up Status'], ['Order ID']],
+    name: 'Checkout Activity', note: 'One row for each checkout, step by step. Filled in automatically.', key: 17, had: 18,
+    columns: [['Customer ID'], ['Customer Name'], ['Email'], ['Phone'], ['Product'], ['Product Price', 'money'], ['Purchase Button Clicked', 'time'], ['Checkout Started', 'time'], ['Razorpay Order Created'], ['Checkout Opened', 'time'], ['Payment Attempted', 'time'], ['Payment Completed', 'time'], ['Checkout Abandoned', 'time'], ['Payment Failed', 'time'], ['Last Activity', 'time'], ['Follow-up Required'], ['Follow-up Status'], ['Order ID'], ['Record Status']],
   },
   products: {
-    name: 'Product Performance', note: 'All-time totals. Conversion is buyers divided by visitors to the product page. Filled in automatically.', key: 12,
-    columns: [['Product Name'], ['Category'], ['Page Views', 'count'], ['Purchase Button Clicks', 'count'], ['Checkout Initiations', 'count'], ['Successful Purchases', 'count'], ['Failed Payments', 'count'], ['Abandoned Checkouts', 'count'], ['Total Revenue', 'money'], ['Conversion Rate', 'percent'], ['Refunds', 'money'], ['Net Revenue', 'money'], ['Product ID']],
+    name: 'Product Performance', note: 'All-time totals, without archived transactions. Net after ad spend is not profit. Filled in automatically.', key: 12, had: 13,
+    columns: [['Product Name'], ['Category'], ['Page Views', 'count'], ['Purchase Button Clicks', 'count'], ['Checkout Initiations', 'count'], ['Successful Purchases', 'count'], ['Failed Payments', 'count'], ['Abandoned Checkouts', 'count'], ['Total Revenue', 'money'], ['Conversion Rate', 'percent'], ['Refunds', 'money'], ['Net Revenue', 'money'], ['Product ID'],
+      ['Meta Ad Spend (Excluding GST)', 'money'], ['GST on Ad Spend', 'money'], ['Total Ad Spend (Including GST)', 'money'], ['Revenue From Meta Ads', 'money'], ['ROAS', 'ratio'], ['ROAS Basis'], ['Razorpay Charges (2.5% + GST)', 'money'], ['Net After Ad Spend and Charges', 'money']],
   },
   ads: {
-    name: 'Meta Ad Spending', note: 'Type here. Date, campaign and amount are needed. Use the exact campaign name from Meta. To remove a row, type YES in Remove.', key: 15, manual: true,
-    columns: [['Date', 'date', 1], ['Campaign Name', 'text', 1], ['Ad Set', 'text', 1], ['Advertisement Name', 'text', 1], ['Product Promoted', 'text', 1], ['Amount Spent', 'money', 1], ['Impressions', 'count', 1], ['Reach', 'count', 1], ['Link Clicks', 'count', 1], ['Landing Page Views', 'count', 1], ['Initiate Checkout', 'count', 1], ['Purchases', 'count', 1], ['Reported Purchase Value', 'money', 1], ['Remove (type YES)', 'text', 1], ['Problem'], ['Entry ID'], ['Synced']],
+    name: 'Meta Ad Spending', note: 'Type here, one row for each amount. A date is needed, and either the amount without GST or the total with GST. The other figures are worked out for you. Use your exact product name. To remove a row from the totals, type YES in Remove.', key: 15, had: 17, manual: true,
+    columns: [['Date', 'date', 1], ['Campaign Name', 'text', 1], ['Ad Set', 'text', 1], ['Advertisement Name', 'text', 1], ['Product Promoted', 'text', 1], ['Amount Spent (Excluding GST)', 'money', 1], ['Impressions', 'count', 1], ['Reach', 'count', 1], ['Link Clicks', 'count', 1], ['Landing Page Views', 'count', 1], ['Initiate Checkout', 'count', 1], ['Purchases', 'count', 1], ['Reported Purchase Value', 'money', 1], ['Remove (type YES)', 'text', 1], ['Problem'], ['Entry ID'], ['Synced'],
+      ['Notes', 'text', 1], ['GST Rate', 'percent'], ['GST Amount', 'money'], ['Total Ad Spend (Including GST)', 'money', 1], ['Product ID'], ['Created At', 'time'], ['Updated At', 'time'], ['Record Status']],
   },
   direct: {
-    name: 'Direct Payments', note: 'Type here for Google Pay QR and other UPI payments. Only rows you set to Verified count as revenue. Check the money in your account first.', key: 12, manual: true,
-    columns: [['Customer Name', 'text', 1], ['Phone', 'text', 1], ['Email', 'text', 1], ['Product Purchased', 'text', 1], ['Amount Received', 'money', 1], ['UPI Transaction Reference', 'text', 1], ['Transaction Date', 'date', 1], ['Payment Screenshot/Reference', 'text', 1], ['Verification Status', 'text', 1], ['Notes', 'text', 1], ['Order ID'], ['Problem'], ['Entry ID'], ['Synced']],
+    name: 'Direct Payments', note: 'Type here for Google Pay QR and other UPI payments. Only rows you set to Verified count as revenue. Check the money in your account first.', key: 12, had: 14, manual: true,
+    columns: [['Customer Name', 'text', 1], ['Phone', 'text', 1], ['Email', 'text', 1], ['Product Purchased', 'text', 1], ['Amount Received', 'money', 1], ['UPI Transaction Reference', 'text', 1], ['Transaction Date', 'date', 1], ['Payment Screenshot/Reference', 'text', 1], ['Verification Status', 'text', 1], ['Notes', 'text', 1], ['Order ID'], ['Problem'], ['Entry ID'], ['Synced'], ['Record Status']],
   },
   followups: {
-    name: 'Follow-ups', note: 'You may change Priority, Follow-up Status, Last Contacted, Next Follow-up Date and Notes. The rest is filled in automatically.', key: 12, manual: true,
-    columns: [['Customer Name'], ['Phone'], ['Email'], ['Product'], ['Last Activity', 'time'], ['Reason'], ['Priority', 'text', 1], ['Follow-up Status', 'text', 1], ['Last Contacted', 'time', 1], ['Next Follow-up Date', 'date', 1], ['Notes', 'text', 1], ['Problem'], ['Entry ID'], ['Synced']],
+    name: 'Follow-ups', note: 'You may change Priority, Follow-up Status, Last Contacted, Next Follow-up Date and Notes. The rest is filled in automatically.', key: 12, had: 14, manual: true,
+    columns: [['Customer Name'], ['Phone'], ['Email'], ['Product'], ['Last Activity', 'time'], ['Reason'], ['Priority', 'text', 1], ['Follow-up Status', 'text', 1], ['Last Contacted', 'time', 1], ['Next Follow-up Date', 'date', 1], ['Notes', 'text', 1], ['Problem'], ['Entry ID'], ['Synced'], ['Record Status']],
   },
 }
-const FORMATS = { text: '@', money: '"₹"#,##0.00', count: '#,##0', percent: '0.0%', time: 'dd mmm yyyy, h:mm am/pm', date: 'dd mmm yyyy' }
+const FORMATS = { text: '@', money: '"₹"#,##0.00', count: '#,##0', percent: '0.0%', ratio: '0.00"x"', time: 'dd mmm yyyy, h:mm am/pm', date: 'dd mmm yyyy' }
 
 // Menu ---------------------------------------------------------------------------------------
 
@@ -89,14 +96,20 @@ function updateNow() {
   }
 }
 
-/** Reads every record again. What you typed in the manual tabs stays. */
+/** Reads every record again, in place, so your own columns stay beside the right rows. */
+let received = null
 function rebuild() {
-  Object.keys(TABS).filter((k) => !TABS[k].manual).forEach((k) => {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TABS[k].name)
-    if (sheet && sheet.getLastRow() >= FIRST) sheet.getRange(FIRST, 1, sheet.getLastRow() - FIRST + 1, TABS[k].columns.length).clearContent()
-  })
+  received = {}
   PropertiesService.getScriptProperties().deleteProperty('CURSOR')
   updateNow()
+  received = null
+}
+/** After a full read, takes out automatic rows the website no longer has. */
+function prune() {
+  Object.keys(TABS).filter((k) => !TABS[k].manual && received[TABS[k].name]).forEach((k) => {
+    const { sheet, rows } = read(TABS[k])
+    for (let i = rows.length - 1; i >= 0; i--) if (!received[TABS[k].name][plain(rows[i][TABS[k].key])]) sheet.deleteRow(FIRST + i)
+  })
 }
 
 /** Runs every 5 minutes. A failure is written on the Summary tab and tried again next time. */
@@ -128,6 +141,7 @@ function sync() {
       props.setProperty('CURSOR', data.cursor) // only after the rows are written
     } while (data.more && Date.now() - started < 200000)
     fillReport(data.report)
+    if (received && !data.more) prune()
     writeStatus('Working. Last updated ' + Utilities.formatDate(new Date(), ZONE, 'd MMM yyyy, h:mm a'))
   } finally {
     lock.releaseLock()
@@ -135,7 +149,7 @@ function sync() {
 }
 
 function request(key, since, push) {
-  const body = { push, sheet_url: SpreadsheetApp.getActiveSpreadsheet().getUrl() }
+  const body = { push: Object.assign({ version: VERSION }, push), sheet_url: SpreadsheetApp.getActiveSpreadsheet().getUrl() }
   if (since) body.since = since
   let response
   for (let attempt = 1; ; attempt++) {
@@ -192,8 +206,13 @@ function collect() {
       const get = (title) => row[at(tab, title)]
       let item
       if (kind === 'ads') {
-        item = { date: day(get('Date')), campaign: plain(get('Campaign Name')), ad_set: plain(get('Ad Set')), ad_name: plain(get('Advertisement Name')), product: plain(get('Product Promoted')), amount: number(get('Amount Spent')), impressions: number(get('Impressions')), reach: number(get('Reach')), link_clicks: number(get('Link Clicks')), landing_views: number(get('Landing Page Views')), checkouts: number(get('Initiate Checkout')), purchases: number(get('Purchases')), purchase_value: number(get('Reported Purchase Value')), deleted: /^yes$/i.test(plain(get('Remove (type YES)'))) }
-        if (!item.date || !item.campaign || item.amount === null || item.amount === undefined) { seen[id] = 1; return say('Add a date, campaign name and amount.') }
+        item = { date: day(get('Date')), campaign: plain(get('Campaign Name')), ad_set: plain(get('Ad Set')), ad_name: plain(get('Advertisement Name')), product: plain(get('Product Promoted')), amount: number(get('Amount Spent (Excluding GST)')), notes: plain(get('Notes')), impressions: number(get('Impressions')), reach: number(get('Reach')), link_clicks: number(get('Link Clicks')), landing_views: number(get('Landing Page Views')), checkouts: number(get('Initiate Checkout')), purchases: number(get('Purchases')), purchase_value: number(get('Reported Purchase Value')), deleted: /^yes$/i.test(plain(get('Remove (type YES)'))) }
+        item.total = number(get('Total Ad Spend (Including GST)'))
+        // Whichever amount you changed is the one that counts. The website works out the other.
+        const was = (title) => before && before[typed.indexOf(at(tab, title))]
+        const changed = (title) => !before || was(title) !== plain(get(title))
+        if (before && !changed('Total Ad Spend (Including GST)')) { if (changed('Amount Spent (Excluding GST)')) item.total = null; else item.money = 'same' }
+        if (!item.date || (item.amount === null && item.total === null)) { seen[id] = 1; return say('Add a date, and the amount with or without GST.') }
         if (Object.values(item).includes(undefined)) { seen[id] = 1; return say('Use plain numbers.') }
       } else if (kind === 'direct') {
         const status = plain(get('Verification Status')) || DIRECT_STATUS[0]
@@ -247,6 +266,10 @@ const time = (value) => (value ? new Date(value) : '')
 const dateOnly = (value) => (value ? new Date(value + 'T00:00:00+05:30') : '')
 const methodName = (o, method) => (o.channel === 'direct' ? 'Direct UPI / GPay' : { upi: 'UPI', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet', emi: 'EMI', paylater: 'Pay later' }[method] || method || '')
 const paid = (o) => Boolean(o.paid_at)
+/** Razorpay's standard charge: 2.5%, plus 18% GST on that. */
+const paise = (n) => Math.round(n * 100 + 1e-7) / 100
+const chargeOn = (amount) => { const c = paise(Number(amount) * 0.025); return paise(c + paise(c * 0.18)) }
+const recordStatus = (o) => (o.archived ? 'Archived' : 'Active')
 
 function leadRow(l) {
   const o = l.last_order
@@ -264,27 +287,31 @@ function transactionRows(o) {
     const status = p && p.status === 'failed' ? 'Failed' : settled || last ? ORDER_STATUS[o.status] : 'Pending'
     const refunded = settled ? Number(o.amount_refunded) : 0
     return [o.code + '-' + (i + 1), o.lead, o.code, p ? p.id : '', o.customer_name, o.customer_email, o.customer_phone, o.product_title, o.product_id, TYPE_NAMES[o.product_type], Number(o.list_price), Number(o.discount), Number(o.amount), methodName(o, p ? p.method : o.method), o.channel === 'direct' ? 'None' : 'Razorpay', status,
-      time(p ? p.attempted_at : o.created_at), settled ? time((p && p.captured_at) || o.paid_at) : '', !refunded ? 'None' : refunded >= Number(o.amount_paid) ? 'Refunded' : 'Partially Refunded', refunded, o.reference || o.razorpay_order_id, [p && p.error, settled && o.refund_ids && 'Refund ' + o.refund_ids, o.notes].filter(Boolean).join('. '), Number((p && p.fee) || 0)]
+      time(p ? p.attempted_at : o.created_at), settled ? time((p && p.captured_at) || o.paid_at) : '', !refunded ? 'None' : refunded >= Number(o.amount_paid) ? 'Refunded' : 'Partially Refunded', refunded, o.reference || o.razorpay_order_id, [p && p.error, settled && o.refund_ids && 'Refund ' + o.refund_ids, o.notes].filter(Boolean).join('. '), Number((p && p.fee) || 0),
+      recordStatus(o), time(o.archived_at), o.archived_by, o.archive_reason, time(o.restored_at), o.restored_by, settled && o.channel === 'razorpay' && !o.charge_free ? chargeOn(o.amount_paid) : 0]
   })
 }
 
 function checkoutRow(o) {
   const f = o.followup && o.followup.status
-  return [o.lead, o.customer_name, o.customer_email, o.customer_phone, o.product_title, Number(o.amount), time(o.clicked_at), time(o.created_at), o.razorpay_order_id ? 'Yes' : 'No', time(o.opened_at), time(o.attempted_at), time(o.paid_at), o.status === 'abandoned' ? time(o.abandoned_at) : '', time(o.failed_at), time(o.last_activity), f === 'Required' ? 'Yes' : 'No', f || 'Not Required', o.code]
+  return [o.lead, o.customer_name, o.customer_email, o.customer_phone, o.product_title, Number(o.amount), time(o.clicked_at), time(o.created_at), o.razorpay_order_id ? 'Yes' : 'No', time(o.opened_at), time(o.attempted_at), time(o.paid_at), o.status === 'abandoned' ? time(o.abandoned_at) : '', time(o.failed_at), time(o.last_activity), f === 'Required' ? 'Yes' : 'No', f || 'Not Required', o.code, recordStatus(o)]
 }
 
 function apply(data) {
   upsert(TABS.leads, data.leads.map(leadRow))
   upsert(TABS.transactions, [].concat(...data.orders.map(transactionRows)))
   upsert(TABS.checkouts, data.orders.filter((o) => o.channel === 'razorpay').map(checkoutRow))
-  upsert(TABS.ads, data.ads.filter((a) => !a.deleted).map((a) => [dateOnly(a.spend_date), a.campaign, a.ad_set, a.ad_name, a.product_title, Number(a.amount), a.impressions, a.reach, a.link_clicks, a.landing_views, a.checkouts, a.purchases, a.purchase_value, '', '', a.id]), data.ads.filter((a) => a.deleted).map((a) => a.id))
-  upsert(TABS.direct, data.direct.map((o) => [o.customer_name, o.customer_phone, o.customer_email, o.product_title, Number(o.amount), o.reference, dateOnly(Utilities.formatDate(new Date(o.paid_at || o.created_at), ZONE, 'yyyy-MM-dd')), undefined, paid(o) ? 'Verified' : o.status === 'rejected' ? 'Rejected' : DIRECT_STATUS[0], o.notes, o.code, '', o.id]))
-  upsert(TABS.followups, data.followups.map((f) => [f.name, f.phone, f.email, f.product_title, time(f.activity), f.reason, f.priority, f.status, time(f.last_contacted), dateOnly(f.next_date), f.notes, '', f.id]))
+  // undefined leaves a cell as it is. Removed entries stay, marked, so nothing disappears from this record.
+  upsert(TABS.ads, data.ads.map((a) => [dateOnly(a.spend_date), a.campaign, a.ad_set, a.ad_name, a.product_title, Number(a.amount), a.impressions, a.reach, a.link_clicks, a.landing_views, a.checkouts, a.purchases, a.purchase_value, a.deleted ? 'YES' : '', '', a.id, undefined,
+    a.notes, Number(a.gst_rate) / 100, Number(a.gst_amount), Number(a.total), a.product_id, time(a.created_at), time(a.updated_at), a.deleted ? 'Removed' : 'Active']))
+  upsert(TABS.direct, data.direct.map((o) => [o.customer_name, o.customer_phone, o.customer_email, o.product_title, Number(o.amount), o.reference, dateOnly(Utilities.formatDate(new Date(o.paid_at || o.created_at), ZONE, 'yyyy-MM-dd')), undefined, paid(o) ? 'Verified' : o.status === 'rejected' ? 'Rejected' : DIRECT_STATUS[0], o.notes, o.code, '', o.id, undefined, recordStatus(o)]))
+  upsert(TABS.followups, data.followups.map((f) => [f.name, f.phone, f.email, f.product_title, time(f.activity), f.reason, f.priority, f.status, time(f.last_contacted), dateOnly(f.next_date), f.notes, '', f.id, undefined, f.archived ? 'Archived' : 'Active']))
 }
 
 /** Updates rows by their ID wherever they are, so sorting a tab is fine. Adds the new ones below. */
-function upsert(tab, incoming, removed) {
-  if (!incoming.length && !(removed && removed.length)) return
+function upsert(tab, incoming) {
+  if (!incoming.length) return
+  if (received) incoming.forEach((r) => { (received[tab.name] = received[tab.name] || {})[r[tab.key]] = 1 })
   const { sheet, rows } = read(tab)
   const width = tab.columns.length
   const typed = tab.columns.map((c, i) => (c[2] ? i : -1)).filter((i) => i >= 0)
@@ -296,8 +323,8 @@ function upsert(tab, incoming, removed) {
     const found = lines[row[tab.key]]
     const old = found === undefined ? null : rows[found]
     const next = row.map((v, i) => (v === undefined && old ? old[i] : v === null || v === undefined ? '' : v))
-    if (tab.manual) next.push(JSON.stringify(typed.map((c) => plain(next[c]))))
     while (next.length < width) next.push('')
+    if (tab.manual) next[at(tab, 'Synced')] = JSON.stringify(typed.map((c) => plain(next[c])))
     const line = next.map(safe)
     if (old) { rows[found] = line; changed.push(found) } else { lines[row[tab.key]] = rows.push(line) - 1; added.push(line) }
   })
@@ -309,23 +336,32 @@ function upsert(tab, incoming, removed) {
     if (need > 0) { sheet.insertRowsAfter(sheet.getMaxRows(), need + 200); decorate(sheet, tab) }
     sheet.getRange(FIRST + start, 1, added.length, width).setValues(rows.slice(start))
   }
-  ;(removed || []).map((id) => lines[id]).filter((i) => i !== undefined).sort((a, b) => b - a).forEach((i) => sheet.deleteRow(FIRST + i))
+}
+
+/** Sales that came from Meta ads when any ad visit or sale was recorded, otherwise all sales, and it says which. */
+function roasOf(x) {
+  if (!(x.ad_spend > 0)) return ['', '']
+  const known = x.ad_events > 0 || x.ad_purchases > 0
+  return [(known ? x.ad_revenue : x.gross) / x.ad_spend, known ? 'From ad sales' : 'Blended, all sales']
 }
 
 function fillReport(r) {
-  upsert(TABS.products, r.products.map((p) => [p.title, TYPE_NAMES[p.type], p.views, p.clicks, p.checkouts, p.purchases, p.failed, p.abandoned, Number(p.gross), p.visitors ? p.buyers / p.visitors : '', Number(p.refunds), p.gross - p.refunds, p.id]))
+  upsert(TABS.products, r.products.map((p) => [p.title, TYPE_NAMES[p.type], p.views, p.clicks, p.checkouts, p.purchases, p.failed, p.abandoned, Number(p.gross), p.visitors ? p.buyers / p.visitors : '', Number(p.refunds), p.gross - p.refunds, p.id,
+    Number(p.ad_base), Number(p.ad_gst), Number(p.ad_spend), Number(p.ad_revenue), roasOf(p)[0], roasOf(p)[1], r.charge_on ? Number(p.charge) : 0, p.gross - p.refunds - p.ad_spend - (r.charge_on ? p.charge : 0)]))
+  const charge = r.charge_on ? Number(r.charge) : 0
+  const roas = roasOf(r)
   const net = r.gross - r.refunds
   const share = (a, b) => (b > 0 ? a / b : 'No data yet')
   const list = [
     ['Total leads', r.leads, 'count'], ['Total customers', r.customers, 'count'], ['Successful purchases', r.purchases, 'count'], ['Failed payments', r.failed, 'count'], ['Abandoned checkouts', r.abandoned, 'count'],
     ['Direct payments waiting for you to verify', r.to_verify, 'count'], ['Follow-ups waiting', r.followups, 'count'],
-    ['Gross revenue', Number(r.gross), 'money'], ['Refunds', Number(r.refunds), 'money'], ['Net revenue', net, 'money'], ['Advertising spend', Number(r.ad_spend), 'money'], ['Net revenue after ad spend (not profit)', net - r.ad_spend, 'money'], ['Razorpay fees', Number(r.fees), 'money'],
-    ['Revenue from Meta ads', Number(r.ad_revenue), 'money'], ['ROAS (ad revenue ÷ ad spend)', share(r.ad_revenue, r.ad_spend), 'ratio'], ['Cost per purchase from ads', share(r.ad_spend, r.ad_purchases), 'money'],
+    ['Gross revenue', Number(r.gross), 'money'], ['Refunds', Number(r.refunds), 'money'], ['Net revenue', net, 'money'], ['Meta ad spend, excluding GST', Number(r.ad_base), 'money'], ['GST on ad spend', Number(r.ad_gst), 'money'], ['Total ad spend, including GST', Number(r.ad_spend), 'money'], ['Razorpay charges, 2.5% + GST' + (r.charge_on ? '' : ' (switched off)'), charge, 'money'], ['Net after ad spend and charges (not profit)', net - r.ad_spend - charge, 'money'],
+    ['Revenue from Meta ads', Number(r.ad_revenue), 'money'], ['Overall ROAS' + (roas[1] ? ' (' + roas[1].toLowerCase() + ')' : ''), roas[0] === '' ? 'No data yet' : roas[0], 'ratio'], ['Cost per purchase from ads', share(r.ad_spend, r.ad_purchases), 'money'],
     ['Checkout conversion (paid ÷ opened)', share(r.checkouts_paid, r.checkouts), 'percent'], ['Leads who bought', share(r.leads_bought, r.leads), 'percent'], ['Abandoned checkout rate', share(r.checkouts_left, r.checkouts_settled), 'percent'],
   ]
   const range = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Summary').getRange(5, 1, list.length, 2)
   range.setValues(list.map((l) => [l[0], l[1]]))
-  range.setNumberFormats(list.map((l) => ['@', l[2] === 'ratio' ? '0.00"x"' : FORMATS[l[2]]]))
+  range.setNumberFormats(list.map((l) => ['@', FORMATS[l[2]]]))
 }
 
 function writeStatus(text) {
@@ -353,7 +389,8 @@ function prepareTabs() {
   }
   Object.keys(TABS).forEach((kind) => {
     const tab = TABS[kind]
-    if (book.getSheetByName(tab.name)) return
+    const present = book.getSheetByName(tab.name)
+    if (present) { if (extend(present, tab)) made = true; return }
     const sheet = book.insertSheet(tab.name, book.getNumSheets())
     const width = tab.columns.length
     if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns())
@@ -373,6 +410,30 @@ function prepareTabs() {
   const blank = book.getSheetByName('Sheet1')
   if (blank && blank.getLastRow() === 0 && book.getNumSheets() > 1) book.deleteSheet(blank)
   return made
+}
+
+/** Adds the columns this version needs to a tab made earlier. Your own columns on the right move along. */
+function extend(sheet, tab) {
+  const width = tab.columns.length
+  const extra = width - tab.had
+  if (!extra) return false
+  const max = sheet.getMaxColumns()
+  const next = max > tab.had ? plain(sheet.getRange(2, tab.had + 1).getValues()[0][0]) : ''
+  if (next === tab.columns[tab.had][0]) return false
+  const used = max > tab.had && sheet.getLastColumn() > tab.had
+  if (used) sheet.insertColumnsBefore(tab.had + 1, extra)
+  else if (max < width) sheet.insertColumnsAfter(max, width - max)
+  const added = tab.columns.slice(tab.had)
+  sheet.getRange(2, tab.had + 1, 1, extra).setValues([added.map((c) => c[0])]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#463561')
+  sheet.getRange(1, 1).setValue(tab.note)
+  added.forEach((c, i) => {
+    sheet.setColumnWidth(tab.had + i + 1, /Notes|Reason|By$/.test(c[0]) ? 200 : 150)
+    if (c[2]) sheet.getRange(2, tab.had + i + 1).setBackground('#dbad43').setFontColor('#29203a')
+  })
+  if (tab === TABS.ads) sheet.getRange(2, 6).setValue(tab.columns[5][0])
+  sheet.showColumns(tab.had + 1, extra) // a column added beside a hidden one can arrive hidden
+  decorate(sheet, tab)
+  return true
 }
 
 function decorate(sheet, tab) {

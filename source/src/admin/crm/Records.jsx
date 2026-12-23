@@ -4,9 +4,10 @@ import Button from '../../components/Button.jsx'
 import { useAdmin } from '../AdminContext.jsx'
 import { ConfirmDialog } from '../ui.jsx'
 import { crm } from './api.js'
+import { ArchiveDialog } from './Transactions.jsx'
 import { dayText, midnight, money, statusNames } from './metrics.js'
 
-const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+export const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 
 function useList(kind, test) {
   const [list, setList] = useState(null)
@@ -147,11 +148,13 @@ export function DirectView() {
             {o.status === 'pending' && <button type="button" className="link-btn" onClick={() => attempt(o, false)}>Reject</button>}
             {o.paid_at && o.status === 'successful' && <button type="button" className="link-btn" onClick={() => setAsk({ kind: 'undo', o })}>Undo</button>}
             {o.paid_at && o.status !== 'refunded' && <button type="button" className="link-btn" onClick={() => setAsk({ kind: 'refund', o })}>Record refund</button>}
+            <button type="button" className="link-btn" onClick={() => setAsk({ kind: 'archive', o })}>Remove from active CRM</button>
           </span>
         </li>))}
       </ul> : <p>No direct payments recorded yet.</p>}
       {ask?.kind === 'twin' && <ConfirmDialog key="twin" title="This may already be counted" confirm="Count both payments" onClose={() => setAsk(null)} onConfirm={() => decide(ask.o, true, true)}><p>{ask.o.customer_name} already has a paid order for this product: {ask.code}. Verify this one only if it was a separate payment.</p></ConfirmDialog>}
       {ask?.kind === 'undo' && <ConfirmDialog key="undo" title="Remove this payment from revenue?" confirm="Mark as rejected" onClose={() => setAsk(null)} onConfirm={() => decide(ask.o, false)}><p>{money(ask.o.amount)} from {ask.o.customer_name} will be marked as rejected. You can verify it again later.</p></ConfirmDialog>}
+      {ask?.kind === 'archive' && <ArchiveDialog orders={[ask.o]} onClose={() => setAsk(null)} onDone={() => { setAsk(null); load() }} />}
       {ask?.kind === 'refund' && <RefundDialog o={ask.o} onClose={() => setAsk(null)} onDone={() => { setAsk(null); notify('Refund recorded'); load() }} />}
     </section>
   )

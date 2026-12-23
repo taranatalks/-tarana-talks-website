@@ -56,7 +56,7 @@ export default function Connections({ showTest }) {
         <button type="button" className="switch" role="switch" aria-checked={testing} onClick={() => { const on = !testing; setTestCode(on ? s.test_code : ''); setTesting(on); showTest(on) }}><i aria-hidden="true" /><span>Test checkout in this browser</span></button>
         {testing && seen.test && <p className="panel__text">Test checkout is on. Open a product and buy it. In Razorpay choose Netbanking, any bank, then Success or Failure. <a className="link-btn" href="/ebooks/" target="_blank" rel="noopener">Open the website</a></p>}
         {testing && !seen.test && <p className="field__error">Add your Razorpay test keys first.</p>}
-        <div className="btn-row"><Button variant="outline" size="sm" onClick={() => setAsk('clear')}>Delete test data</Button></div>
+        <div className="btn-row"><Button variant="outline" size="sm" onClick={() => setAsk('clear')}>Archive test transactions</Button></div>
       </section>
 
       <section className="panel">
@@ -66,6 +66,7 @@ export default function Connections({ showTest }) {
           <Check ok={recent}>{s.last_sync ? `Last updated ${when(s.last_sync)}` : 'The Sheet has not connected yet'}</Check>
         </ul>
         {s.last_sync && !recent && <p className="field__error">The Sheet has not updated for over an hour. Nothing is lost. Open the Sheet and choose Tarana Talks, then Update now.</p>}
+        {s.last_sync && s.sheet_version !== '2' && <p className="field__error">Your Sheet uses the older script. Paste in the new one to see archived records and advertising GST there.</p>}
         {key ? <><p className="panel__text">Copy this key now. It is shown only once. In the Sheet, choose <strong>Tarana Talks, then Connect</strong>, and paste it there.</p><Copy text={key} label="Sheet key" /></> : (
           <div className="btn-row">
             {s.sheet_url && <Button size="sm" href={s.sheet_url}>Open the Google Sheet</Button>}
@@ -84,7 +85,7 @@ export default function Connections({ showTest }) {
 
       {ask === 'on' && <ConfirmDialog title="Start taking real payments?" confirm="Start" onClose={() => setAsk(null)} onConfirm={async () => { await crm.setLive(true); setAsk(null); notify('Your website now takes real payments'); load() }}><p>Every published product with a price can be bought straight away. Check first that prices are final, a test purchase worked, and you are ready to send customers what they buy.</p></ConfirmDialog>}
       {ask === 'off' && <ConfirmDialog title="Stop taking payments?" confirm="Stop payments" onClose={() => setAsk(null)} onConfirm={async () => { await crm.setLive(false); setAsk(null); notify('Payments are off'); load() }}><p>Customers can still leave their details. Payments already started are still recorded.</p></ConfirmDialog>}
-      {ask === 'clear' && <ConfirmDialog title="Delete all test data?" confirm="Delete test data" onClose={() => setAsk(null)} onConfirm={async () => { await crm.clearTest(); setAsk(null); notify('Test data deleted') }}><p>Only records made with the test checkout are deleted. Real customers and orders are not touched.</p></ConfirmDialog>}
+      {ask === 'clear' && <ConfirmDialog title="Archive all test transactions?" confirm="Archive test transactions" onClose={() => setAsk(null)} onConfirm={async () => { const { rows } = await crm.latest(100000, true); const n = rows.length ? await crm.archive(rows.map((o) => o.id), 'Test purchase') : 0; setAsk(null); notify(n ? `${n} test ${n === 1 ? 'transaction' : 'transactions'} archived` : 'There are no test transactions to archive') }}><p>They leave the test figures but are kept under Transactions, Archived. Real customers and orders are not touched.</p></ConfirmDialog>}
       {ask === 'key' && <ConfirmDialog title="Create a new Sheet key?" confirm="Create new key" onClose={() => setAsk(null)} onConfirm={async () => { setKey(await crm.newSheetsKey()); setAsk(null) }}><p>The current key stops working. You will need to paste the new one into the Sheet.</p></ConfirmDialog>}
     </>
   )
