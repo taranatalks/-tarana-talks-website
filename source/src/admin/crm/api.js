@@ -16,7 +16,10 @@ export const crm = {
   addEnquiry: (p) => rpc('crm_add_enquiry', { p }),
   setLive: (on) => rpc('crm_set_live', { p_on: on }),
   newSheetsKey: () => rpc('crm_new_sheets_key'),
-  clearTest: () => rpc('crm_clear_test'),
+  transactions: (archived, test, search, limit) => rpc('crm_transactions', { p_archived: archived, p_test: test, p_search: search || null, p_limit: limit }),
+  latest: (n, test) => rpc('crm_latest', { p_n: n, p_test: test }),
+  archive: (ids, reason) => rpc('crm_archive', { p_orders: ids, p_reason: reason }),
+  restore: (ids) => rpc('crm_restore', { p_orders: ids }),
   saveFollowup: async (id, patch) => check(await client.from('followups').update(patch).eq('id', id).select('id')),
   saveAd: async (row) => check(await client.from('ad_spend').upsert(row).select('id')),
 }

@@ -7,12 +7,13 @@ import { before, dayText, midnight, rangeOf, ranges } from './metrics.js'
 import { AdvertisingView, FunnelView, OverviewView, ProductsView, SalesView } from './Reports.jsx'
 import { DirectView, FollowUpView } from './Records.jsx'
 import { crm } from './api.js'
+import { TransactionsView } from './Transactions.jsx'
 import Connections from './Connections.jsx'
 import { setTestCode, testCode } from '../../utils/shop.js'
 import './crm.css'
 
 const tabs = [
-  ['', 'Overview', OverviewView], ['sales', 'Sales', SalesView], ['funnel', 'Customer funnel', FunnelView], ['follow-up', 'Needs follow-up', FollowUpView],
+  ['', 'Overview', OverviewView], ['sales', 'Sales', SalesView], ['transactions', 'Transactions', TransactionsView], ['funnel', 'Customer funnel', FunnelView], ['follow-up', 'Needs follow-up', FollowUpView],
   ['products', 'Products', ProductsView], ['advertising', 'Advertising', AdvertisingView], ['direct', 'Direct payments', DirectView], ['connections', 'Connections', Connections],
 ]
 const withRange = new Set(['', 'sales', 'funnel', 'products', 'advertising'])
@@ -61,7 +62,7 @@ export default function CrmPage() {
       {!ranged && <View key={tab === 'connections' ? tab : String(test)} test={test} showTest={setTest} />}
       {ranged && data.status === 'loading' && <p className="loading" role="status">Loading your figures</p>}
       {ranged && data.status === 'error' && <div className="panel" role="alert"><h2>The figures could not be loaded</h2><p className="panel__text">{data.error}</p><Button onClick={refresh}>Try again</Button></div>}
-      {ranged && data.status === 'ready' && <View {...data} refresh={refresh} />}
+      {ranged && data.status === 'ready' && <View {...data} test={test} refresh={refresh} />}
     </div>
   )
 }

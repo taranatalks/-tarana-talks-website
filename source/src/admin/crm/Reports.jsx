@@ -1,13 +1,8 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, MessageCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react'
-import Button from '../../components/Button.jsx'
-import { useAdmin } from '../AdminContext.jsx'
-import { ConfirmDialog } from '../ui.jsx'
+import { CircleCheck, MessageCircle, TriangleAlert } from 'lucide-react'
 import { Bars, Columns, Tile } from './charts.jsx'
-import { count, dayText, figures, methodNames, midnight, money, observations, percent, productTypes, ratio, series, stages, statusNames } from './metrics.js'
-import { crm } from './api.js'
-import { newId } from '../../content/model.js'
+import { count, figures, methodNames, money, observations, percent, productTypes, ratio, roasOf, series, stages, statusNames, times } from './metrics.js'
+import AdSpend from './AdSpend.jsx'
 
 const icons = { act: MessageCircle, watch: TriangleAlert, good: CircleCheck }
 
@@ -23,7 +18,7 @@ export function OverviewView({ report: r, previous }) {
         <Tile label="Failed payments" value={count(r.failed)} note="attempts" />
         <Tile label="Abandoned checkouts" value={count(r.abandoned)} />
         <Tile label="Total revenue" value={money(r.gross)} note={r.refunds > 0 ? `before ${money(r.refunds)} refunds` : 'confirmed payments'} strong />
-        <Tile label="Advertising spend" value={money(r.ad_spend)} />
+        <Tile label="Advertising spend" value={money(r.ad_spend)} note="including GST" />
         <Tile label="Net revenue after ad spend" value={money(f.afterAds)} note="not profit" strong />
       </dl>
       <div className="crm-grid">
@@ -72,7 +67,7 @@ export function SalesView({ report: r, purchases }) {
       </div>
       <section className="panel">
         <h2>Latest purchases</h2>
-        <p className="panel__text">The site does not deliver files yet, so use this list to send each customer what they bought. The full record is in your Google Sheet.</p>
+        <p className="panel__text">The site does not deliver files yet, so use this list to send each customer what they bought. See every attempt under <Link to="/admin/crm/transactions">Transactions</Link>.</p>
         {purchases?.length ? (
           <ul className="records">{purchases.map((o) => (
             <li key={o.id}>
@@ -89,7 +84,7 @@ export function SalesView({ report: r, purchases }) {
           <div><dt>Gross sales</dt><dd>{money(r.gross)}</dd></div>
           <div><dt>Refunds</dt><dd>{money(r.refunds)}</dd></div>
           <div><dt>Net sales</dt><dd>{money(f.net)}</dd></div>
-          <div><dt>Advertising spend</dt><dd>{money(r.ad_spend)}</dd></div>
+          <div><dt>Advertising spend</dt><dd>{money(r.ad_spend)}, including {money(r.ad_gst)} GST</dd></div>
           <div><dt>Razorpay fees</dt><dd>{money(r.fees)}, as reported by Razorpay</dd></div>
           <div><dt>Partner payouts, tax and other costs</dt><dd>Not recorded here</dd></div>
           <div><dt>Business profit</dt><dd>Cannot be worked out until those costs are included</dd></div>
@@ -120,7 +115,7 @@ export function FunnelView({ report: r }) {
   )
 }
 
-export function ProductsView({ report: r }) {
+export function ProductsView({ report: r, test }) {
   const best = (type) => r.products.filter((p) => p.type === type && p.purchases > 0).sort((a, b) => b.purchases - a.purchases || b.gross - a.gross)[0]
   return (
     <>
@@ -137,75 +132,51 @@ export function ProductsView({ report: r }) {
             </tbody></table>
         </div>
       </section>
+      <section className="panel">
+        <h2>Advertising and return by product</h2>
+        <p className="panel__text">ROAS uses sales that came from Meta ads. It says <strong>Blended</strong> when no ad visits were recorded, because it then has to use all sales. Net after ad spend is not profit: gateway fees, partner payouts, tax and other costs still apply.</p>
+        {test && <p className="panel__text">Ad spend is real money, so it is left out while you look at test data.</p>}
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Advertising by product, scroll sideways">
+          <table className="data data--fit"><thead><tr><th>Product</th><th>Purchases</th><th>Gross revenue</th><th>Refunds</th><th>Net revenue</th><th>Ad spend, excl. GST</th><th>GST (18%)</th><th>Total ad spend</th><th>ROAS</th><th>Net after ad spend</th></tr></thead>
+            <tbody>
+              {r.products.map((p) => { const roas = roasOf(p); return (
+                <tr key={p.id}><th scope="row">{p.title}<small>{productTypes[p.type]}</small></th><td>{count(p.purchases)}</td><td>{money(p.gross)}</td><td>{money(p.refunds)}</td><td>{money(p.gross - p.refunds)}</td><td>{money(p.ad_base)}</td><td>{money(p.ad_gst)}</td><td>{money(p.ad_spend)}</td><td>{times(roas.value)}{roas.value != null && <small>{roas.basis}</small>}</td><td>{money(p.gross - p.refunds - p.ad_spend)}</td></tr>) })}
+              {r.ad_unlinked.total > 0 && <tr><th scope="row">No product chosen<small>Ad spend only</small></th><td /><td /><td /><td /><td>{money(r.ad_unlinked.base)}</td><td>{money(r.ad_unlinked.gst)}</td><td>{money(r.ad_unlinked.total)}</td><td /><td>{money(-r.ad_unlinked.total)}</td></tr>}
+            </tbody>
+            <tfoot><tr><th scope="row">All products</th><td>{count(r.purchases)}</td><td>{money(r.gross)}</td><td>{money(r.refunds)}</td><td>{money(r.gross - r.refunds)}</td><td>{money(r.ad_base)}</td><td>{money(r.ad_gst)}</td><td>{money(r.ad_spend)}</td><td>{times(roasOf(r).value)}</td><td>{money(r.gross - r.refunds - r.ad_spend)}</td></tr></tfoot>
+          </table>
+        </div>
+        <p className="panel__text">Enter spend under <Link to="/admin/crm/advertising">Advertising</Link>, or on each product's own page.</p>
+      </section>
     </>
   )
 }
 
-const adFields = [
-  ['spend_date', 'Date', 'date', true], ['campaign', 'Campaign name', 'text', true], ['amount', 'Amount spent (₹)', 'number', true], ['product_title', 'Product promoted', 'product'],
-  ['ad_set', 'Ad set', 'text'], ['ad_name', 'Advertisement name', 'text'], ['impressions', 'Impressions', 'number'], ['reach', 'Reach', 'number'], ['link_clicks', 'Link clicks', 'number'],
-  ['landing_views', 'Landing page views', 'number'], ['checkouts', 'Initiate checkout', 'number'], ['purchases', 'Purchases', 'number'], ['purchase_value', 'Reported purchase value (₹)', 'number'],
-]
-
-export function AdvertisingView({ report: r, ads, refresh }) {
-  const { content, notify } = useAdmin()
+export function AdvertisingView({ report: r, ads, refresh, test }) {
   const f = figures(r)
-  const [editing, setEditing] = useState(null)
-  const [removing, setRemoving] = useState(null)
-  const [error, setError] = useState('')
-  const products = ['ebooks', 'courses', 'liveClasses'].flatMap((t) => content[t].map((p) => p.title))
-  const save = async (e) => {
-    e.preventDefault()
-    const form = Object.fromEntries(new FormData(e.currentTarget))
-    const row = { id: editing.id || newId() }
-    for (const [key, , type] of adFields) row[key] = form[key]?.trim() ? (type === 'number' ? Number(form[key]) : form[key].trim()) : null
-    setError('')
-    try { await crm.saveAd(row); setEditing(null); notify('Ad spend saved'); refresh() } catch (err) { setError(err.message) }
-  }
   return (
     <>
       <dl className="tiles">
-        <Tile label="Advertising spend" value={money(r.ad_spend)} />
+        <Tile label="Meta ad spend" value={money(r.ad_base)} note="excluding GST" />
+        <Tile label="GST on ad spend" value={money(r.ad_gst)} />
+        <Tile label="Total ad spend" value={money(r.ad_spend)} note="including GST" strong />
+        <Tile label="Overall ROAS" value={times(f.roas.value)} note={f.roas.value == null ? null : f.roas.basis} strong />
         <Tile label="Revenue from Meta ads" value={money(r.ad_revenue)} note={`of ${money(r.gross)} total`} />
-        <Tile label="ROAS" value={f.roas == null ? 'No spend' : `${f.roas.toFixed(2)}x`} note="ad revenue divided by ad spend" strong />
-        <Tile label="Cost per purchase (CPA)" value={f.cpa == null ? (r.ad_spend > 0 ? 'No ad sales' : 'No spend') : money(f.cpa)} note={`${r.ad_purchases} purchases from ads`} strong />
+        <Tile label="Cost per purchase (CPA)" value={f.cpa == null ? (r.ad_spend > 0 ? 'No ad sales' : 'No spend') : money(f.cpa)} note={`${r.ad_purchases} purchases from ads`} />
         <Tile label="Net revenue" value={money(f.net)} note="all sales, after refunds" />
         <Tile label="Net revenue after ad spend" value={money(f.afterAds)} note="not profit" />
       </dl>
+      {test && <p className="panel__text">Ad spend is real money, so it is left out while you look at test data.</p>}
+      {ads ? <AdSpend entries={ads} onChange={refresh} /> : <p className="loading" role="status">Loading entries</p>}
       <div className="crm-grid crm-grid--even">
-        <section className="panel"><Columns title="Ad spend" data={series(r.days, 'spend')} format={money} tone="accent" /></section>
+        <section className="panel"><Columns title="Ad spend, with GST" data={series(r.days, 'spend')} format={money} tone="accent" /></section>
         <section className="panel"><Columns title="Total revenue" data={series(r.days, 'revenue')} format={money} /></section>
       </div>
       <section className="panel">
         <h2>Campaigns</h2>
-        <p className="panel__text">Purchases are matched when the advertisement link carries the same campaign name. The link text to use is under Connections.</p>
-        {r.campaigns.length ? <div className="table-wrap"><table className="data"><thead><tr><th>Campaign</th><th>Spent</th><th>Link clicks</th><th>Purchases</th><th>Revenue</th><th>CPA</th><th>ROAS</th></tr></thead><tbody>{r.campaigns.map((c) => <tr key={c.name}><th scope="row">{c.name}</th><td>{money(c.spend)}</td><td>{c.clicks == null ? '' : count(c.clicks)}</td><td>{count(c.purchases)}</td><td>{money(c.revenue)}</td><td>{ratio(c.spend, c.purchases) == null ? 'None' : money(c.spend / c.purchases)}</td><td>{ratio(c.revenue, c.spend) == null ? 'No spend' : `${(c.revenue / c.spend).toFixed(2)}x`}</td></tr>)}</tbody></table></div> : <p>No campaigns in this period.</p>}
+        <p className="panel__text">Purchases are matched when the advertisement link carries the same campaign name. The link text to use is under Connections. Spend includes GST.</p>
+        {r.campaigns.length ? <div className="table-wrap"><table className="data"><thead><tr><th>Campaign</th><th>Spent</th><th>Link clicks</th><th>Purchases</th><th>Revenue</th><th>CPA</th><th>ROAS</th></tr></thead><tbody>{r.campaigns.map((c) => <tr key={c.name}><th scope="row">{c.name}</th><td>{money(c.spend)}</td><td>{c.clicks == null ? '' : count(c.clicks)}</td><td>{count(c.purchases)}</td><td>{money(c.revenue)}</td><td>{ratio(c.spend, c.purchases) == null ? 'None' : money(c.spend / c.purchases)}</td><td>{times(ratio(c.revenue, c.spend))}</td></tr>)}</tbody></table></div> : <p>No campaigns in this period.</p>}
       </section>
-      <section className="panel">
-        <div className="panel__head"><h2>Ad spend entries</h2>{!editing && <Button size="sm" onClick={() => setEditing({ spend_date: dayText(midnight()) })}>Add ad spend</Button>}</div>
-        <p className="panel__text">Copy these from Meta Ads Manager. You can also type them into the Google Sheet.</p>
-        {editing && (
-          <form className="crm-form" onSubmit={save} key={editing.id || 'new'}>
-            {adFields.map(([key, label, type, required]) => (
-              <label key={key}><span>{label}{required && ' (required)'}</span>
-                {type === 'product' ? <select name={key} defaultValue={editing[key] || ''}><option value="">Not chosen</option>{[...new Set([...products, editing[key]].filter(Boolean))].map((p) => <option key={p}>{p}</option>)}</select>
-                  : <input name={key} type={type} defaultValue={editing[key] ?? ''} required={required} min={type === 'number' ? 0 : undefined} step={type === 'number' ? (/amount|value/.test(key) ? '0.01' : '1') : undefined} max={type === 'date' ? dayText(midnight()) : undefined} />}
-              </label>
-            ))}
-            {error && <p className="field__error" role="alert">{error}</p>}
-            <div className="btn-row"><button type="submit" className="btn btn--primary btn--sm">Save</button><Button variant="outline" size="sm" onClick={() => setEditing(null)}>Cancel</Button></div>
-          </form>
-        )}
-        {ads?.length > 0 && <ul className="records">{ads.map((a) => (
-          <li key={a.id}>
-            <div><strong>{a.campaign}</strong><span>{[a.ad_set, a.ad_name, a.product_title].filter(Boolean).join(', ')}</span></div>
-            <div><span>{new Date(a.spend_date).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })}</span></div>
-            <strong className="records__amount">{money(a.amount)}</strong>
-            <span className="row-actions"><button type="button" className="icon-btn" aria-label={`Edit ${a.campaign}`} onClick={() => setEditing(a)}><Pencil size={17} /></button><button type="button" className="icon-btn" aria-label={`Delete ${a.campaign}`} onClick={() => setRemoving(a)}><Trash2 size={17} /></button></span>
-          </li>))}
-        </ul>}
-      </section>
-      {removing && <ConfirmDialog title="Delete this ad spend entry?" confirm="Delete entry" onClose={() => setRemoving(null)} onConfirm={async () => { const { id, spend_date, campaign, amount } = removing; await crm.saveAd({ id, spend_date, campaign, amount, deleted: true }); setRemoving(null); notify('Entry deleted'); refresh() }}><p>{removing.campaign}, {money(removing.amount)}. Your totals will no longer include it.</p></ConfirmDialog>}
     </>
   )
 }
