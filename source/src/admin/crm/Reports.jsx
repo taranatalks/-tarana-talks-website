@@ -4,9 +4,10 @@ import { Bars, Columns, Tile } from './charts.jsx'
 import { count, figures, methodNames, money, observations, percent, productTypes, ratio, roasOf, series, stages, statusNames, times } from './metrics.js'
 import AdSpend from './AdSpend.jsx'
 
+const less = (v) => (v > 0 ? `− ${money(v)}` : money(0))
 const icons = { act: MessageCircle, watch: TriangleAlert, good: CircleCheck }
 
-export function OverviewView({ report: r, previous }) {
+export function OverviewView({ report: r, previous, test }) {
   const f = figures(r)
   const notes = observations(r, previous)
   return (
@@ -19,7 +20,7 @@ export function OverviewView({ report: r, previous }) {
         <Tile label="Abandoned checkouts" value={count(r.abandoned)} />
         <Tile label="Total revenue" value={money(r.gross)} note={r.refunds > 0 ? `before ${money(r.refunds)} refunds` : 'confirmed payments'} strong />
         <Tile label="Advertising spend" value={money(r.ad_spend)} note="including GST" />
-        <Tile label="Net revenue after ad spend" value={money(f.afterAds)} note={f.afterNote} strong />
+        <Tile label="Total net profit" value={money(f.afterAds)} note={f.afterNote} strong />
       </dl>
       <div className="crm-grid">
         <section className="panel"><Columns title="Revenue over time" data={series(r.days, 'revenue')} format={money} /></section>
@@ -30,6 +31,17 @@ export function OverviewView({ report: r, previous }) {
           ) : <p className="panel__text">Nothing stands out in this period. Observations appear when there is enough activity to be meaningful.</p>}
         </section>
       </div>
+      <section className="panel">
+        <h2>How your net profit is worked out</h2>
+        <table className="gst sums"><tbody>
+          <tr><th scope="row">Total revenue</th><td>{money(r.gross)}</td></tr>
+          <tr><th scope="row">Refunds</th><td>{less(r.refunds)}</td></tr>
+          <tr><th scope="row"><Link to="/admin/crm/advertising">Meta ad spend</Link>, including {money(r.ad_gst)} GST</th><td>{less(r.ad_spend)}</td></tr>
+          <tr><th scope="row">Razorpay charges{r.charge_on ? ', 2.5% + GST' : ' (switched off above)'}</th><td>{less(f.charge)}</td></tr>
+          <tr><th scope="row">Total net profit</th><td>{money(f.afterAds)}</td></tr>
+        </tbody></table>
+        <p className="panel__text">Partner payouts, tax and other business costs are not recorded here, so take those off yourself.{test && ' You are looking at test sales with your real ad spend, so you can check the sums.'}</p>
+      </section>
       <section className="panel">
         <h2>Rates</h2>
         <dl className="rates">
@@ -88,9 +100,9 @@ export function SalesView({ report: r, purchases }) {
           <div><dt>Net sales</dt><dd>{money(f.net)}</dd></div>
           <div><dt>Advertising spend</dt><dd>{money(r.ad_spend)}, including {money(r.ad_gst)} GST</dd></div>
           <div><dt>Razorpay charges</dt><dd>{r.charge_on ? <>{money(r.charge_base)} + {money(r.charge - r.charge_base)} GST = {money(r.charge)}</> : 'Switched off'}{r.fees > 0 && `. Razorpay itself reported ${money(r.fees)}`}</dd></div>
-          <div><dt>Left after ads and charges</dt><dd>{money(f.afterAds)}</dd></div>
+          <div><dt>Total net profit, before the costs below</dt><dd>{money(f.afterAds)}</dd></div>
           <div><dt>Partner payouts, tax and other costs</dt><dd>Not recorded here</dd></div>
-          <div><dt>Business profit</dt><dd>Cannot be worked out until those costs are included</dd></div>
+          <div><dt>Final profit</dt><dd>Total net profit, less those costs</dd></div>
         </dl>
       </section>
     </>
@@ -137,8 +149,8 @@ export function ProductsView({ report: r, test }) {
       </section>
       <section className="panel">
         <h2>Advertising and return by product</h2>
-        <p className="panel__text">ROAS uses sales that came from Meta ads. It says <strong>Blended</strong> when no ad visits were recorded, because it then has to use all sales. The last column is not profit: partner payouts, tax and other costs still apply{r.charge_on ? '' : ', and Razorpay charges are switched off'}.</p>
-        {test && <p className="panel__text">Ad spend is real money, so it is left out while you look at test data.</p>}
+        <p className="panel__text">ROAS uses sales that came from Meta ads. It says <strong>Blended</strong> when no ad visits were recorded, because it then has to use all sales. The last column is before other costs: partner payouts, tax and other costs still apply{r.charge_on ? '' : ', and Razorpay charges are switched off'}.</p>
+        {test && <p className="panel__text">These are test sales with your real ad spend, so you can check the sums.</p>}
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Advertising by product, scroll sideways">
           <table className="data data--fit"><thead><tr><th>Product</th><th>Purchases</th><th>Gross revenue</th><th>Refunds</th><th>Net revenue</th><th>Ad spend, excl. GST</th><th>GST (18%)</th><th>Total ad spend</th><th>ROAS</th>{r.charge_on && <th>Razorpay charges</th>}<th>{r.charge_on ? 'Net after ads and charges' : 'Net after ad spend'}</th></tr></thead>
             <tbody>
@@ -167,9 +179,9 @@ export function AdvertisingView({ report: r, ads, refresh, test }) {
         <Tile label="Revenue from Meta ads" value={money(r.ad_revenue)} note={`of ${money(r.gross)} total`} />
         <Tile label="Cost per purchase (CPA)" value={f.cpa == null ? (r.ad_spend > 0 ? 'No ad sales' : 'No spend') : money(f.cpa)} note={`${r.ad_purchases} purchases from ads`} />
         <Tile label="Net revenue" value={money(f.net)} note="all sales, after refunds" />
-        <Tile label="Net revenue after ad spend" value={money(f.afterAds)} note={f.afterNote} />
+        <Tile label="Total net profit" value={money(f.afterAds)} note={f.afterNote} />
       </dl>
-      {test && <p className="panel__text">Ad spend is real money, so it is left out while you look at test data.</p>}
+      {test && <p className="panel__text">These are test sales with your real ad spend, so you can check the sums.</p>}
       {ads ? <AdSpend entries={ads} onChange={refresh} /> : <p className="loading" role="status">Loading entries</p>}
       <div className="crm-grid crm-grid--even">
         <section className="panel"><Columns title="Ad spend, with GST" data={series(r.days, 'spend')} format={money} tone="accent" /></section>

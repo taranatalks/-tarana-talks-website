@@ -56,7 +56,7 @@ export function figures(r) {
   const net = r.gross - r.refunds
   const charge = r.charge_on ? Number(r.charge) : 0
   return {
-    net, charge, afterCharge: net - charge, afterAds: net - charge - r.ad_spend, afterNote: r.charge_on ? 'and Razorpay charges, not profit' : 'not profit',
+    net, charge, afterCharge: net - charge, afterAds: net - charge - r.ad_spend, afterNote: `after ads${r.charge_on ? ' and Razorpay charges' : ''}, before other costs`,
     roas: roasOf(r), cpa: r.ad_spend > 0 ? ratio(r.ad_spend, r.ad_purchases) : null,
     checkoutRate: ratio(r.checkouts_paid, r.checkouts), leadRate: ratio(r.leads_bought, r.leads), leftRate: ratio(r.checkouts_left, r.checkouts_settled),
   }
@@ -95,6 +95,7 @@ export function observations(r, prev) {
   }
   const overall = f.cpa
   for (const c of r.campaigns) {
+    if (c.name === 'Not named') continue // spend without a campaign name is not one campaign
     const cost = ratio(c.spend, c.purchases)
     if (c.spend > 0 && !c.purchases && overall && c.spend >= overall * 1.5) add('watch', `Campaign “${c.name}” spent ${money(c.spend)} with no recorded purchase.`, 'advertising')
     else if (cost && overall && r.campaigns.length > 1 && r.ad_purchases >= 5 && cost >= overall * 1.5) add('watch', `Campaign “${c.name}” costs ${money(cost)} for each purchase, against ${money(overall)} overall.`, 'advertising')

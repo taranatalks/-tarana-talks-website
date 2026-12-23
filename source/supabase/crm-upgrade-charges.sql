@@ -44,6 +44,8 @@ select pg_temp.edit('public.shop_sync(timestamptz,jsonb)', $p$insert into public
 select pg_temp.edit('public.shop_sync(timestamptz,jsonb)', $p$values ((r->>'id')::uuid, private.clean(r->>'notes', 1000),$p$, $p$values ((r->>'id')::uuid, case when r->>'money' is distinct from 'same' then (r->>'total')::numeric end, private.clean(r->>'notes', 1000),$p$);
 select pg_temp.edit('public.shop_sync(timestamptz,jsonb)', $p$product_title = excluded.product_title, amount = excluded.amount,$p$, $p$product_title = excluded.product_title,
         amount = case when r->>'money' = 'same' then public.ad_spend.amount else excluded.amount end, total_entered = case when r->>'money' = 'same' then public.ad_spend.total_entered else excluded.total_entered end,$p$);
+-- Test sales are shown against the same ad spend, so the sums can be checked before going live.
+select pg_temp.edit('public.crm_report(timestamptz,timestamptz,boolean)', $p$where not deleted and not p_test and spend_date$p$, $p$where not deleted and spend_date$p$);
 
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'shop\_%' or p.proname like 'crm\_%') loop

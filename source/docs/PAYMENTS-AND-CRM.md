@@ -81,8 +81,8 @@ If only some payments were free during an offer, leave the switch on and choose 
 - **Abandoned** means no activity for 30 minutes, after checking with Razorpay. This includes people who chose a bank or app but never approved the payment. A later payment changes it to successful.
 - **ROAS** = revenue from Meta ads ÷ total ad spend including GST. A purchase belongs to an ad when the buyer arrived in that browser through an ad link within 30 days. If no ad visit or sale was recorded in the period, it uses all sales instead and says **Blended**.
 - **CPA** = total ad spend including GST ÷ purchases from Meta ads.
-- **Net revenue after ad spend** = gross revenue − refunds − total ad spend including GST − Razorpay charges, when they are switched on.
-- **Net revenue after ad spend is not profit.** Partner payouts, tax and other costs are not recorded.
+- **Total net profit** = gross revenue − refunds − total ad spend including GST − Razorpay charges, when they are switched on.
+- **Total net profit is before some costs.** Partner payouts, tax and other costs are not recorded.
 - Payments made on any other page or payment link are not included.
 
 ## Update the Sheet script

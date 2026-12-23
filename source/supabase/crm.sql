@@ -642,7 +642,7 @@ started as (select * from o where channel = 'razorpay' and created_at >= p_from 
 paid as (select *, charge + round(charge * 0.18, 2) as charge_total from (select *, case when channel = 'razorpay' and not charge_free then round(amount_paid * 0.025, 2) else 0 end as charge from o where paid_at >= p_from and paid_at < p_to) c),
 back as (select r.* , o.product_id, o.is_ad, o.source from public.refunds r join o on o.id = r.order_id where r.refunded_at >= p_from and r.refunded_at < p_to),
 tries as (select p.*, o.product_id from public.payments p join o on o.id = p.order_id where p.attempted_at >= p_from and p.attempted_at < p_to),
-ads as (select * from public.ad_spend where not deleted and not p_test and spend_date >= (p_from at time zone 'Asia/Kolkata')::date and spend_date < (p_to at time zone 'Asia/Kolkata')::date),
+ads as (select * from public.ad_spend where not deleted and spend_date >= (p_from at time zone 'Asia/Kolkata')::date and spend_date < (p_to at time zone 'Asia/Kolkata')::date),
 ld as (select l.*, exists (select 1 from o where o.lead_id = l.id and o.paid_at is not null) as bought from public.leads l where l.test = p_test and l.created_at >= p_from and l.created_at < p_to),
 ev as (select * from public.events where test = p_test and occurred_at >= p_from and occurred_at < p_to and (order_id is null or order_id not in (select id from public.orders where archived))),
 stages as (select visitor_id, max(case type when 'page_view' then 1 when 'purchase_click' then 2 when 'details_submitted' then 3 when 'checkout_opened' then 4 when 'payment_attempted' then 5 when 'payment_failed' then 5 when 'payment_successful' then 6 end) as stage
