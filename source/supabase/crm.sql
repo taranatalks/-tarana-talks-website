@@ -55,15 +55,9 @@ create table public.orders (
   amount_paid numeric(12,2) not null default 0, amount_refunded numeric(12,2) not null default 0, fee numeric(12,2) not null default 0,
   opened_at timestamptz, attempted_at timestamptz, paid_at timestamptz, failed_at timestamptz, abandoned_at timestamptz,
   last_activity timestamptz not null default now(), notes text,
-  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
-  -- created_at is the business date. recorded_at is when the record was made, whatever date was typed.
-  recorded_at timestamptz not null default now(),
-  -- Archived records stay here and in the Sheet, but count in no figure. Nothing is ever sent to Razorpay.
-  archived boolean not null default false, archived_at timestamptz, archived_by text, archive_reason text, restored_at timestamptz, restored_by text
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-create unique index orders_reference on public.orders (reference) where reference is not null and status <> 'rejected' and not archived;
-create index orders_archived on public.orders (archived_at) where archived;
-create index orders_recorded on public.orders (recorded_at desc, id desc);
+create unique index orders_reference on public.orders (reference) where reference is not null and status <> 'rejected';
 create index orders_lead on public.orders (lead_id);
 create index orders_created on public.orders (created_at);
 create index orders_paid on public.orders (paid_at) where paid_at is not null;
@@ -120,17 +114,13 @@ create index followups_updated on public.followups (updated_at);
 
 create table public.ad_spend (
   id uuid primary key default gen_random_uuid(),
-  spend_date date not null, campaign text, ad_set text, ad_name text, product_id uuid, product_title text,
-  -- amount excludes GST. The database works out the rest, so no screen can disagree.
-  amount numeric(12,2) not null check (amount >= 0), gst_rate numeric(5,2) not null default 18 check (gst_rate between 0 and 100),
-  gst_amount numeric(12,2) generated always as (round(amount * gst_rate / 100, 2)) stored,
-  total numeric(12,2) generated always as (amount + round(amount * gst_rate / 100, 2)) stored, notes text,
+  spend_date date not null, campaign text not null, ad_set text, ad_name text, product_title text,
+  amount numeric(12,2) not null check (amount >= 0),
   impressions int, reach int, link_clicks int, landing_views int, checkouts int, purchases int, purchase_value numeric(12,2),
   deleted boolean not null default false,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create index ad_spend_date on public.ad_spend (spend_date);
-create index ad_spend_product on public.ad_spend (product_id);
 
 -- Who changed what. Order changes are written by a trigger, so nothing can skip it.
 create table public.audit_log (
@@ -139,7 +129,6 @@ create table public.audit_log (
   action text not null, order_id uuid, detail jsonb not null default '{}'
 );
 create index audit_order on public.audit_log (order_id);
-create index audit_entry on public.audit_log ((detail->>'entry')) where action like 'ad spend%';
 
 do $$ declare t text; begin
   foreach t in array array['leads','orders','payments','refunds','events','followups','ad_spend','audit_log'] loop
@@ -168,28 +157,9 @@ begin
       coalesce((select email from auth.users where id = auth.uid()), 'system'), 'order ' || new.status, new.id,
       jsonb_build_object('from', case when tg_op = 'UPDATE' then old.status end, 'to', new.status, 'paid', new.amount_paid, 'refunded', new.amount_refunded));
   end if;
-  if tg_op = 'UPDATE' and new.archived <> old.archived then
-    insert into public.audit_log (actor, action, order_id, detail) values (coalesce((select email from auth.users where id = auth.uid()), 'system'),
-      case when new.archived then 'transaction archived' else 'transaction restored' end, new.id, jsonb_build_object('code', new.code, 'reason', new.archive_reason, 'status', new.status, 'paid', new.amount_paid));
-  end if;
   return null;
 end $$;
 create trigger audit after insert or update on public.orders for each row execute function private.log_order();
-
-create function private.log_ad_spend() returns trigger language plpgsql security definer set search_path = '' as $$
-declare was jsonb; now_is jsonb; keep text[] := array['spend_date', 'campaign', 'ad_set', 'ad_name', 'product_title', 'amount', 'gst_rate', 'notes', 'deleted'];
-begin
-  select jsonb_object_agg(key, value) into now_is from jsonb_each(to_jsonb(new)) where key = any (keep);
-  if tg_op = 'UPDATE' then
-    select jsonb_object_agg(key, value) into was from jsonb_each(to_jsonb(old)) where key = any (keep);
-    if was = now_is then return null; end if;
-  end if;
-  insert into public.audit_log (actor, action, detail) values (coalesce((select email from auth.users where id = auth.uid()), 'Google Sheet'),
-    case when tg_op = 'INSERT' then 'ad spend added' when new.deleted and not old.deleted then 'ad spend removed' when old.deleted and not new.deleted then 'ad spend restored' else 'ad spend changed' end,
-    jsonb_build_object('entry', new.id, 'before', was, 'after', now_is));
-  return null;
-end $$;
-create trigger audit after insert or update on public.ad_spend for each row execute function private.log_ad_spend();
 
 -- ---------- Building blocks ----------
 create function private.clean(v text, n int) returns text language sql immutable set search_path = '' as
@@ -269,10 +239,6 @@ begin
     else o.status end;
   update public.orders set status = new_status, amount_paid = paid, amount_refunded = back, fee = f, method = coalesce(m, method),
     paid_at = first_paid,
-    -- Money that arrives after an unpaid order was archived must not stay hidden.
-    archived = archived and not (o.amount_paid = 0 and paid > 0),
-    restored_at = case when archived and o.amount_paid = 0 and paid > 0 then now() else restored_at end,
-    restored_by = case when archived and o.amount_paid = 0 and paid > 0 then 'Automatic: payment received' else restored_by end,
     attempted_at = coalesce(attempted_at, case when latest is not null then now() end),
     opened_at = coalesce(opened_at, case when latest is not null then now() end),
     failed_at = case when new_status = 'failed' then coalesce(failed_at, now()) else failed_at end,
@@ -489,11 +455,10 @@ declare o public.orders; twin text;
 begin
   select * into o from public.orders where id = p_order and channel = 'direct' for update;
   if not found then raise exception 'That payment was not found.' using errcode = 'P0404'; end if;
-  if o.archived then raise exception 'This payment is archived. Restore it first.' using errcode = 'P0400'; end if;
   if o.amount_refunded > 0 then raise exception 'This payment has a refund, so its status cannot be changed.' using errcode = 'P0400'; end if;
   if p_verified then
     if o.paid_at is not null then return 'ok'; end if;
-    select code into twin from public.orders where lead_id = o.lead_id and product_id = o.product_id and id <> o.id and paid_at is not null and status <> 'refunded' and not archived
+    select code into twin from public.orders where lead_id = o.lead_id and product_id = o.product_id and id <> o.id and paid_at is not null and status <> 'refunded'
       and abs(extract(epoch from paid_at - o.created_at)) < 30 * 86400 limit 1;
     if twin is not null and not p_sure then return twin; end if;
     update public.orders set amount_paid = amount, paid_at = created_at, status = 'successful' where id = o.id returning * into o;
@@ -537,17 +502,17 @@ end $$;
 create function public.crm_list(p_kind text, p_test boolean default false) returns jsonb language sql stable set search_path = '' as $$
   select case p_kind
     when 'followups' then (select coalesce(jsonb_agg(to_jsonb(f) || jsonb_build_object('code', l.code, 'name', coalesce(o.customer_name, l.name), 'phone', coalesce(o.customer_phone, l.phone), 'email', coalesce(o.customer_email, l.email), 'activity', greatest(l.last_activity, o.last_activity)) order by f.status = 'Required' desc, f.priority = 'High' desc, f.updated_at desc), '[]')
-      from (select * from public.followups where test = p_test and not exists (select 1 from public.orders z where z.id = order_id and z.archived) order by status in ('Required', 'Contacted') desc, updated_at desc limit 300) f join public.leads l on l.id = f.lead_id left join public.orders o on o.id = f.order_id)
-    when 'direct' then (select coalesce(jsonb_agg(to_jsonb(x) order by x.status = 'pending' desc, x.created_at desc), '[]') from (select * from public.orders where channel = 'direct' and not archived order by status = 'pending' desc, created_at desc limit 200) x)
-    when 'purchases' then (select coalesce(jsonb_agg(to_jsonb(x) order by x.paid_at desc), '[]') from (select * from public.orders where paid_at is not null and test = p_test and not archived order by paid_at desc limit 15) x)
-    when 'ads' then (select coalesce(jsonb_agg(to_jsonb(x) || jsonb_build_object('changes', (select coalesce(jsonb_agg(jsonb_build_object('at', a.at, 'actor', a.actor, 'action', a.action, 'before', a.detail->'before', 'after', a.detail->'after') order by a.at desc, a.id desc), '[]') from public.audit_log a where a.action like 'ad spend%' and a.detail->>'entry' = x.id::text)) order by x.spend_date desc, x.created_at desc), '[]') from (select * from public.ad_spend order by spend_date desc, created_at desc limit 500) x)
+      from (select * from public.followups where test = p_test order by status in ('Required', 'Contacted') desc, updated_at desc limit 300) f join public.leads l on l.id = f.lead_id left join public.orders o on o.id = f.order_id)
+    when 'direct' then (select coalesce(jsonb_agg(to_jsonb(x) order by x.status = 'pending' desc, x.created_at desc), '[]') from (select * from public.orders where channel = 'direct' order by status = 'pending' desc, created_at desc limit 200) x)
+    when 'purchases' then (select coalesce(jsonb_agg(to_jsonb(x) order by x.paid_at desc), '[]') from (select * from public.orders where paid_at is not null and test = p_test order by paid_at desc limit 15) x)
+    when 'ads' then (select coalesce(jsonb_agg(to_jsonb(x) order by x.spend_date desc, x.created_at desc), '[]') from (select * from public.ad_spend where not deleted order by spend_date desc, created_at desc limit 300) x)
   end $$;
 
 create function public.crm_setup() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare s jsonb;
 begin
   perform private.need_admin();
-  select jsonb_object_agg(key, value) into s from private.settings where key in ('live_enabled', 'test_code', 'last_check', 'last_sync', 'sheet_url', 'keys_seen', 'last_webhook', 'sheet_version');
+  select jsonb_object_agg(key, value) into s from private.settings where key in ('live_enabled', 'test_code', 'last_check', 'last_sync', 'sheet_url', 'keys_seen', 'last_webhook');
   return s || jsonb_build_object('sheets_key', exists (select 1 from private.settings where key = 'sheets_key_hash'),
     'webhooks', (select count(*) from private.webhook_events), 'last_webhook', (select max(received_at) from private.webhook_events),
     'errors', (select coalesce(jsonb_agg(jsonb_build_object('at', at, 'action', action, 'message', detail->>'message') order by at desc), '[]') from (select * from public.audit_log where action like 'error%' and at > now() - interval '7 days' order by at desc limit 10) e));
@@ -565,67 +530,36 @@ begin
   perform public.shop_set('sheets_key_hash', encode(sha256(k::bytea), 'hex'));
   return k;
 end $$;
--- Archiving is a reporting choice inside this database. It never contacts Razorpay.
-create function public.crm_transactions(p_archived boolean, p_test boolean default false, p_search text default null, p_limit int default 50) returns jsonb language sql stable set search_path = '' as $$
-  with x as (select o.* from public.orders o where archived = p_archived and test = p_test and (coalesce(btrim(p_search), '') = '' or position(lower(btrim(p_search)) in lower(concat_ws(' ', code, customer_name, customer_email, customer_phone, product_title, reference, razorpay_order_id, archive_reason))) > 0
-    or exists (select 1 from public.payments p where p.order_id = o.id and lower(p.id) = lower(btrim(p_search)))))
-  select jsonb_build_object('total', (select count(*) from x), 'archived', (select count(*) from public.orders where archived and test = p_test),
-    'rows', (select coalesce(jsonb_agg(to_jsonb(y) order by case when p_archived then y.archived_at else y.recorded_at end desc, y.id desc), '[]') from (select * from x order by case when p_archived then archived_at else recorded_at end desc, id desc limit p_limit) y)) $$;
-
--- The newest records by creation time and unique id. The dashboard shows them, then archives exactly those ids.
-create function public.crm_latest(p_n int, p_test boolean default false) returns jsonb language sql stable set search_path = '' as $$
-  with e as (select * from public.orders where not archived and test = p_test and not (channel = 'razorpay' and status in ('initiated', 'pending')))
-  select jsonb_build_object('available', (select count(*) from e),
-    'in_progress', (select count(*) from public.orders where not archived and test = p_test and channel = 'razorpay' and status in ('initiated', 'pending')),
-    'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'code', code, 'customer_name', customer_name, 'product_title', product_title, 'amount', amount, 'amount_paid', amount_paid, 'status', status, 'recorded_at', recorded_at) order by recorded_at desc, id desc), '[]')
-      from (select * from e order by recorded_at desc, id desc limit greatest(p_n, 0)) y)) $$;
-
-create function public.crm_archive(p_orders uuid[], p_reason text) returns int language plpgsql security definer set search_path = '' as $$
-declare v_who text; v_reason text := private.clean(p_reason, 300); v_busy text; v_codes text[];
+-- Removes everything made with the test checkout.
+create function public.crm_clear_test() returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform private.need_admin();
-  if v_reason is null then raise exception 'Say why you are removing this.' using errcode = 'P0400'; end if;
-  perform 1 from public.orders where id = any (p_orders) order by id for update;
-  select string_agg(code, ', ') into v_busy from public.orders where id = any (p_orders) and not archived and channel = 'razorpay' and status in ('initiated', 'pending');
-  if v_busy is not null then raise exception 'Still in progress: %. Wait until the payment finishes or is marked as abandoned.', v_busy using errcode = 'P0400'; end if;
-  select email into v_who from auth.users where id = auth.uid();
-  with u as (update public.orders set archived = true, archived_at = now(), archived_by = coalesce(v_who, 'admin'), archive_reason = v_reason, restored_at = null, restored_by = null
-    where id = any (p_orders) and not archived returning code) select array_agg(code order by code) into v_codes from u;
-  update public.followups set updated_at = now() where order_id = any (p_orders);
-  if cardinality(v_codes) > 1 then insert into public.audit_log (actor, action, detail) values (coalesce(v_who, 'admin'), 'archived ' || cardinality(v_codes) || ' transactions', jsonb_build_object('codes', v_codes, 'reason', v_reason)); end if;
-  return coalesce(cardinality(v_codes), 0);
-end $$;
-
-create function public.crm_restore(p_orders uuid[]) returns int language plpgsql security definer set search_path = '' as $$
-declare v_who text; n int;
-begin
-  perform private.need_admin();
-  select email into v_who from auth.users where id = auth.uid();
-  update public.orders set archived = false, restored_at = now(), restored_by = coalesce(v_who, 'admin') where id = any (p_orders) and archived;
-  get diagnostics n = row_count;
-  update public.followups set updated_at = now() where order_id = any (p_orders);
-  return n;
-exception when unique_violation then raise exception 'Another active payment has the same UPI reference. Archive that one first.' using errcode = 'P0400';
+  delete from public.events where test;
+  delete from public.followups where test;
+  delete from public.refunds where order_id in (select id from public.orders where test);
+  delete from public.payments where order_id in (select id from public.orders where test);
+  delete from public.audit_log where order_id in (select id from public.orders where test);
+  delete from public.orders where test;
+  delete from public.leads where test;
 end $$;
 
 -- Every figure the dashboard and the Sheet show. Reads as the caller, so only admins get rows.
 -- Purchases and revenue use the payment date. Checkouts use the date they started.
 create function public.crm_report(p_from timestamptz, p_to timestamptz, p_test boolean default false) returns jsonb language sql stable set search_path = '' as $$
-with o as (select * from public.orders where test = p_test and status <> 'rejected' and not archived),
+with o as (select * from public.orders where test = p_test and status <> 'rejected'),
 started as (select * from o where channel = 'razorpay' and created_at >= p_from and created_at < p_to),
 paid as (select * from o where paid_at >= p_from and paid_at < p_to),
 back as (select r.* , o.product_id, o.is_ad, o.source from public.refunds r join o on o.id = r.order_id where r.refunded_at >= p_from and r.refunded_at < p_to),
 tries as (select p.*, o.product_id from public.payments p join o on o.id = p.order_id where p.attempted_at >= p_from and p.attempted_at < p_to),
 ads as (select * from public.ad_spend where not deleted and not p_test and spend_date >= (p_from at time zone 'Asia/Kolkata')::date and spend_date < (p_to at time zone 'Asia/Kolkata')::date),
 ld as (select l.*, exists (select 1 from o where o.lead_id = l.id and o.paid_at is not null) as bought from public.leads l where l.test = p_test and l.created_at >= p_from and l.created_at < p_to),
-ev as (select * from public.events where test = p_test and occurred_at >= p_from and occurred_at < p_to and (order_id is null or order_id not in (select id from public.orders where archived))),
+ev as (select * from public.events where test = p_test and occurred_at >= p_from and occurred_at < p_to),
 stages as (select visitor_id, max(case type when 'page_view' then 1 when 'purchase_click' then 2 when 'details_submitted' then 3 when 'checkout_opened' then 4 when 'payment_attempted' then 5 when 'payment_failed' then 5 when 'payment_successful' then 6 end) as stage
   from ev where visitor_id is not null group by visitor_id),
 prod as (
   select id, max(type) as type, max(title) as title from (
     select 'ebooks' as type, id, title from public.ebooks union all select 'courses', id, title from public.courses union all select 'liveClasses', id, title from public.live_classes
-    union all select product_type, product_id, product_title from o where product_id not in (select id from public.ebooks union select id from public.courses union select id from public.live_classes)
-    union all select null, product_id, product_title from ads where product_id is not null and product_id not in (select id from public.ebooks union select id from public.courses union select id from public.live_classes)) x group by id),
+    union all select product_type, product_id, product_title from o where product_id not in (select id from public.ebooks union select id from public.courses union select id from public.live_classes)) x group by id),
 perf as (select p.*,
     (select count(*) from ev where product_id = p.id and type = 'page_view') as views,
     (select count(distinct visitor_id) from ev where product_id = p.id and type = 'page_view') as visitors,
@@ -636,13 +570,10 @@ perf as (select p.*,
     (select count(*) from started where product_id = p.id and status = 'abandoned') as abandoned,
     (select coalesce(sum(amount_paid), 0) from paid where product_id = p.id) as gross,
     (select coalesce(sum(amount), 0) from back where product_id = p.id) as refunds,
-    (select count(distinct e.visitor_id) from ev e where e.product_id = p.id and e.type = 'page_view' and exists (select 1 from paid where paid.product_id = p.id and paid.visitor_id = e.visitor_id)) as buyers,
-    (select coalesce(sum(amount), 0) from ads where product_id = p.id) as ad_base, (select coalesce(sum(gst_amount), 0) from ads where product_id = p.id) as ad_gst, (select coalesce(sum(total), 0) from ads where product_id = p.id) as ad_spend,
-    (select coalesce(sum(amount_paid), 0) from paid where product_id = p.id and is_ad and source = 'Meta') as ad_revenue, (select count(*) from paid where product_id = p.id and is_ad and source = 'Meta') as ad_purchases,
-    (select count(*) from ev where product_id = p.id and is_ad and source = 'Meta') as ad_events
+    (select count(distinct e.visitor_id) from ev e where e.product_id = p.id and e.type = 'page_view' and exists (select 1 from paid where paid.product_id = p.id and paid.visitor_id = e.visitor_id)) as buyers
   from prod p),
 camp as (select coalesce(a.k, b.k) as key, coalesce(a.name, b.name) as name, coalesce(a.spend, 0) as spend, a.clicks, coalesce(b.n, 0) as purchases, coalesce(b.revenue, 0) as revenue
-  from (select lower(btrim(coalesce(campaign, 'Not named'))) as k, max(coalesce(campaign, 'Not named')) as name, sum(total) as spend, sum(link_clicks) as clicks from ads group by 1) a
+  from (select lower(btrim(campaign)) as k, max(campaign) as name, sum(amount) as spend, sum(link_clicks) as clicks from ads group by 1) a
   full join (select lower(btrim(coalesce(utm_campaign, 'Not named'))) as k, max(coalesce(utm_campaign, 'Not named')) as name, count(*) as n, sum(amount_paid) as revenue from paid where is_ad and source = 'Meta' group by 1) b on a.k = b.k),
 days as (select generate_series(date_trunc('day', p_from at time zone 'Asia/Kolkata'), (p_to at time zone 'Asia/Kolkata') - interval '1 second', interval '1 day')::date as d where p_to - p_from < interval '400 days')
 select jsonb_build_object(
@@ -650,9 +581,7 @@ select jsonb_build_object(
   'customers', (select count(distinct lead_id) from paid), 'purchases', (select count(*) from paid),
   'failed', (select count(*) from tries where status = 'failed'), 'abandoned', (select count(*) from started where status = 'abandoned'),
   'gross', (select coalesce(sum(amount_paid), 0) from paid), 'refunds', (select coalesce(sum(amount), 0) from back),
-  'fees', (select coalesce(sum(fee), 0) from paid), 'ad_spend', (select coalesce(sum(total), 0) from ads), 'ad_base', (select coalesce(sum(amount), 0) from ads), 'ad_gst', (select coalesce(sum(gst_amount), 0) from ads),
-  'ad_events', (select count(*) from ev where is_ad and source = 'Meta'), 'ad_unlinked', (select jsonb_build_object('base', coalesce(sum(amount), 0), 'gst', coalesce(sum(gst_amount), 0), 'total', coalesce(sum(total), 0)) from ads where product_id is null),
-  'archived', (select count(*) from public.orders where archived and test = p_test),
+  'fees', (select coalesce(sum(fee), 0) from paid), 'ad_spend', (select coalesce(sum(amount), 0) from ads),
   'ad_revenue', (select coalesce(sum(amount_paid), 0) from paid where is_ad and source = 'Meta'), 'ad_purchases', (select count(*) from paid where is_ad and source = 'Meta'),
   'checkouts', (select count(*) from started where opened_at is not null), 'checkouts_paid', (select count(*) from started where opened_at is not null and paid_at is not null),
   'checkouts_left', (select count(*) from started where opened_at is not null and status = 'abandoned'), 'checkouts_settled', (select count(*) from started where opened_at is not null and status not in ('initiated', 'pending')),
@@ -660,13 +589,13 @@ select jsonb_build_object(
   'statuses', (select coalesce(jsonb_object_agg(status, n), '{}') from (select status, count(*) n from o where created_at >= p_from and created_at < p_to group by 1) s),
   'direct_purchases', (select count(*) from paid where channel = 'direct'),
   'to_verify', (select count(*) from o where channel = 'direct' and status = 'pending'),
-  'followups', (select count(*) from public.followups where status = 'Required' and test = p_test and not exists (select 1 from public.orders z where z.id = order_id and z.archived)),
+  'followups', (select count(*) from public.followups where status = 'Required' and test = p_test),
   'methods', (select coalesce(jsonb_agg(jsonb_build_object('method', m, 'n', n, 'revenue', r) order by r desc), '[]') from (select coalesce(method, 'other') m, count(*) n, sum(amount_paid) r from paid group by 1) x),
   'sources', (select coalesce(jsonb_agg(jsonb_build_object('source', source, 'n', n, 'revenue', r) order by r desc), '[]') from (select source, count(*) n, sum(amount_paid) r from paid group by 1) x),
   'days', (select coalesce(jsonb_agg(jsonb_build_object('date', d,
       'revenue', (select coalesce(sum(amount_paid), 0) from paid where (paid_at at time zone 'Asia/Kolkata')::date = d),
       'purchases', (select count(*) from paid where (paid_at at time zone 'Asia/Kolkata')::date = d),
-      'spend', (select coalesce(sum(total), 0) from ads where spend_date = d)) order by d), '[]') from days),
+      'spend', (select coalesce(sum(amount), 0) from ads where spend_date = d)) order by d), '[]') from days),
   'funnel', (select jsonb_agg(jsonb_build_object('people', (select count(*) from stages where stage >= s.n), 'events', (select count(*) from ev where type = any (s.types))) order by s.n)
     from (values (1, array['page_view']), (2, array['purchase_click']), (3, array['details_submitted']), (4, array['checkout_opened']), (5, array['payment_attempted']), (6, array['payment_successful'])) s (n, types)),
   'products', (select coalesce(jsonb_agg(to_jsonb(perf) order by gross desc, views desc, title), '[]') from perf),
@@ -674,24 +603,16 @@ select jsonb_build_object(
 
 -- ---------- Google Sheets ----------
 create function public.shop_sync(p_since timestamptz, p_push jsonb) returns jsonb language plpgsql set search_path = '' as $$
-declare r jsonb; problems jsonb := '[]'; v text; o public.orders; stamp timestamptz := now() - interval '2 minutes'; lim int := 1000; more boolean; v_title text; v_product uuid;
+declare r jsonb; problems jsonb := '[]'; v text; o public.orders; stamp timestamptz := now() - interval '2 minutes'; lim int := 1000; more boolean;
 begin
-  if p_push ? 'version' then perform public.shop_set('sheet_version', p_push->>'version'); end if;
   for r in select * from jsonb_array_elements(coalesce(p_push->'ads', '[]')) loop
     begin
-      -- A name that has not changed keeps its product, even if the product was renamed since.
-      v_title := private.clean(r->>'product', 200); v_product := null;
-      if v_title is not null then
-        select product_id into v_product from public.ad_spend where id = (r->>'id')::uuid and lower(product_title) = lower(v_title);
-        if v_product is null then select id, title into v_product, v_title from (select id, title from public.ebooks union all select id, title from public.courses union all select id, title from public.live_classes) c where lower(title) = lower(v_title) limit 1; end if;
-        if v_product is null then raise exception 'Use the exact product name from your website, or leave Product Promoted empty.' using errcode = 'P0400'; end if;
-      end if;
-      insert into public.ad_spend (id, notes, spend_date, campaign, ad_set, ad_name, product_id, product_title, amount, impressions, reach, link_clicks, landing_views, checkouts, purchases, purchase_value, deleted)
-      values ((r->>'id')::uuid, private.clean(r->>'notes', 1000), (r->>'date')::date, private.clean(r->>'campaign', 200), private.clean(r->>'ad_set', 200), private.clean(r->>'ad_name', 200), v_product, v_title, (r->>'amount')::numeric,
+      insert into public.ad_spend (id, spend_date, campaign, ad_set, ad_name, product_title, amount, impressions, reach, link_clicks, landing_views, checkouts, purchases, purchase_value, deleted)
+      values ((r->>'id')::uuid, (r->>'date')::date, coalesce(private.clean(r->>'campaign', 200), 'Not named'), private.clean(r->>'ad_set', 200), private.clean(r->>'ad_name', 200), private.clean(r->>'product', 200), (r->>'amount')::numeric,
         (r->>'impressions')::numeric::int, (r->>'reach')::numeric::int, (r->>'link_clicks')::numeric::int, (r->>'landing_views')::numeric::int, (r->>'checkouts')::numeric::int, (r->>'purchases')::numeric::int, (r->>'purchase_value')::numeric, coalesce((r->>'deleted')::boolean, false))
-      on conflict (id) do update set notes = case when r ? 'notes' then excluded.notes else public.ad_spend.notes end, product_id = excluded.product_id, spend_date = excluded.spend_date, campaign = excluded.campaign, ad_set = excluded.ad_set, ad_name = excluded.ad_name, product_title = excluded.product_title, amount = excluded.amount,
+      on conflict (id) do update set spend_date = excluded.spend_date, campaign = excluded.campaign, ad_set = excluded.ad_set, ad_name = excluded.ad_name, product_title = excluded.product_title, amount = excluded.amount,
         impressions = excluded.impressions, reach = excluded.reach, link_clicks = excluded.link_clicks, landing_views = excluded.landing_views, checkouts = excluded.checkouts, purchases = excluded.purchases, purchase_value = excluded.purchase_value, deleted = excluded.deleted;
-    exception when others then problems := problems || jsonb_build_object('id', r->>'id', 'message', case when sqlstate = 'P0400' then sqlerrm else 'Check the date and numbers in this row.' end); end;
+    exception when others then problems := problems || jsonb_build_object('id', r->>'id', 'message', 'Check the date and numbers in this row.'); end;
   end loop;
   for r in select * from jsonb_array_elements(coalesce(p_push->'direct', '[]')) loop
     begin
@@ -716,8 +637,8 @@ begin
   with x as (select updated_at from public.orders where updated_at >= p_since and not test order by updated_at limit lim) select count(*) = lim, case when count(*) = lim then max(updated_at) end into more, stamp from x;
   if stamp is null then stamp := now() - interval '2 minutes'; end if;
   return jsonb_build_object('cursor', stamp, 'more', more, 'problems', problems,
-    'leads', (select coalesce(jsonb_agg(to_jsonb(l) || jsonb_build_object('orders', (select count(*) from public.orders where lead_id = l.id and paid_at is not null and not archived),
-        'last_order', (select jsonb_build_object('status', status, 'channel', channel, 'method', method, 'opened', opened_at is not null) from public.orders where lead_id = l.id and not archived order by created_at desc limit 1),
+    'leads', (select coalesce(jsonb_agg(to_jsonb(l) || jsonb_build_object('orders', (select count(*) from public.orders where lead_id = l.id and paid_at is not null),
+        'last_order', (select jsonb_build_object('status', status, 'channel', channel, 'method', method, 'opened', opened_at is not null) from public.orders where lead_id = l.id order by created_at desc limit 1),
         'followup', (select status from public.followups where lead_id = l.id order by status = 'Required' desc, updated_at desc limit 1))), '[]') from public.leads l
       where not test and (updated_at >= p_since or exists (select 1 from public.orders where lead_id = l.id and updated_at >= p_since) or exists (select 1 from public.followups where lead_id = l.id and updated_at >= p_since))),
     'orders', (select coalesce(jsonb_agg(to_jsonb(x) || jsonb_build_object('lead', (select code from public.leads where id = x.lead_id),
@@ -726,7 +647,7 @@ begin
         'refund_ids', (select string_agg(id, ', ') from public.refunds where order_id = x.id),
         'payments', (select coalesce(jsonb_agg(to_jsonb(p) order by attempted_at), '[]') from public.payments p where p.order_id = x.id)) order by x.updated_at), '[]')
       from (select * from public.orders where updated_at >= p_since and not test order by updated_at limit lim) x),
-    'followups', (select coalesce(jsonb_agg(to_jsonb(f) || jsonb_build_object('lead', l.code, 'name', l.name, 'phone', l.phone, 'email', l.email, 'activity', l.last_activity, 'archived', coalesce((select archived from public.orders where id = f.order_id), false))), '[]') from public.followups f join public.leads l on l.id = f.lead_id where not f.test and (f.updated_at >= p_since)),
+    'followups', (select coalesce(jsonb_agg(to_jsonb(f) || jsonb_build_object('lead', l.code, 'name', l.name, 'phone', l.phone, 'email', l.email, 'activity', l.last_activity)), '[]') from public.followups f join public.leads l on l.id = f.lead_id where not f.test and (f.updated_at >= p_since)),
     'ads', (select coalesce(jsonb_agg(to_jsonb(a)), '[]') from public.ad_spend a where updated_at >= p_since),
     'report', public.crm_report('2020-01-01', now() + interval '1 day'));
 end $$;

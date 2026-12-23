@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, Eye, Trash2 } from 'lucide-react'
 import Button from '../components/Button.jsx'
@@ -10,8 +10,6 @@ import { useAdmin } from './AdminContext.jsx'
 import { byPath, nameOf, schemas } from './schemas.js'
 import { suggestions, tidy, validate } from './validate.js'
 import { slugify } from '../content/model.js'
-
-const ProductAdSpend = lazy(() => import('./crm/ProductAdSpend.jsx'))
 
 /** One editor for every collection. What it shows comes from schemas.js. */
 export default function Editor({ collection: fixed }) {
@@ -29,7 +27,7 @@ export default function Editor({ collection: fixed }) {
 
 function Form({ collection, record, parent }) {
   const schema = schemas[collection]
-  const { content, save, notify, closeNotice, mode } = useAdmin()
+  const { content, save, notify, closeNotice } = useAdmin()
   const navigate = useNavigate()
   const initial = useMemo(() => record || { ...structuredClone(schema.blank), ...(schema.publishable && { status: 'draft' }), ...(schema.featurable && { featured: false }), ...(parent && { classId: parent.id }) }, []) // eslint-disable-line
   const [form, setForm] = useState(initial)
@@ -120,7 +118,6 @@ function Form({ collection, record, parent }) {
               {record ? <BatchList parent={record} onDelete={(r) => setDeleting({ collection: 'batches', record: r })} /> : <p className="field__help">Save this class first, then add its batches here.</p>}
             </section>
           )}
-          {record && mode === 'backend' && ['ebooks', 'courses', 'liveClasses'].includes(collection) && <Suspense fallback={null}><ProductAdSpend product={record} /></Suspense>}
         </div>
         <div className="editor__side">
           <section className="panel panel--save">
