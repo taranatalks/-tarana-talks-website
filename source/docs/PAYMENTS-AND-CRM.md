@@ -91,7 +91,7 @@ In the Sheet: **Extensions > Apps Script**, replace all the code with `google-sh
 
 ## Daily use
 
-- **Sales > Latest purchases** shows who to send products to. The site does not deliver files itself.
+- **Sales > Latest purchases** shows who to send products to. Whether each one has been emailed is under Transactions.
 - **Needs follow-up** lists failed and unfinished payments. Nothing is ever sent automatically.
 - Refund Razorpay payments in Razorpay. For direct payments, send the money yourself, then use **Record refund**.
 
@@ -107,3 +107,28 @@ In the Sheet: **Extensions > Apps Script**, replace all the code with `google-sh
 | `google-sheets/Code.gs` | The Sheet |
 
 Rules worth keeping: the price always comes from the database; the browser can never mark an order paid; each Razorpay notice is applied once; a payment that succeeded is never undone by an older notice. A scheduled job calls `/shop/check` every 10 minutes to catch missed notices and refunds.
+
+## Delivery and enrolment
+
+Run `supabase/fulfilment.sql` once, after `crm.sql`.
+
+1. A confirmed payment (a verified Razorpay payment, or a direct payment you verify) sets `orders.paid_at`. A database trigger then makes one delivery, or one student enrolment, and queues one email. Repeated payment notices change nothing.
+2. The Google Sheet script asks for waiting emails every 5 minutes and sends them from its Google account. Replies go to contact@taranatalks.com.
+3. The result comes back to the dashboard and the Sheet. A failed email is tried 3 times. A failure never changes the payment.
+
+| Setting | Where |
+| --- | --- |
+| Google Drive links, email text | eBook or course page, Digital Delivery Settings |
+| Joining details, confirmation text | Batch page, Enrolment & Confirmation Settings |
+| Instructor WhatsApp and email | Instructor page (a batch can have its own) |
+| Status, history, send again | CRM > Transactions, CRM > Students |
+
+- Links and contact numbers are in `fulfilment_settings`, which only admins can read. Never put them in product fields or in this repository.
+- Both email designs are in `private.compose`, `private.m_page` and the small functions beside them. The preview uses the same code.
+- Student IDs (`TT-2026-000001`) and enrolment references (`TT-PAY-2026-000001`) use the year of purchase and are never reused. Test orders have their own numbers, starting with `TEST-`. A reference is not proof of payment.
+- Sending again: at least 2 minutes apart, at most 5 a day for each order.
+- A personal Gmail account can send to about 100 people a day this way. Waiting emails go out when the limit resets.
+
+### Sending from contact@taranatalks.com
+
+Emails come from the Gmail account that owns the Sheet, named Tarana Talks. To send from contact@ itself, use an email service (such as Resend or Brevo) and add the SPF and DKIM records it gives you at your domain host. Changing only the From name does not authenticate the domain.

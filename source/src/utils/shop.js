@@ -2,7 +2,7 @@
  * Everything the website sends to the "shop" function: visits, checkout and payment checks.
  * Contact details are sent only from the checkout form, after the customer agrees.
  */
-import { supabaseUrl, backendConnected } from '../content/repositories/config.js'
+import { supabaseUrl, supabaseKey, backendConnected } from '../content/repositories/config.js'
 
 const ENDPOINT = `${supabaseUrl}/functions/v1/shop`
 export const shopEnabled = backendConnected
@@ -81,6 +81,9 @@ export function track(type, product) {
   clearTimeout(timer)
   timer = setTimeout(flush, 400)
 }
+
+/** 'digital', 'class' or null: only whether an email will come, for the message after payment. */
+export const deliveryOn = (id) => fetch(`${supabaseUrl}/rest/v1/rpc/delivery_on`, { method: 'POST', headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_id: id }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
 
 export const newKey = uuid
 export const startCheckout = (key, target, details) =>

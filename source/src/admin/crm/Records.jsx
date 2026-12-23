@@ -18,21 +18,21 @@ function useList(kind, test) {
 }
 const Loading = ({ error, load }) => error ? <div className="panel" role="alert"><h2>This list could not be loaded</h2><p className="panel__text">{error}</p><Button onClick={load}>Try again</Button></div> : <p className="loading" role="status">Loading</p>
 
-function ProductSelect() {
+function ProductSelect({ batches }) {
   const { content } = useAdmin()
   return (
     <select name="product" required defaultValue=""><option value="" disabled>Choose a product</option>
-      {[['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes']].map(([t, label]) => content[t].length > 0 && <optgroup key={t} label={label}>{content[t].map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>)}
+      {[['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes']].map(([t, label]) => content[t].length > 0 && <optgroup key={t} label={label}>{content[t].flatMap((p) => { const own = t === 'liveClasses' && batches ? content.batches.filter((b) => b.classId === p.id) : []; return own.length ? own.map((b) => <option key={b.id} value={b.id}>{p.title}: {b.title}</option>) : <option key={p.id} value={p.id}>{p.title}</option> })}</optgroup>)}
     </select>
   )
 }
 /** Name, contact and product fields shared by both forms. */
-const People = () => (
+const People = ({ batches }) => (
   <>
     <label><span>Customer name (required)</span><input name="name" required maxLength={100} /></label>
     <label><span>Phone</span><input name="phone" type="tel" maxLength={20} /></label>
     <label><span>Email</span><input name="email" type="email" maxLength={200} /></label>
-    <label><span>Product (required)</span><ProductSelect /></label>
+    <label><span>Product (required)</span><ProductSelect batches={batches} /></label>
   </>
 )
 
@@ -120,7 +120,7 @@ export function DirectView() {
     const result = await crm.decideDirect(o.id, verified, sure)
     if (result !== 'ok') return setAsk({ kind: 'twin', o, code: result })
     setAsk(null)
-    notify(verified ? `${money(o.amount)} from ${o.customer_name} is counted as revenue` : 'Payment rejected')
+    notify(verified ? `${money(o.amount)} from ${o.customer_name} is counted as revenue. Their email goes out within 5 minutes.` : 'Payment rejected')
     load()
   }
   const attempt = (o, v) => decide(o, v).catch((e) => notify(e.message, 'error'))
@@ -130,7 +130,7 @@ export function DirectView() {
       <p className="panel__text">For Google Pay QR and other UPI payments that did not go through Razorpay. A payment counts as revenue only after you have seen the money in your account and verified it here.</p>
       {adding && (
         <EntryForm label="Save payment" onClose={() => setAdding(false)} save={async (p) => { await crm.recordDirect(p); setAdding(false); notify('Saved. Verify it once you see the money.'); load() }}>
-          <People />
+          <People batches />
           <label><span>Amount received (₹, required)</span><input name="amount" type="number" min="1" step="0.01" required /></label>
           <label><span>UPI transaction ID</span><input name="reference" maxLength={80} /></label>
           <label><span>Date (required)</span><input name="date" type="date" required defaultValue={dayText(midnight())} max={dayText(midnight())} /></label>

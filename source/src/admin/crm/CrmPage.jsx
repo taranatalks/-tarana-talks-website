@@ -9,12 +9,13 @@ import { AdvertisingView, FunnelView, OverviewView, ProductsView, SalesView } fr
 import { DirectView, FollowUpView } from './Records.jsx'
 import { crm } from './api.js'
 import { TransactionsView } from './Transactions.jsx'
+import Students from './Students.jsx'
 import Connections from './Connections.jsx'
 import { setTestCode, testCode } from '../../utils/shop.js'
 import './crm.css'
 
 const tabs = [
-  ['', 'Overview', OverviewView], ['sales', 'Sales', SalesView], ['transactions', 'Transactions', TransactionsView], ['funnel', 'Customer funnel', FunnelView], ['follow-up', 'Needs follow-up', FollowUpView],
+  ['', 'Overview', OverviewView], ['sales', 'Sales', SalesView], ['transactions', 'Transactions', TransactionsView], ['students', 'Students', Students], ['funnel', 'Customer funnel', FunnelView], ['follow-up', 'Needs follow-up', FollowUpView],
   ['products', 'Products', ProductsView], ['advertising', 'Advertising', AdvertisingView], ['direct', 'Direct payments', DirectView], ['connections', 'Connections', Connections],
 ]
 const withRange = new Set(['', 'sales', 'funnel', 'products', 'advertising'])

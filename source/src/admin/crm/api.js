@@ -22,6 +22,12 @@ export const crm = {
   setCharge: (on) => rpc('crm_set_charge', { p_on: on }),
   chargeFree: (id, free) => rpc('crm_charge_free', { p_order: id, p_free: free }),
   restore: (ids) => rpc('crm_restore', { p_orders: ids }),
+  settings: async (id) => check(await client.from('fulfilment_settings').select('*').eq('id', id).maybeSingle()),
+  saveSettings: async (id, v) => check(await client.from('fulfilment_settings').upsert({ id, ...v }).select().single()),
+  previewEmail: (kind, id, data) => rpc('crm_email_preview', { p_kind: kind, p_id: id, p_data: data }),
+  fulfilment: (id) => rpc('crm_fulfilment', { p_order: id }),
+  sendEmail: (id, email, batch) => rpc('crm_send_email', { p_order: id, p_email: email, p_batch: batch || null }),
+  students: (test, batch, search, limit) => rpc('crm_students', { p_test: test, p_batch: batch || null, p_search: search || null, p_limit: limit }),
   saveFollowup: async (id, patch) => check(await client.from('followups').update(patch).eq('id', id).select('id')),
   saveAd: async (row) => check(await client.from('ad_spend').upsert(row).select('id')),
 }

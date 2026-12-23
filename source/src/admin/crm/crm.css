@@ -170,3 +170,15 @@
 .sums { max-width: 520px; margin: 12px 0 14px; }
 .sums a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .sums tr:last-child > * { font-size: 1.125rem; border-top: 2px solid var(--primary); }
+.fulfil { margin-top: 20px; }
+.dialog--wide { width: min(680px, calc(100vw - 32px)); }
+.dialog--mail { width: min(760px, calc(100vw - 32px)); }
+.dialog--mail iframe { width: 100%; height: min(62vh, 640px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--secondary); }
+.dialog--wide .sums { width: 100%; margin: 18px 0; }
+.dialog--wide .sums td { overflow-wrap: anywhere; }
+.dialog--wide h3 { margin-top: 22px; font-size: 1.0625rem; }
+.records .txn-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+.badge--bad { background: #fbe6ea; color: #a3263a; }
+.dialog--wide .sums { max-width: none; }
+.dialog--wide .sums td { white-space: normal; }
+.dialog--wide .sums tr:last-child > * { font-size: 0.9375rem; font-weight: 400; color: inherit; border-top: 1px solid var(--line); }

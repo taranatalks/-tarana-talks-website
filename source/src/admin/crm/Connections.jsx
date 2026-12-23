@@ -60,13 +60,14 @@ export default function Connections({ showTest }) {
       </section>
 
       <section className="panel">
-        <h2>Google Sheet</h2>
+        <h2>Google Sheet and customer emails</h2>
         <ul className="checks">
           <Check ok={s.sheets_key}>Sheet key created</Check>
+          <Check ok={s.sheet_version === '3' && s.mail_sent}>{s.mail_sent ? `Last customer email sent ${when(s.mail_sent)}` : 'No customer email sent yet'}{s.mail_waiting > 0 && `. ${s.mail_waiting} waiting`}</Check>
           <Check ok={recent}>{s.last_sync ? `Last updated ${when(s.last_sync)}` : 'The Sheet has not connected yet'}</Check>
         </ul>
         {s.last_sync && !recent && <p className="field__error">The Sheet has not updated for over an hour. Nothing is lost. Open the Sheet and choose Tarana Talks, then Update now.</p>}
-        {s.last_sync && s.sheet_version !== '2' && <p className="field__error">Your Sheet uses the older script. Paste in the new one to see archived records and advertising GST there.</p>}
+        {s.last_sync && s.sheet_version !== '3' && <p className="field__error">Your Sheet uses the older script, so customer emails are not being sent yet. Paste in the new one, then choose Tarana Talks, Send me a test email. Waiting emails go out by themselves after that.</p>}
         {key ? <><p className="panel__text">Copy this key now. It is shown only once. In the Sheet, choose <strong>Tarana Talks, then Connect</strong>, and paste it there.</p><Copy text={key} label="Sheet key" /></> : (
           <div className="btn-row">
             {s.sheet_url && <Button size="sm" href={s.sheet_url}>Open the Google Sheet</Button>}

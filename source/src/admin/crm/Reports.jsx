@@ -12,6 +12,7 @@ export function OverviewView({ report: r, previous, test }) {
   const notes = observations(r, previous)
   return (
     <>
+      {r.mail_failed > 0 && <p className="demo-note" role="alert"><strong>{r.mail_failed === 1 ? 'One paid customer has' : `${r.mail_failed} paid customers have`} not received their email.</strong> Open <Link to="/admin/crm/transactions">Transactions</Link> and look for "Email failed".</p>}
       <dl className="tiles">
         <Tile label="Total leads" value={count(r.leads)} note="people who gave their details" />
         <Tile label="Total customers" value={count(r.customers)} note="people who paid" />
@@ -81,7 +82,7 @@ export function SalesView({ report: r, purchases }) {
       </div>
       <section className="panel">
         <h2>Latest purchases</h2>
-        <p className="panel__text">The site does not deliver files yet, so use this list to send each customer what they bought. See every attempt under <Link to="/admin/crm/transactions">Transactions</Link>.</p>
+        <p className="panel__text">See whether each customer has received their email, or send it again, under <Link to="/admin/crm/transactions">Transactions</Link>.</p>
         {purchases?.length ? (
           <ul className="records">{purchases.map((o) => (
             <li key={o.id}>

@@ -4,6 +4,7 @@ import Button from '../../components/Button.jsx'
 import { useAdmin } from '../AdminContext.jsx'
 import { ConfirmDialog } from '../ui.jsx'
 import { crm } from './api.js'
+import DeliveryDialog, { MailBadge } from './DeliveryDialog.jsx'
 import { chargeOn, methodNames, money, statusNames } from './metrics.js'
 
 const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
@@ -109,6 +110,7 @@ export function TransactionsView({ test }) {
             <div><strong>{o.customer_name}</strong><span>{[o.customer_phone, o.customer_email].filter(Boolean).join(', ')}</span></div>
             <div><span>{o.product_title}</span><span>{[o.code, when(o.created_at), o.method && methodNames[o.method]].filter(Boolean).join(', ')}</span>
               {!archived && o.channel === 'razorpay' && o.paid_at && <span className="txn-charge">{o.charge_free ? 'No Razorpay charge (offer)' : `Razorpay charge ${money(chargeOn(o.amount_paid))}`} <button type="button" className="link-btn" onClick={() => free(o)}>{o.charge_free ? 'Add charge' : 'Mark as free'}</button></span>}
+              {!archived && o.paid_at && <span className="txn-mail"><MailBadge status={o.mail} />{o.student_id && <span>{o.student_id}</span>}<button type="button" className="link-btn" onClick={() => setAsk({ mail: o.id })}>{o.product_type === 'liveClasses' ? 'Enrolment and email' : 'Delivery and email'}</button></span>}
               {archived && <span className="txn-why"><strong>{o.archive_reason}</strong>. Archived {when(o.archived_at)} by {o.archived_by}</span>}
               {!archived && o.restored_at && <span>Restored {when(o.restored_at)}. {o.restored_by?.startsWith('Automatic') ? 'A payment arrived after it was archived.' : ''}</span>}</div>
             <strong className="records__amount">{money(o.amount)}{o.amount_refunded > 0 && <small> {money(o.amount_refunded)} refunded</small>}</strong>
@@ -121,6 +123,7 @@ export function TransactionsView({ test }) {
       ) : <p>{search ? 'Nothing matches your search.' : archived ? 'Nothing has been archived.' : 'No transactions yet.'}</p>}
       {rows && data.total > rows.length && <div className="btn-row"><Button variant="outline" size="sm" onClick={() => setLimit((l) => l + PAGE)}>Show more ({data.total - rows.length} left)</Button></div>}
       {ask === 'latest' && <LatestDialog test={test} onClose={() => setAsk(null)} onDone={done} />}
+      {ask?.mail && <DeliveryDialog order={ask.mail} onClose={() => { setAsk(null); load() }} />}
       {ask?.id && <ArchiveDialog orders={[ask]} onClose={() => setAsk(null)} onDone={done} />}
     </section>
   )

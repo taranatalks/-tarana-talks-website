@@ -27,6 +27,14 @@ Each batch is published separately and can have its own instructor, level and im
 When a class has more than one published batch, visitors choose between them on its page.
 Full batches and waiting lists send visitors to WhatsApp instead of the checkout.
 
+## What customers receive after paying
+
+- **eBook or course**: open it, find Digital Delivery Settings, paste the Google Drive link, switch it on, save.
+- **Batch**: open it, find Enrolment & Confirmation Settings. Add how to join and any instructions.
+- **Instructor**: add the WhatsApp number and email once. Every batch they teach uses them.
+- Choose Preview email to see exactly what the customer gets.
+- To send an email again, open CRM & Analytics, then Transactions or Students.
+
 ## Images
 
 JPG, PNG or WebP, up to 15 MB. A smaller copy is made for the website and your original is kept.

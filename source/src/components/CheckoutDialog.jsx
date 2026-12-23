@@ -5,7 +5,7 @@ import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
-import { checkPayment, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
+import { checkPayment, deliveryOn, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
 import { site } from '../data/site.js'
 
 const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
@@ -22,11 +22,13 @@ export default function CheckoutDialog({ item, onClose }) {
   const [error, setError] = useState('')
   const [order, setOrder] = useState(null)
   const [details, setDetails] = useState(remembered)
+  const [delivery, setDelivery] = useState(null)
   const target = item.classId ? { batch: item.id } : { product: item.id }
 
   useEffect(() => {
     alive.current = true
     if (!ref.current.open) ref.current.showModal()
+    deliveryOn(item.id).then(setDelivery)
     loadRazorpay().catch(() => {}) // a head start, so payment opens sooner
     return () => { alive.current = false }
   }, [])
@@ -120,7 +122,8 @@ export default function CheckoutDialog({ item, onClose }) {
           <>
             <CircleCheck className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
             <h2 id="checkout-title">Payment received</h2>
-            <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. We will send the next steps to <strong>{details.email}</strong>.</p>
+            <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. {delivery === 'digital' ? 'Your access link is on its way to' : delivery === 'class' ? 'Your Student ID and class details are on their way to' : 'We will send the next steps to'} <strong>{details.email}</strong>.</p>
+            {delivery && <p>It usually arrives within 10 minutes. If you do not see it, look in your spam folder or message us.</p>}
             <div className="btn-row"><Button onClick={close}>Done</Button>{help}</div>
           </>
         )}

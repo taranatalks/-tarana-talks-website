@@ -3,14 +3,15 @@
  * @OnlyCurrentDoc
  *
  * Keeps this spreadsheet up to date with the website, and sends back what you type in the
- * Meta Ad Spending, Direct Payments and Follow-ups tabs.
+ * Meta Ad Spending, Direct Payments and Follow-ups tabs. It also sends the delivery and enrolment
+ * emails from this Google account, once the website has confirmed a payment.
  *
  * To start: reload the spreadsheet, then choose Tarana Talks > Connect in the menu bar.
  * There is no password or key in this file. The Sheet key is kept in Script Properties.
  */
 const SERVER = 'https://agouciguenpntsvtlbfp.supabase.co/functions/v1/shop/sync'
 const ZONE = 'Asia/Kolkata'
-const VERSION = 2
+const VERSION = 3
 const FIRST = 3 // data starts on row 3: row 1 says what the tab is, row 2 has the headings
 
 const TYPE_NAMES = { ebooks: 'eBook', courses: 'Course', liveClasses: 'Live Class' }
@@ -55,12 +56,23 @@ const TABS = {
     columns: [['Customer Name'], ['Phone'], ['Email'], ['Product'], ['Last Activity', 'time'], ['Reason'], ['Priority', 'text', 1], ['Follow-up Status', 'text', 1], ['Last Contacted', 'time', 1], ['Next Follow-up Date', 'date', 1], ['Notes', 'text', 1], ['Problem'], ['Entry ID'], ['Synced'], ['Record Status']],
   },
 }
+const auto = { // same shape as above, kept apart because these two came with version 3
+  deliveries: {
+    name: 'Digital Deliveries', note: 'One row for each paid eBook or course, with its email. Send again from the dashboard, under Transactions. Filled in automatically.', key: 0, had: 14,
+    columns: [['Delivery ID'], ['Order ID'], ['Customer ID'], ['Customer Name'], ['Customer Email'], ['Product ID'], ['Product Name'], ['Product Type'], ['Access Link'], ['Delivery Status'], ['Email Sent At', 'time'], ['Retry Count', 'count'], ['Error Message'], ['Last Attempt', 'time']],
+  },
+  enrolments: {
+    name: 'Student Enrolments', note: 'One row for each paid place in a class. Send again from the dashboard, under Students. Filled in automatically.', key: 0, had: 20,
+    columns: [['Enrolment ID'], ['Student ID'], ['Customer ID'], ['Customer Name'], ['Email'], ['Phone'], ['Batch ID'], ['Class Name'], ['Batch Name'], ['Instructor Name'], ['Payment Reference'], ['Razorpay Payment ID'], ['Amount Paid', 'money'], ['Payment Status'], ['Enrolment Status'], ['Enrolment Date', 'time'], ['Confirmation Email Status'], ['Confirmation Email Sent At', 'time'], ['Order ID'], ['Error Message']],
+  },
+}
+Object.assign(TABS, auto)
 const FORMATS = { text: '@', money: '"₹"#,##0.00', count: '#,##0', percent: '0.0%', ratio: '0.00"x"', time: 'dd mmm yyyy, h:mm am/pm', date: 'dd mmm yyyy' }
 
 // Menu ---------------------------------------------------------------------------------------
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Tarana Talks').addItem('Update now', 'updateNow').addSeparator().addItem('Connect', 'connect').addItem('Rebuild automatic tabs', 'rebuild').addToUi()
+  SpreadsheetApp.getUi().createMenu('Tarana Talks').addItem('Update now', 'updateNow').addItem('Send me a test email', 'testEmail').addSeparator().addItem('Connect', 'connect').addItem('Rebuild automatic tabs', 'rebuild').addToUi()
 }
 
 /** Asks for the Sheet key, prepares the tabs and starts the 5-minute updates. */
@@ -117,6 +129,65 @@ function autoUpdate() {
   try { sync() } catch (error) { console.error(error); writeStatus('Problem: ' + error.message + ' It will try again in 5 minutes. No records are lost.') }
 }
 
+// Emails -------------------------------------------------------------------------------------
+
+const SENDER = { name: 'Tarana Talks', replyTo: 'contact@taranatalks.com' }
+
+/** Also the moment Google asks you to allow this script to send email. */
+function testEmail() {
+  const ui = SpreadsheetApp.getUi()
+  const to = Session.getEffectiveUser().getEmail()
+  MailApp.sendEmail(Object.assign({ to, subject: 'Test email from Tarana Talks', body: 'Sending works. Customers get their emails from this address, and their replies go to ' + SENDER.replyTo + '.' }, SENDER))
+  ui.alert('Test email sent', 'Look in the inbox of ' + to + '. ' + MailApp.getRemainingDailyQuota() + ' more emails can be sent today.', ui.ButtonSet.OK)
+  updateNow()
+}
+
+/** How many emails Google still allows today, or null while sending is not allowed yet. */
+function mailQuota() {
+  try { return MailApp.getRemainingDailyQuota() } catch (error) { return null }
+}
+const stored = (name) => JSON.parse(PropertiesService.getScriptProperties().getProperty(name) || '[]')
+const store = (name, value) => PropertiesService.getScriptProperties().setProperty(name, JSON.stringify(value))
+
+/** Sends what the website handed over. Each result is written down at once, so a stopped run never sends an email twice. */
+function deliver(mail) {
+  const results = stored('MAILED')
+  mail.forEach((m) => {
+    const sent = stored('SENT')
+    let result = { id: m.id, ok: true }
+    if (!sent.includes(m.id)) {
+      try {
+        if (MailApp.getRemainingDailyQuota() < 1) result = { id: m.id, ok: false, quota: true }
+        else {
+          MailApp.sendEmail(Object.assign({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html }, SENDER))
+          store('SENT', sent.concat(m.id).slice(-150))
+        }
+      } catch (error) {
+        const message = String((error && error.message) || error)
+        result = { id: m.id, ok: false, quota: /too many times/i.test(message), error: message.slice(0, 200) }
+      }
+    }
+    results.push(result)
+    store('MAILED', results.slice(-60))
+  })
+}
+
+/** Opens each delivery link as a stranger would, to see whether a customer can. */
+function checkLinks(list) {
+  return list.map((item) => {
+    const checks = {}
+    item.urls.forEach((url) => {
+      try {
+        const answer = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true })
+        const headers = answer.getHeaders()
+        const code = answer.getResponseCode()
+        checks[url] = code === 200 ? 'open' : /accounts\.google\.com|ServiceLogin/.test(String(headers.Location || headers.location || '')) || code === 401 || code === 403 ? 'private' : code === 404 ? 'missing' : code >= 300 && code < 400 ? 'open' : 'unknown'
+      } catch (error) { checks[url] = 'unknown' }
+    })
+    return { id: item.id, checks }
+  })
+}
+
 // Sync ---------------------------------------------------------------------------------------
 
 function sync() {
@@ -128,10 +199,16 @@ function sync() {
     if (prepareTabs()) props.deleteProperty('CURSOR') // a tab was missing, so fill it again
     const started = Date.now()
     let edits = collect()
+    const quota = mailQuota()
+    if (quota !== null) edits.push.mail_quota = quota
+    const waiting = stored('MAILED') // results from a run that could not report them
+    if (waiting.length) edits.push.mailed = waiting
     const held = edits.held // rows with a problem stay as you typed them
     let data
+    let again
     do {
       data = request(props.getProperty('KEY'), props.getProperty('CURSOR'), edits.push)
+      if (edits.push.mailed) props.deleteProperty('MAILED')
       settle(edits, data.problems)
       data.problems.forEach((p) => { held[p.id] = 1 })
       edits = { push: {}, rows: [] }
@@ -139,10 +216,13 @@ function sync() {
       apply(Object.assign(data, { ads: free(data.ads), followups: free(data.followups), direct: free(data.orders.filter((o) => o.channel === 'direct')) }))
       SpreadsheetApp.flush()
       props.setProperty('CURSOR', data.cursor) // only after the rows are written
-    } while (data.more && Date.now() - started < 200000)
+      again = false
+      if ((data.mail || []).length) { deliver(data.mail); edits.push.mailed = stored('MAILED'); again = true }
+      if ((data.check || []).length) { edits.push.checked = checkLinks(data.check); again = true }
+    } while ((data.more || again) && Date.now() - started < 200000)
     fillReport(data.report)
     if (received && !data.more) prune()
-    writeStatus('Working. Last updated ' + Utilities.formatDate(new Date(), ZONE, 'd MMM yyyy, h:mm a'))
+    writeStatus('Working. Last updated ' + Utilities.formatDate(new Date(), ZONE, 'd MMM yyyy, h:mm a') + (quota === null ? '. Emails are not being sent yet: choose Tarana Talks > Send me a test email, and allow it.' : ''))
   } finally {
     lock.releaseLock()
   }
@@ -297,7 +377,12 @@ function checkoutRow(o) {
   return [o.lead, o.customer_name, o.customer_email, o.customer_phone, o.product_title, Number(o.amount), time(o.clicked_at), time(o.created_at), o.razorpay_order_id ? 'Yes' : 'No', time(o.opened_at), time(o.attempted_at), time(o.paid_at), o.status === 'abandoned' ? time(o.abandoned_at) : '', time(o.failed_at), time(o.last_activity), f === 'Required' ? 'Yes' : 'No', f || 'Not Required', o.code, recordStatus(o)]
 }
 
+const deliveryRow = (d) => [d.code, d.order_code, d.lead, d.name, d.email, d.product_id, d.product_title, TYPE_NAMES[d.product_type], d.links.length ? d.links[0].url : '', d.mail_status, time(d.sent_at), Math.max(0, d.attempts - 1), d.error, time(d.last_attempt)]
+const enrolmentRow = (e) => [e.code, e.student_id, e.lead, e.name, e.email, e.phone, e.batch_id, e.class_title, e.batch_title, e.instructor_name, e.reference, e.payment, Number(e.amount), ORDER_STATUS[e.payment_status], e.status, time(e.created_at), e.mail_status, time(e.sent_at), e.order_code, e.error]
+
 function apply(data) {
+  upsert(TABS.deliveries, (data.deliveries || []).map(deliveryRow))
+  upsert(TABS.enrolments, (data.enrolments || []).map(enrolmentRow))
   upsert(TABS.leads, data.leads.map(leadRow))
   upsert(TABS.transactions, [].concat(...data.orders.map(transactionRows)))
   upsert(TABS.checkouts, data.orders.filter((o) => o.channel === 'razorpay').map(checkoutRow))

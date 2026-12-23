@@ -9,8 +9,10 @@ import { ConfirmDialog, StatusBadge } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
 import { byPath, nameOf, schemas } from './schemas.js'
 import { suggestions, tidy, validate } from './validate.js'
+import { blankFulfilment, kinds, tidyFulfilment } from './fulfilment.js'
 import { slugify } from '../content/model.js'
 
+const Fulfilment = lazy(() => import('./Fulfilment.jsx'))
 const ProductAdSpend = lazy(() => import('./crm/ProductAdSpend.jsx'))
 
 /** One editor for every collection. What it shows comes from schemas.js. */
@@ -38,8 +40,16 @@ function Form({ collection, record, parent }) {
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(null)
+  const delivers = mode === 'backend' && kinds[collection]
+  const [after, setAfter] = useState(delivers && !record ? blankFulfilment(collection) : null) // what happens after payment
+  const [afterDirty, setAfterDirty] = useState(false)
   const slugTouched = useRef(Boolean(record))
   const leaving = useRef(false)
+
+  useEffect(() => {
+    if (!delivers || !record) return
+    import('./crm/api.js').then(({ crm }) => crm.settings(record.id)).then((s) => setAfter(s || blankFulfilment(collection))).catch((e) => setProblem(`The delivery settings could not be loaded. ${e.message}`))
+  }, []) // eslint-disable-line
 
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
   useEffect(() => {
@@ -76,10 +86,21 @@ function Form({ collection, record, parent }) {
       document.querySelector(`[data-field="${first}"]`)?.focus()
       return
     }
+    let rules
+    try { rules = afterDirty && tidyFulfilment(after) } catch (error) { setProblem(error.message); document.getElementById('delivery')?.scrollIntoView({ block: 'start' }); return }
     setBusy(true)
     closeNotice()
     try {
       const saved = await save(collection, clean)
+      if (rules) {
+        try { setAfter(await (await import('./crm/api.js')).crm.saveSettings(saved.id, rules)); setAfterDirty(false) } catch (error) {
+          if (record) { setForm(saved); setProblem(`The page is saved, but not its delivery settings: ${error.message}`); setBusy(false); return }
+          notify(`Saved, but not its delivery settings: ${error.message}`, 'error')
+          leaving.current = true
+          navigate(parent ? `${listPath}/batches/${saved.id}` : `${listPath}/${saved.id}`, { replace: true })
+          return
+        }
+      }
       setForm(saved)
       setDirty(false)
       const live = saved.status === 'published'
@@ -100,8 +121,12 @@ function Form({ collection, record, parent }) {
       </div>
     </section>
   )
+  // Delivery sits right after the price, where it is easy to find.
+  const main = schema.groups.filter((g) => !g.side)
+  const cut = main.findIndex((g) => /^(Price|Profile)/.test(g.title)) + 1 || main.length
   const live = form.status === 'published'
   const tips = suggestions(collection, form, content)
+  if (after && ['ebooks', 'courses'].includes(collection) && !(after.enabled && after.data.drive_link?.trim())) tips.push(after.data.drive_link?.trim() ? 'Switch on delivery, or buyers get no email' : 'Add the Google Drive link and switch on delivery')
   const previewTo = record && schema.publishable && (parent ? `/admin/preview/live-classes/${parent.id}/${record.id}` : `/admin/preview/${schema.path}/${record.id}`)
 
   return (
@@ -112,7 +137,9 @@ function Form({ collection, record, parent }) {
       </div>
       <div className="editor__body">
         <div className="editor__main">
-          {schema.groups.filter((g) => !g.side).map(drawGroup)}
+          {main.slice(0, cut).map(drawGroup)}
+          {after && <Suspense fallback={null}><Fulfilment collection={collection} record={record} value={after} onChange={(v) => { setAfter(v); setAfterDirty(true); setDirty(true) }} /></Suspense>}
+          {main.slice(cut).map(drawGroup)}
           {collection === 'liveClasses' && (
             <section className="panel">
               <h2>Batches</h2>
