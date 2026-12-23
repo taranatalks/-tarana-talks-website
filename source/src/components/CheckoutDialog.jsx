@@ -12,7 +12,7 @@ const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-de
 
 /**
  * Purchase flow: details, then Razorpay, then a result the server has confirmed.
- * step: form | busy | failed | closed | paid | pending | saved
+ * step: form | busy | failed | closed | unfinished | paid | pending | saved
  */
 export default function CheckoutDialog({ item, onClose }) {
   const ref = useRef(null)
@@ -35,10 +35,10 @@ export default function CheckoutDialog({ item, onClose }) {
     if (!alive.current) return
     setStep('busy')
     try {
-      const { status } = await checkPayment(current.order, response)
+      const { status, unfinished } = await checkPayment(current.order, response)
       if (status === 'successful') setStep('paid')
       else if (response || status === 'pending') setStep('pending')
-      else setStep(status === 'failed' ? 'failed' : 'closed')
+      else setStep(status === 'failed' ? 'failed' : unfinished ? 'unfinished' : 'closed')
     } catch (e) {
       setError(e.message)
       setStep(response ? 'pending' : 'closed')
@@ -137,6 +137,13 @@ export default function CheckoutDialog({ item, onClose }) {
             <p>{step === 'failed' ? 'If any money was taken, your bank returns it.' : 'You have not been charged.'} You can try again with the same or another payment method.</p>
             {error && <p className="checkout__error" role="alert">{error}</p>}
             <div className="btn-row"><Button variant="accent" onClick={retry}>Try again</Button>{help}</div>
+          </>
+        )}
+        {step === 'unfinished' && (
+          <>
+            <h2 id="checkout-title">Payment not completed</h2>
+            <p>Your bank or app has not confirmed a payment. If you did approve it, wait a minute and check again. Otherwise you can try again now.</p>
+            <div className="btn-row"><Button variant="accent" onClick={retry}>Try again</Button><Button variant="outline" onClick={() => settle(order)}>Check again</Button>{help}</div>
           </>
         )}
         {step === 'saved' && (

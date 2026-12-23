@@ -51,7 +51,7 @@ Type only in **Meta Ad Spending**, **Direct Payments** and **Follow-ups**. A row
 - **Revenue** counts only money Razorpay confirms as received, and direct payments you verified.
 - **Purchases and revenue** use the payment date. **Checkouts** use the date they started. Days follow India time.
 - **Customer funnel** counts each browser once, by the furthest stage reached. Someone using two devices counts twice.
-- **Abandoned** means no activity for 30 minutes, after checking with Razorpay. A later payment changes it to successful.
+- **Abandoned** means no activity for 30 minutes, after checking with Razorpay. This includes people who chose a bank or app but never approved the payment. A later payment changes it to successful.
 - **ROAS** = revenue from Meta ads ÷ ad spend. **CPA** = ad spend ÷ purchases from Meta ads. A purchase belongs to an ad when the buyer arrived in that browser through an ad link within 30 days.
 - **Net revenue after ad spend is not profit.** Partner payouts, tax and other costs are not recorded.
 - Payments made on any other page or payment link are not included.

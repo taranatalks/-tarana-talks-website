@@ -232,7 +232,9 @@ begin
     when paid > 0 and back > 0 then 'partially_refunded'
     when paid > 0 then 'successful'
     when o.channel = 'direct' then o.status
-    when latest in ('authorized', 'created') then 'pending'
+    when latest = 'authorized' then 'pending'
+    -- 'created' only means a bank or app was chosen. No money has moved, so it can still be abandoned.
+    when latest = 'created' then case when o.status = 'abandoned' then 'abandoned' else 'initiated' end
     when latest = 'failed' then 'failed'
     else o.status end;
   update public.orders set status = new_status, amount_paid = paid, amount_refunded = back, fee = f, method = coalesce(m, method),

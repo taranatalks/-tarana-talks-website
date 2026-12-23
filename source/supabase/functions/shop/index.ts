@@ -60,7 +60,10 @@ async function razorpay(path: string, test: boolean, body?: unknown, attempt = 1
     if (attempt < 2) return razorpay(path, test, body, attempt + 1)
     throw error
   }
-  if (res.status >= 500 && attempt < 2) return razorpay(path, test, body, attempt + 1)
+  if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+    await new Promise((done) => setTimeout(done, 900 * attempt))
+    return razorpay(path, test, body, attempt + 1)
+  }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(`Razorpay ${res.status}: ${data?.error?.description || 'request refused'}`)
   return data
@@ -99,7 +102,8 @@ async function refresh(order: { razorpay: string; test: boolean }) {
     try { Object.assign(held, await razorpay(`/payments/${held.id}/capture`, order.test, { amount: held.amount, currency: held.currency })) } catch (error) { await report('collecting a held payment', error) }
   }
   for (const p of list.items.sort((a: any, b: any) => a.created_at - b.created_at)) status = await db('shop_payment', { p: paymentOf(p) })
-  return status
+  // A bank or app was chosen, but Razorpay has not heard back from it.
+  return { status, unfinished: status === 'initiated' && list.items.some((p: any) => p.status === 'created') }
 }
 
 async function limit(req: Request, name: string, max: number, seconds: number, salt: string) {
@@ -193,7 +197,8 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
       if (!signed) { await report('payment signature', `Did not match for ${order.code}`); throw new Problem(400, 'This payment could not be confirmed. Message us and we will check it.') }
     }
     try {
-      return { status: (await refresh({ razorpay: order.razorpay_order_id, test: order.test })) || order.status, code: order.code }
+      const now = await refresh({ razorpay: order.razorpay_order_id, test: order.test })
+      return { status: now.status || order.status, code: order.code, unfinished: now.unfinished }
     } catch (error) {
       await report('checking a payment', error)
       return { status: signed ? 'pending' : order.status, code: order.code } // the webhook or the next check settles it
@@ -236,7 +241,7 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
       try {
         const list = await razorpay(`/refunds?count=100&from=${Math.floor(Date.now() / 1000) - 3 * 86400}`, test)
         for (const r of list.items) if (r.status === 'processed') await db('shop_refund', { p: refundOf(r) })
-      } catch (error) { await report('checking refunds', error) }
+      } catch (error) { if (!/^Error: Razorpay 429/.test(String(error))) await report('checking refunds', error) } // busy: the next run catches up
     }
     return { checked: checked.length, abandoned: await db('shop_abandon', { p_checked: checked }) }
   },

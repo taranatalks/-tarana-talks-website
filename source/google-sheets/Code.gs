@@ -91,6 +91,10 @@ function updateNow() {
 
 /** Reads every record again. What you typed in the manual tabs stays. */
 function rebuild() {
+  Object.keys(TABS).filter((k) => !TABS[k].manual).forEach((k) => {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TABS[k].name)
+    if (sheet && sheet.getLastRow() >= FIRST) sheet.getRange(FIRST, 1, sheet.getLastRow() - FIRST + 1, TABS[k].columns.length).clearContent()
+  })
   PropertiesService.getScriptProperties().deleteProperty('CURSOR')
   updateNow()
 }

@@ -287,5 +287,5 @@
 .checkout__consent a { color: var(--primary); text-decoration: underline; }
 .checkout__trap { position: absolute; left: -9999px; }
 .checkout .checkout__error { margin: 0 0 4px; color: #a3263a; font-weight: 500; font-size: 0.9688rem; }
-.checkout .checkout__test { display: inline-block; margin: 0 0 14px; }
+.checkout .checkout__test { display: block; width: fit-content; margin: 0 0 14px; }
 .checkout__icon { color: var(--primary); margin-bottom: 12px; }
