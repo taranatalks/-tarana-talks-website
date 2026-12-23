@@ -8,6 +8,7 @@ import CourseCard from '../components/CourseCard.jsx'
 import LiveClassCard from '../components/LiveClassCard.jsx'
 import TestimonialCard from '../components/TestimonialCard.jsx'
 import PartnerCta from '../components/PartnerCta.jsx'
+import BusinessTrust from '../components/BusinessTrust.jsx'
 import CtaSection from '../components/CtaSection.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { asset } from '../utils/links.js'
@@ -106,6 +107,8 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+
+      <BusinessTrust />
 
       {testimonials.length > 0 && (
         <section className="section section--tint">

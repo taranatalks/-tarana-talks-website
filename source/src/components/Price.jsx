@@ -25,17 +25,21 @@ export function Countdown({ until, small }) {
   )
 }
 
-/** The current price. The original is crossed out only while a real offer is running. */
-export default function Price({ item, large, timer = true }) {
+/** The current price. The original, the saving and the label appear only while a real offer runs. */
+export default function Price({ item, large, bar }) {
+  const { offer } = item
   return (
-    <div className={`price ${large ? 'price--large' : ''} ${item.offer ? 'price--offer' : ''}`}>
+    <div className={`price ${large ? 'price--large' : ''} ${offer ? 'price--offer' : ''}`}>
+      {offer && !bar && <p className="price__label">{offer.label}</p>}
       <p className="price__line">
         {item.priceFrom && item.price != null && <span>From</span>}
-        {item.offer && <span className="price__was"><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s></span>}
-        <strong className={item.price == null ? 'price__pending' : undefined}>{item.offer && <span className="visually-hidden">Offer price </span>}{item.price == null ? 'Price to be announced' : formatPrice(item.price, item.currency)}</strong>
+        {offer && <span className="price__was"><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s></span>}
+        <strong className={item.price == null ? 'price__pending' : undefined}>{offer && <span className="visually-hidden">Offer price </span>}{item.price == null ? 'Price to be announced' : formatPrice(item.price, item.currency)}</strong>
         {item.price != null && item.priceUnit && <span>{unitLabel(item.priceUnit)}</span>}
+        {offer?.percent > 0 && <span className="price__save">{large ? `You save ${offer.percent}%` : `${offer.percent}% off`}</span>}
       </p>
-      {timer && item.offer?.timer && <Countdown until={item.offer.until} small={!large} />}
+      {offer?.timer && <Countdown until={offer.until} small={!large} />}
+      {large && offer?.note && <p className="price__note">{offer.note}</p>}
     </div>
   )
 }

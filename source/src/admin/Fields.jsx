@@ -1,6 +1,9 @@
 import { useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
+import DocumentField from './DocumentField.jsx'
 import ImageField from './ImageField.jsx'
+import { percentOff, priceNow } from '../content/resolve.js'
+import { formatPrice } from '../utils/format.js'
 import { useAdmin } from './AdminContext.jsx'
 import { newId, slugify } from '../content/model.js'
 
@@ -56,12 +59,21 @@ function RowsField({ field, value = [], onChange }) {
   )
 }
 
+/** Says in one line what customers see with the values in the form. */
+function OfferState({ record: r }) {
+  const price = Number(r.price), offer = Number(r.offerPrice)
+  if (!(price > 0) || r.offerPrice == null || r.offerPrice === '' || !(offer < price)) return null
+  const live = priceNow({ ...r, price, offerPrice: offer }).offer
+  const state = live ? 'Running now' : r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now() ? 'Ended. Customers see the original price' : 'Scheduled. Customers see the original price until it starts'
+  return <p className={`offer-state ${live ? 'is-live' : ''}`} role="status"><strong>{state}.</strong> {formatPrice(price, r.currency)} becomes {formatPrice(offer, r.currency)}, a saving of {percentOff(price, offer)}%.</p>
+}
+
 /** One moment, typed as an India-time date and time and stored exactly, so every visitor shares it. */
 function DateTime({ field, value, onChange, error, base, id }) {
   const local = value ? new Date(Date.parse(value) + 5.5 * 36e5).toISOString() : ''
   const [day, setDay] = useState(local.slice(0, 10))
   const [time, setTime] = useState(local.slice(11, 16))
-  const put = (d, t) => { setDay(d); setTime(t); onChange(d ? new Date(`${d}T${t || '23:59'}:00+05:30`).toISOString() : null) }
+  const put = (d, t) => { setDay(d); setTime(t); onChange(d ? new Date(`${d}T${t || (field.starts ? '00:00' : '23:59')}:00+05:30`).toISOString() : null) }
   return (
     <fieldset className="field when">
       <legend className="field__label">{field.label}</legend>
@@ -71,7 +83,7 @@ function DateTime({ field, value, onChange, error, base, id }) {
         {day && <button type="button" className="link-btn" onClick={() => put('', '')}>Clear</button>}
       </div>
       {error && <p className="field__error" id={`${id}-e`}>{error}</p>}
-      {day && !time && <p className="field__help">Without a time, the offer ends at 11:59 pm.</p>}
+      {day && !time && <p className="field__help">{field.starts ? 'Without a time, the offer starts at midnight.' : 'Without a time, the offer ends at 11:59 pm.'}</p>}
       <p className="field__help" id={`${id}-h`}>{field.help}</p>
     </fieldset>
   )
@@ -84,7 +96,9 @@ export default function Field({ field, record, value, onChange, error, collectio
   const describedBy = [error && `${id}-e`, field.help && `${id}-h`].filter(Boolean).join(' ') || undefined
   const base = { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy, 'data-field': field.key }
 
-  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={record.coverFit || 'cover'} />
+  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} />
+  if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
+  if (field.type === 'offerState') return <OfferState record={record} />
   if (field.type === 'list') return <ListField field={field} value={value || []} onChange={onChange} />
   if (field.type === 'rows') return <RowsField field={field} value={value || []} onChange={onChange} />
   if (field.type === 'tags') {

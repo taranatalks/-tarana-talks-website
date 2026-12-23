@@ -30,11 +30,14 @@ export function scheduleText(batch) {
 /** The price right now. While an offer runs, the regular price becomes the crossed-out one. */
 export function priceNow(r, at = now()) {
   const until = r.offerEndsAt || null
-  const on = r.offerOn && r.offerPrice != null && r.price != null && r.offerPrice < r.price && (!until || Date.parse(until) > at)
-  return on ? { price: r.offerPrice, originalPrice: r.price, offer: { until, timer: Boolean(until) && r.offerTimer !== false } } : { price: r.price, originalPrice: null, offer: null }
+  const on = r.offerOn && r.offerPrice != null && r.price > 0 && r.offerPrice < r.price && (!r.offerStartsAt || Date.parse(r.offerStartsAt) <= at) && (!until || Date.parse(until) > at)
+  if (!on) return { price: r.price, originalPrice: null, offer: null }
+  return { price: r.offerPrice, originalPrice: r.price, offer: { until, timer: Boolean(until) && r.offerTimer !== false, label: r.offerLabel || 'Special offer', note: r.offerNote || '', percent: percentOff(r.price, r.offerPrice) } }
 }
-/** When the next running offer ends, so the page can change at that moment. */
-export const nextOfferEnd = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].map((r) => (r.offerOn && r.offerEndsAt ? Date.parse(r.offerEndsAt) : 0)).filter((t) => t > at))
+/** Rounded down, so the saving is never overstated. */
+export const percentOff = (price, offerPrice) => Math.floor(((price - offerPrice) / price) * 100 + 1e-9)
+/** The next moment an offer starts or ends, so the page can change exactly then. */
+export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => (r.offerOn ? [r.offerStartsAt, r.offerEndsAt] : [])).map((t) => (t ? Date.parse(t) : 0)).filter((t) => t > at))
 
 /**
  * Details still marked as sample in the dashboard were written as examples, so visitors
@@ -93,7 +96,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
     return { ...r, batches, price: cheapest?.price ?? null, originalPrice: cheapest?.originalPrice ?? null, offer: cheapest?.offer ?? null, currency: cheapest?.currency, priceUnit: cheapest?.priceUnit, priceFrom: new Set(batches.map((b) => b.price)).size > 1,
       placeholders: [...new Set([...(r.placeholders || []), ...(cheapest?.placeholders || [])])] }
   })
-  const pages = Object.fromEntries((raw.pages || []).map((p) => [p.slug, { ...p, photo: image(p.photoId) }]))
+  const pages = Object.fromEntries((raw.pages || []).map((p) => [p.slug, { ...p, photo: image(p.photoId), mark: image(p.markId), certificate: p.certificate && { ...p.certificate, pages: (p.certificate.pageIds || []).map(image).filter(Boolean) } }]))
   return { ebooks, courses, liveClasses, instructors, categories, pages }
 }
 

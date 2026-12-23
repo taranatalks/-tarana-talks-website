@@ -27,19 +27,27 @@ Each batch is published separately and can have its own instructor, level and im
 When a class has more than one published batch, visitors choose between them on its page.
 Full batches and waiting lists send visitors to WhatsApp instead of the checkout.
 
-## Limited-time offers
+## Prices and offers
 
-1. Open an eBook, course or batch and find **Limited-time offer**.
-2. Switch on **Run an offer** and type the offer price. Your regular price becomes the crossed-out one.
-3. Choose the date and time it ends (India time), then save.
+Open an eBook, a course, or a batch of a live class.
 
-Customers pay the offer price until that moment. Then the website and the checkout go back to the regular price by themselves. Use a regular price you really charge.
+1. **Original price (MRP)** is your regular price.
+2. Under **Offer**, switch on **Enable offer** and type the **Offer price**.
+3. Optional: a label, a start, an expiry, the countdown timer and a short description. All times are India time.
+4. The line above the fields says what customers see right now. Save.
 
-## Pages and payment help
+The percentage is worked out for you, rounded down. Before the start and after the expiry, the website and the checkout use the original price by themselves. Use an original price you really charge.
 
-Under **Pages & Payment Help** you can edit the founder page, the payment help panel (QR code, UPI ID, steps, WhatsApp number) and the tribute on the eBooks page.
+## Settings
+
+- **UPI Payment Settings**: QR code, brand mark, UPI ID, UPI number, instructions, and a switch for each.
+- **Business Verification**: the Udyam section, your registration details and the certificate (PDF). Customers see the whole certificate, including any address and phone number on it. Replacing or removing it deletes the old file.
 
 When someone pays by UPI, add it under CRM, Direct payments, and choose **Verify** after you see the money. Only then is the product sent. A screenshot is not proof of payment.
+
+## Pages
+
+Under **Pages** you can edit the founder page and the tribute on the eBooks page.
 
 ## Details hidden until you confirm them
 

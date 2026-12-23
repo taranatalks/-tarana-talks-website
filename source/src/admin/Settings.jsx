@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Download, Trash2 } from 'lucide-react'
+import { ChevronRight, Download, Trash2 } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import { ConfirmDialog, PageHeader } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
@@ -13,6 +13,7 @@ const PAGE = 24
 
 export default function Settings() {
   const { content, mode, removeImages, reset } = useAdmin()
+  const [help, business] = ['payment-help', 'business-verification'].map((s) => content.pages.find((p) => p.slug === s))
   const [dialog, setDialog] = useState(null)
   const [shown, setShown] = useState(PAGE)
   const uses = new Map(content.media.map((m) => [m.id, usage(content, 'media', m.id)]))
@@ -35,6 +36,10 @@ export default function Settings() {
   return (
     <>
       <PageHeader title="Settings" />
+      <ul className="page-links settings-links">
+        {help && <li><Link to="/admin/settings/upi-payment"><span><strong>UPI Payment Settings</strong><span>{help.manualOn === false ? 'UPI assistance is off' : [help.photoId ? 'QR code added' : 'No QR code yet', help.upiId || 'no UPI ID', help.upiNumber || 'no UPI number', help.markId ? 'brand mark added' : 'no brand mark'].join(', ')}</span></span><ChevronRight size={20} aria-hidden="true" /></Link></li>}
+        {business && <li><Link to="/admin/settings/business-verification"><span><strong>Business Verification</strong><span>{business.on === false ? 'The Udyam section is off' : business.certificate ? 'Udyam section and certificate are on the website' : 'Udyam section is on. Upload the certificate to show the View button'}</span></span><ChevronRight size={20} aria-hidden="true" /></Link></li>}
+      </ul>
       <section className="panel">
         <h2>Instruments and categories</h2>
         <p className="panel__text">Used in the filters on every listing page and in the product forms.</p>

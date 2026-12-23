@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import seed from './seed.json'
-import { nextOfferEnd, resolveContent } from './resolve.js'
+import { nextOfferChange, resolveContent } from './resolve.js'
 import { syncClock } from '../utils/clock.js'
 import { now } from '../utils/time.js'
 import { mode, supabaseUrl, supabaseKey } from './repositories/config.js'
@@ -40,11 +40,11 @@ export function ContentProvider({ children }) {
 
   // Offers follow the server's clock, and prices change at the exact moment one ends.
   useEffect(() => {
-    if (![...raw.ebooks, ...raw.courses, ...raw.batches].some((r) => r.offerOn && r.offerEndsAt)) return
+    if (![...raw.ebooks, ...raw.courses, ...raw.batches].some((r) => r.offerOn && (r.offerStartsAt || r.offerEndsAt))) return
     let timer
     let on = true
     const wait = () => {
-      const end = nextOfferEnd(raw)
+      const end = nextOfferChange(raw)
       if (on && Number.isFinite(end)) timer = setTimeout(() => { if (now() >= end) setTurn((n) => n + 1); wait() }, Math.min(end - now() + 60, 2 ** 31 - 1))
     }
     syncClock().then(() => { if (on) setTurn((n) => n + 1); wait() })

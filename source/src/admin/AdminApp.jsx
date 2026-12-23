@@ -71,6 +71,8 @@ export default function AdminApp() {
           <Route index element={<Overview />} />
           <Route path="crm/:tab?" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><CrmPage /></Suspense> : <div className="panel panel--empty"><h1>CRM & Analytics</h1><p>Sales and customer records need the live backend. They are not part of the demo.</p></div>} />
           <Route path="settings" element={<Settings />} />
+          <Route path="settings/upi-payment" element={<Editor collection="pages" slug="payment-help" />} />
+          <Route path="settings/business-verification" element={<Editor collection="pages" slug="business-verification" />} />
           <Route path="pages" element={<Pages />} />
           <Route path="live-classes/:classId/batches/:id" element={<Editor collection="batches" />} />
           <Route path=":path" element={<ItemList />} />

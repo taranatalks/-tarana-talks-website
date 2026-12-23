@@ -973,11 +973,16 @@
       "email": "contact@taranatalks.com",
       "intro": "Did a payment fail, or did the payment window not open? You can try again, or pay by UPI here and we will confirm it for you.",
       "instructions": [
-        "Scan the QR code, or copy the UPI ID into Google Pay, PhonePe or any UPI app.",
+        "Scan the QR code, or copy the UPI ID or number into Google Pay, PhonePe or any UPI app.",
         "Pay the exact price shown on the product page.",
         "Take a screenshot that shows the UPI transaction ID.",
         "Send it to us on WhatsApp with your name, email and the product you want."
-      ]
+      ],
+      "upiNumber": "",
+      "qrOn": true,
+      "markOn": true,
+      "upiIdOn": true,
+      "upiNumberOn": true
     },
     {
       "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a03",
@@ -993,6 +998,20 @@
       "source": "On Appreciation of Indian Classical Music",
       "sourceUrl": "https://www.ravishankar.org/music",
       "photoCredit": ""
+    },
+    {
+      "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a04",
+      "slug": "business-verification",
+      "title": "An Udyam Registered Business",
+      "photoId": null,
+      "createdAt": "2026-12-24T00:00:00Z",
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "on": false,
+      "footerOn": true,
+      "text": "Tarana Talks is registered under the Government of India's Udyam Registration system for micro, small and medium enterprises. We want to be open and accountable about who runs this platform.",
+      "businessName": "",
+      "registrationNumber": "",
+      "details": []
     }
   ]
 }

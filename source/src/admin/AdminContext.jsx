@@ -43,11 +43,17 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
     const storeImages = async (record, alt) => {
       const store = async (v) => (v?.pending ? (await repository.uploadImage({ ...v, alt })).id : v)
       const out = { ...record }
-      for (const key of ['coverId', 'photoId']) if (key in out) out[key] = await store(out[key])
+      for (const key of ['coverId', 'photoId', 'markId']) if (key in out) out[key] = await store(out[key])
       if (out.previewPages) {
         const pages = []
         for (const p of out.previewPages) pages.push({ ...p, imageId: await store(p.imageId) })
         out.previewPages = pages
+      }
+      if (out.certificate?.pending) {
+        const { file, name, size, pages } = out.certificate
+        const pageIds = []
+        for (const p of pages) pageIds.push((await repository.uploadImage({ ...p, alt: name })).id)
+        out.certificate = { path: await repository.uploadDocument(file), name, size, pageIds, uploadedAt: new Date().toISOString() }
       }
       return out
     }
@@ -60,7 +66,15 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
         notify('The starter catalogue is back')
       },
       async save(collection, record) {
+        const before = content[collection].find((r) => r.id === record.id)?.certificate
         const saved = await repository.save(collection, await storeImages(record, record.title || record.name))
+        // A replaced certificate is taken off the internet, not just out of sight.
+        if (before && before.path !== saved.certificate?.path) {
+          try {
+            await repository.removeDocument(before.path)
+            for (const m of content.media.filter((x) => before.pageIds?.includes(x.id))) await repository.removeImage(m)
+          } catch (error) { console.error(error) }
+        }
         await after()
         return saved
       },

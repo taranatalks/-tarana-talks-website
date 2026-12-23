@@ -17,18 +17,27 @@ export function PaymentHelpLink({ children = 'Having payment issues?', ...rest }
   return help?.buttonOn === false ? null : <Button variant="outline" icon={LifeBuoy} onClick={openPaymentHelp} {...rest}>{children}</Button>
 }
 
-function CopyUpi({ id }) {
-  const [done, setDone] = useState(false)
+/** One value with its own copy button. What is copied is exactly what the dashboard holds. */
+function CopyRow({ label, value }) {
+  const [done, setDone] = useState('')
   const field = useRef(null)
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
   const copy = async () => {
-    try { await navigator.clipboard.writeText(id) } catch { window.getSelection().selectAllChildren(field.current); document.execCommand?.('copy') }
-    setDone(true)
-    setTimeout(() => setDone(false), 2200)
+    let ok = true
+    try { await navigator.clipboard.writeText(value) } catch {
+      window.getSelection().selectAllChildren(field.current)
+      ok = document.execCommand?.('copy') === true
+    }
+    setDone(ok ? `${label} copied!` : 'Press and hold to copy')
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setDone(''), 2600)
   }
   return (
     <div className="upi">
-      <p><span>UPI ID</span><strong ref={field}>{id}</strong></p>
-      <button type="button" className="btn btn--primary btn--sm" onClick={copy}>{done ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}<span aria-live="polite">{done ? 'Copied' : 'Copy'}</span></button>
+      <p><span>{label}</span><strong ref={field}>{value}</strong></p>
+      <button type="button" className="btn btn--primary btn--sm" onClick={copy} aria-label={`Copy ${label}`}><Copy size={17} aria-hidden="true" /><span>Copy</span></button>
+      <span className={`upi__done ${done ? 'is-on' : ''}`} role="status">{done && <><Check size={16} aria-hidden="true" />{done}</>}</span>
     </div>
   )
 }
@@ -44,10 +53,38 @@ export default function PaymentHelp() {
     return () => window.removeEventListener(openEvent, show)
   }, [])
   useEffect(() => setOpen(false), [key])
+  // The button slides up when it would cover a button people need, such as Buy.
+  const fab = useRef(null)
+  useEffect(() => {
+    let frame = 0, later, up = 0
+    const look = () => {
+      frame = 0
+      const el = fab.current
+      if (!el) return
+      const width = el.offsetWidth, height = el.offsetHeight, left = el.offsetLeft, home = el.offsetTop
+      const others = [...document.querySelectorAll('main .btn')].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.left < left + width + 6 && r.right > left - 6)
+      let top = home
+      for (let n = 0; n < 4; n++) {
+        const hit = others.find((r) => r.top < top + height + 8 && r.bottom > top - 8)
+        if (!hit) break
+        top = hit.top - height - 10
+      }
+      const next = Math.max(0, home - top)
+      const fits = top > window.innerHeight * 0.3
+      el.classList.toggle('is-aside', !fits)
+      if (fits && Math.abs(next - up) > 0.5) { up = next; el.style.setProperty('--up', `${-Math.round(up)}px`) }
+    }
+    const soon = () => { frame ||= requestAnimationFrame(look); clearTimeout(later); later = setTimeout(() => { frame ||= requestAnimationFrame(look) }, 350) }
+    soon()
+    const settled = setTimeout(soon, 1200)
+    window.addEventListener('scroll', soon, { passive: true })
+    window.addEventListener('resize', soon)
+    return () => { clearTimeout(later); clearTimeout(settled); cancelAnimationFrame(frame); window.removeEventListener('scroll', soon); window.removeEventListener('resize', soon) }
+  }, [key, help])
   if (!help || help.buttonOn === false) return null
   return (
     <>
-      <button type="button" className="help-fab" aria-haspopup="dialog" onClick={() => setOpen(true)}><LifeBuoy size={20} aria-hidden="true" /><span>Having payment issues?</span></button>
+      <button type="button" ref={fab} className="help-fab" aria-haspopup="dialog" onClick={() => setOpen(true)}><LifeBuoy size={20} aria-hidden="true" /><span>Having payment issues?</span></button>
       {open && <Panel help={help} onClose={() => setOpen(false)} />}
     </>
   )
@@ -58,7 +95,12 @@ function Panel({ help, onClose }) {
   const number = help.whatsapp || site.whatsapp.number
   const email = help.email || site.contact.email
   const steps = (help.instructions || []).filter(Boolean)
-  const ready = help.photo || help.upiId
+  // Each detail shows only when it is filled in and switched on.
+  const qr = help.qrOn !== false && help.photo
+  const mark = help.markOn !== false && help.mark
+  const upiId = help.upiIdOn !== false && help.upiId
+  const upiNumber = help.upiNumberOn !== false && help.upiNumber
+  const ready = qr || upiId || upiNumber
   useEffect(() => { ref.current.showModal() }, [])
   // The card leans a little towards the pointer.
   const lean = (e) => {
@@ -85,19 +127,23 @@ function Panel({ help, onClose }) {
           {help.manualOn !== false && (
             <section aria-labelledby="help-upi">
               <h3 id="help-upi">Pay by UPI</h3>
-              <div className="qr" onPointerMove={lean} onPointerLeave={rest}>
-                <span className="qr__light" aria-hidden="true" />
-                <div className="qr__card">
-                  {help.photo
-                    ? <img src={asset(help.photo)} alt={`UPI QR code to pay ${help.upiName || site.name}`} />
-                    : <div className="qr__empty"><QrCode size={64} strokeWidth={1.25} aria-hidden="true" /><p>{help.upiId ? 'Use the UPI ID below to pay.' : 'Our QR code will be here soon. Message us and we will send it to you.'}</p></div>}
-                  {help.photo && <p className="qr__name">{help.upiName || site.name}</p>}
+              {(qr || !ready) && (
+                <div className="qr" onPointerMove={lean} onPointerLeave={rest}>
+                  <span className="qr__light" aria-hidden="true" />
+                  <div className="qr__card">
+                    {qr
+                      ? <img className="qr__code" src={asset(qr)} alt={`UPI QR code to pay ${help.upiName || site.name}`} />
+                      : <div className="qr__empty"><QrCode size={64} strokeWidth={1.25} aria-hidden="true" /><p>Our UPI details will be here soon. Message us and we will send them to you.</p></div>}
+                    {qr && mark && <img className="qr__mark" src={asset(mark)} alt="UPI" />}
+                    {qr && <p className="qr__name">{help.upiName || site.name}</p>}
+                  </div>
                 </div>
-              </div>
-              {help.upiId && <CopyUpi id={help.upiId} />}
-              {help.upiId && <a className="btn btn--outline qr__app" href={`upi://pay?pa=${encodeURIComponent(help.upiId)}&pn=${encodeURIComponent(help.upiName || site.name)}&cu=INR`}><Smartphone size={18} aria-hidden="true" /><span>Open a UPI app</span></a>}
+              )}
+              {upiId && <CopyRow label="UPI ID" value={upiId} />}
+              {upiNumber && <CopyRow label="UPI Number" value={upiNumber} />}
+              {upiId && <a className="btn btn--outline qr__app" href={`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(help.upiName || site.name)}&cu=INR`}><Smartphone size={18} aria-hidden="true" /><span>Open a UPI app</span></a>}
               {ready && steps.length > 0 && <ol className="help__steps">{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>}
-              {ready && <p className="help__note">We check every UPI payment by hand before sending your product, so please allow a little time.</p>}
+              {ready && <p className="help__note">Paying here does not confirm your order by itself. We check every UPI payment first, then send your product or enrolment.</p>}
             </section>
           )}
 

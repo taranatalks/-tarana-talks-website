@@ -67,6 +67,14 @@ export const supabaseRepository = {
     }
   },
 
+  /** Keeps a PDF exactly as it was chosen, in the public "documents" bucket. */
+  async uploadDocument(file) {
+    const path = `${newId()}.pdf`
+    check(await client.storage.from('documents').upload(path, file, { contentType: 'application/pdf', cacheControl: '3600' }))
+    return path
+  },
+  async removeDocument(path) { check(await client.storage.from('documents').remove([path])) },
+
   async removeImage(media) {
     await supabaseRepository.remove('media', media.id)
     if (media.path) await client.storage.from('media').remove([media.path])

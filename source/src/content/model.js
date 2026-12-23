@@ -12,7 +12,7 @@
  * need no database change.
  */
 const product = ['id', 'slug', 'title', 'status', 'featured', 'categoryId', 'instructorId', 'coverId', 'description', 'createdAt', 'updatedAt']
-const priced = ['price', 'originalPrice', 'currency', 'paymentUrl', 'offerOn', 'offerPrice', 'offerEndsAt', 'offerTimer']
+const priced = ['price', 'originalPrice', 'currency', 'paymentUrl', 'offerOn', 'offerPrice', 'offerEndsAt', 'offerTimer', 'offerStartsAt']
 
 export const collections = {
   categories: { table: 'categories', fields: ['id', 'name', 'slug', 'position', 'appliesTo', 'createdAt', 'updatedAt'] },
@@ -49,7 +49,7 @@ export const newId = () =>
 
 /** Ids of every image a record uses. */
 export function imageIds(record) {
-  return [record.coverId, record.photoId, ...(record.previewPages || []).map((p) => p.imageId)].filter(Boolean)
+  return [record.coverId, record.photoId, record.markId, ...(record.certificate?.pageIds || []), ...(record.previewPages || []).map((p) => p.imageId)].filter(Boolean)
 }
 
 /** What else in the catalogue depends on this record. Deleting is blocked or explained with this. */

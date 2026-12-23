@@ -86,7 +86,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
 
       {related}
 
-      <div className="buy-bar" ref={bar}><Price item={offer} /><PurchaseButton item={offer} enquire={buy.enquire} size="sm">{buy.label}</PurchaseButton></div>
+      <div className="buy-bar" ref={bar}><Price item={offer} bar /><PurchaseButton item={offer} enquire={buy.enquire} size="sm">{buy.label}</PurchaseButton></div>
     </>
   )
 }

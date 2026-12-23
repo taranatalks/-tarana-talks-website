@@ -16,18 +16,18 @@ const Fulfilment = lazy(() => import('./Fulfilment.jsx'))
 const ProductAdSpend = lazy(() => import('./crm/ProductAdSpend.jsx'))
 
 /** One editor for every collection. What it shows comes from schemas.js. */
-export default function Editor({ collection: fixed }) {
+export default function Editor({ collection: fixed, slug }) {
   const { path, id, classId } = useParams()
   const { content } = useAdmin()
   const collection = fixed || byPath(path)
-  const record = id === 'new' ? null : content[collection]?.find((r) => r.id === id)
+  const record = id === 'new' ? null : content[collection]?.find((r) => (slug ? r.slug === slug : r.id === id))
   const parent = classId && content.liveClasses.find((c) => c.id === classId)
   if (!collection || (classId && !parent)) return <Navigate to="/admin" replace />
-  if (schemas[collection].fixed && !record) return <Navigate to="/admin/pages" replace />
+  if (schemas[collection].fixed && !record) return <Navigate to={slug ? '/admin/settings' : '/admin/pages'} replace />
   if (id !== 'new' && !record) {
     return <div className="panel panel--empty"><h1>This {schemas[collection].one} no longer exists</h1><Button to={`/admin/${schemas[collection].path}`} variant="outline">Back to the list</Button></div>
   }
-  return <Form key={`${collection}-${id}`} collection={collection} record={record} parent={parent} />
+  return <Form key={`${collection}-${slug || id}`} collection={collection} record={record} parent={parent} />
 }
 
 function Form({ collection, record, parent }) {
@@ -75,7 +75,8 @@ function Form({ collection, record, parent }) {
     })
   }
 
-  const listPath = parent ? `/admin/live-classes/${parent.id}` : `/admin/${schema.path}`
+  const setting = { 'payment-help': 'UPI Payment Settings', 'business-verification': 'Business Verification' }[collection === 'pages' && form.slug]
+  const listPath = parent ? `/admin/live-classes/${parent.id}` : setting ? '/admin/settings' : `/admin/${schema.path}`
   const submit = async (status) => {
     const clean = tidy(collection, { ...form, ...(status && { status }) })
     const found = validate(collection, clean, content)
@@ -105,7 +106,7 @@ function Form({ collection, record, parent }) {
       setForm(saved)
       setDirty(false)
       const live = saved.status === 'published'
-      notify(!schema.publishable ? `${nameOf(collection, saved)} is saved` : live ? `${saved.title} is saved and on the website` : `${saved.title} is saved as a draft`)
+      notify(!schema.publishable ? `${setting || nameOf(collection, saved)} ${setting === 'UPI Payment Settings' ? 'are' : 'is'} saved` : live ? `${saved.title} is saved and on the website` : `${saved.title} is saved as a draft`)
       if (!record) {
         leaving.current = true
         navigate(parent ? `${listPath}/batches/${saved.id}` : `${listPath}/${saved.id}`, { replace: true })
@@ -122,9 +123,9 @@ function Form({ collection, record, parent }) {
       </div>
     </section>
   )
-  // Delivery sits right after the price, where it is easy to find.
+  // Delivery sits right after the price and offer, where it is easy to find.
   const main = schema.groups.filter((g) => !g.side)
-  const cut = main.findIndex((g) => /^(Price|Profile)/.test(g.title)) + 1 || main.length
+  const cut = main.findIndex((g) => /^(Offer|Profile)/.test(g.title)) + 1 || main.length
   const live = form.status === 'published'
   const tips = suggestions(collection, form, content)
   if (after && ['ebooks', 'courses'].includes(collection) && !(after.enabled && after.data.drive_link?.trim())) tips.push(after.data.drive_link?.trim() ? 'Switch on delivery, or buyers get no email' : 'Add the Google Drive link and switch on delivery')
@@ -133,8 +134,8 @@ function Form({ collection, record, parent }) {
   return (
     <form className="editor" noValidate onSubmit={(e) => { e.preventDefault(); submit() }}>
       <div className="editor__head">
-        <Link to={listPath} className="back"><ChevronLeft size={18} aria-hidden="true" />{parent ? parent.title : schema.label}</Link>
-        <h1>{record ? nameOf(collection, form) : `Add ${/^[aeiou]/i.test(schema.one) ? 'an' : 'a'} ${schema.one}`}</h1>
+        <Link to={listPath} className="back"><ChevronLeft size={18} aria-hidden="true" />{parent ? parent.title : setting ? 'Settings' : schema.label}</Link>
+        <h1>{setting || (record ? nameOf(collection, form) : `Add ${/^[aeiou]/i.test(schema.one) ? 'an' : 'a'} ${schema.one}`)}</h1>
       </div>
       <div className="editor__body">
         <div className="editor__main">
@@ -164,7 +165,7 @@ function Form({ collection, record, parent }) {
             {record && (
               <div className="save-links">
                 {previewTo && <Link to={previewTo} className="link-btn"><Eye size={16} aria-hidden="true" />Preview page</Link>}
-                {collection === 'pages' && form.slug !== 'payment-help' && <a href={form.slug === 'founder' ? '/founder' : '/ebooks'} target="_blank" rel="noopener" className="link-btn"><Eye size={16} aria-hidden="true" />See it on the website</a>}
+                {collection === 'pages' && form.slug !== 'payment-help' && <a href={{ founder: '/founder', tribute: '/ebooks' }[form.slug] || '/'} target="_blank" rel="noopener" className="link-btn"><Eye size={16} aria-hidden="true" />See it on the website</a>}
                 {!schema.fixed && <button type="button" className="link-btn link-btn--danger" onClick={() => setDeleting({ collection, record })}><Trash2 size={16} aria-hidden="true" />Delete</button>}
               </div>
             )}

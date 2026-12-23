@@ -12,7 +12,7 @@ const links = [
   { to: '/admin/courses', label: 'Courses', icon: MonitorPlay },
   { to: '/admin/live-classes', label: 'Live Classes', icon: Video },
   { to: '/admin/instructors', label: 'Instructors', icon: Users },
-  { to: '/admin/pages', label: 'Pages & Payment Help', icon: FileHeart },
+  { to: '/admin/pages', label: 'Pages', icon: FileHeart },
   { to: '/admin/settings', label: 'Settings', icon: Cog },
 ]
 

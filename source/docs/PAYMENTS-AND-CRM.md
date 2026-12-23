@@ -100,7 +100,7 @@ In the Sheet: **Extensions > Apps Script**, replace all the code with `google-sh
 | File | Job |
 | --- | --- |
 | `supabase/crm.sql` | Tables, access rules, payment rules and reports. Run once after `schema.sql` |
-| `supabase/upgrade-offers-and-pages.sql` | Only for a database made before offers and editable pages were added |
+| `supabase/upgrade-offers-and-pages.sql`, then `supabase/upgrade-offer-start-and-documents.sql` | Only for a database made before offers, editable pages and documents were added |
 | `supabase/crm-upgrade-archive-and-ad-gst.sql`, then `supabase/crm-upgrade-charges.sql` | Only for a database made with the first version of `crm.sql` |
 | `supabase/functions/shop/index.ts` | The only public entry point. Deployed with JWT checks off, because it checks signatures, keys and limits itself |
 | `src/utils/shop.js`, `src/components/CheckoutDialog.jsx` | Visit tracking and checkout |
@@ -136,4 +136,4 @@ Emails come from the Gmail account that owns the Sheet, named Tarana Talks. To s
 
 ## Offers
 
-`price` is the regular price. `offer_price` applies while `offer_on` is true and `offer_ends_at` is ahead. `public.price_now` decides this on the server when an order is made, so a browser cannot choose its own price. The website uses the same rule, and counts down by the server's clock. If a price changes while a checkout is open, the customer is asked before paying.
+`price` is the regular price. `offer_price` applies while `offer_on` is true, `offer_starts_at` has passed and `offer_ends_at` is ahead. `public.price_at` decides this on the server when an order is made, so a browser cannot choose its own price. The website uses the same rule, and counts down by the server's clock. If a price changes while a checkout is open, the customer is asked before paying.

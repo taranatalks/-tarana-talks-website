@@ -12,7 +12,8 @@ export function toRow(collection, record) {
   for (const [key, value] of Object.entries(record)) {
     if (managed.has(key) || value === undefined) continue
     if (fields.includes(key)) row[snake(key)] = value === '' ? null : value
-    else details[key] = value
+    // A document's address is worked out when it is read, so it is never stored.
+    else details[key] = key === 'certificate' && value ? { ...value, url: undefined } : value
   }
   if (collection !== 'categories' && collection !== 'media') row.details = details
   return row
@@ -23,5 +24,6 @@ export function fromRow(collection, { details, ...row }, base = '') {
   for (const [key, value] of Object.entries(row)) record[camel(key)] = value
   if (record.startTime) record.startTime = record.startTime.slice(0, 5)
   if (collection === 'media' && record.path) record.url = `${base}/storage/v1/object/public/media/${record.path}`
+  if (record.certificate?.path) record.certificate = { ...record.certificate, url: `${base}/storage/v1/object/public/documents/${record.certificate.path}` }
   return record
 }

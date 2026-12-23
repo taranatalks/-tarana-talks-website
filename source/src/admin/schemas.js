@@ -5,7 +5,7 @@
  * on the public page means using it in templates/sections.
  *
  * Field types: text, textarea, number, money, url, slug, date, time, select, relation,
- * days, checks, switch, datetime (kept as one moment, typed in India time), image, list (lines of text), rows (repeating groups of `fields`),
+ * days, checks, switch, datetime (kept as one moment, typed in India time), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
  * tags (removable labels).
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
@@ -38,16 +38,21 @@ const relations = (person, level) => [
   ...(level ? [{ key: 'level', label: 'Level', type: 'select', options: level, width: 'half' }] : []),
 ]
 const pricing = [
-  { key: 'price', label: 'Price', type: 'money', width: 'half', help: 'Your regular price. Use 0 for free. Leave empty to show "Price to be announced".' },
+  { key: 'price', label: 'Original price (MRP)', type: 'money', width: 'half', help: 'Your regular price. Use 0 for free. Leave empty to show "Price to be announced".' },
   { key: 'currency', label: 'Currency', type: 'select', options: currencies, width: 'half', plain: true },
   { key: 'paymentUrl', label: 'Payment link', type: 'url', help: 'Not needed. Your website checkout takes the payment.' },
 ]
 /** While an offer runs, customers see and pay the offer price, and the regular price is crossed out. */
-const offer = { title: 'Limited-time offer', fields: [
-  { key: 'offerOn', label: 'Run an offer', type: 'switch', help: 'The Price above becomes the original price, shown crossed out. When the offer ends, the website goes back to it by itself.' },
-  { key: 'offerPrice', label: 'Offer price', type: 'money', width: 'half', when: (r) => r.offerOn, help: 'What customers pay during the offer. It must be lower than the Price above.' },
-  { key: 'offerEndsAt', label: 'Offer ends', type: 'datetime', when: (r) => r.offerOn, help: 'India time. Everyone sees the same end, and refreshing the page does not restart it. Leave empty for an offer without an end.' },
-  { key: 'offerTimer', label: 'Show the countdown timer', type: 'switch', when: (r) => r.offerOn, blank: true },
+const offerOn = (r) => r.offerOn
+const offer = { title: 'Offer', fields: [
+  { key: 'offerOn', label: 'Enable offer', type: 'switch', help: 'Off: customers see the original price only.' },
+  { key: 'offerState', type: 'offerState', when: offerOn },
+  { key: 'offerPrice', label: 'Offer price', type: 'money', width: 'half', when: offerOn, help: 'What customers pay during the offer. It must be lower than the original price.' },
+  { key: 'offerLabel', label: 'Offer label', type: 'text', width: 'half', when: offerOn, placeholder: 'Special offer', help: 'For example, Limited-Time Offer or Special Launch Offer.' },
+  { key: 'offerStartsAt', label: 'Offer starts', type: 'datetime', starts: true, when: offerOn, help: 'India time. Leave empty to start as soon as you save.' },
+  { key: 'offerEndsAt', label: 'Offer expires', type: 'datetime', when: offerOn, help: 'India time. The original price returns by itself at this moment. Leave empty for an offer without an end.' },
+  { key: 'offerTimer', label: 'Enable countdown timer', type: 'switch', when: (r) => r.offerOn && r.offerEndsAt, blank: true, help: 'Counts down to the expiry above.' },
+  { key: 'offerNote', label: 'Promotional description', type: 'textarea', rows: 2, when: offerOn, help: 'Optional. Shown under the price on the product page.' },
 ] }
 const coverFit = { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, options: [{ value: 'cover', label: 'Fill the frame' }, { value: 'contain', label: 'Show the whole image' }] }
 const samples = { title: 'Hidden until you confirm', side: true, when: (r) => r.placeholders?.length > 0, fields: [{ key: 'placeholders', label: 'Example details', type: 'tags', help: 'These were written as examples, so visitors do not see them. Check each one, then remove its label here to show it on the page.' }] }
@@ -165,7 +170,7 @@ export const schemas = {
     ],
   },
   pages: {
-    label: 'Pages and payment help', one: 'page', path: 'pages', fixed: true, blank: {},
+    label: 'Pages', one: 'page', path: 'pages', fixed: true, blank: {},
     groups: [
       { title: 'Introduction', when: is('founder'), fields: [
         { key: 'title', label: 'Your name', type: 'text' },
@@ -190,20 +195,45 @@ export const schemas = {
       ] },
       { title: 'Your photograph', side: true, when: is('founder'), fields: [{ key: 'photoId', label: 'Photograph', type: 'image', ratio: '4 / 5', best: '1200 x 1500 px, upright' }] },
 
-      { title: 'Payment help', when: is('payment-help'), fields: [
-        { key: 'buttonOn', label: 'Show the floating "Having payment issues?" button', type: 'switch' },
+      { title: 'Payment assistance', when: is('payment-help'), fields: [
+        { key: 'buttonOn', label: 'Show the floating "Having payment issues?" button', type: 'switch', blank: true },
+        { key: 'manualOn', label: 'Enable UPI payment assistance', type: 'switch', blank: true, help: 'Off: the panel offers WhatsApp support only.' },
         { key: 'title', label: 'Heading', type: 'text' },
         { key: 'intro', label: 'Introduction', type: 'textarea', rows: 3 },
+      ] },
+      { title: 'UPI details', when: is('payment-help'), fields: [
+        { key: 'upiId', label: 'UPI ID', type: 'text', width: 'half', placeholder: 'name@bank' },
+        { key: 'upiNumber', label: 'UPI mobile number', type: 'text', width: 'half', placeholder: '98765 43210', help: 'The number linked to your UPI account. Customers copy it exactly as typed here.' },
+        { key: 'upiName', label: 'Name shown to the payer', type: 'text', width: 'half' },
+        { key: 'qrOn', label: 'Show the QR code', type: 'switch', blank: true },
+        { key: 'markOn', label: 'Show the UPI brand mark', type: 'switch', blank: true },
+        { key: 'upiIdOn', label: 'Show the UPI ID', type: 'switch', blank: true },
+        { key: 'upiNumberOn', label: 'Show the UPI number', type: 'switch', blank: true },
+      ] },
+      { title: 'Payment instructions', when: is('payment-help'), fields: [
+        { key: 'instructions', label: 'Steps for the customer', type: 'list', item: 'step', help: 'When the money arrives, add it under CRM, Direct payments, and choose Verify. The product is sent only after that.' },
+      ] },
+      { title: 'Support', when: is('payment-help'), fields: [
         { key: 'whatsapp', label: 'WhatsApp support number', type: 'text', width: 'half', placeholder: '+91 98765 43210' },
         { key: 'email', label: 'Support email', type: 'text', width: 'half' },
       ] },
-      { title: 'Manual UPI payment', when: is('payment-help'), fields: [
-        { key: 'manualOn', label: 'Offer manual UPI payment', type: 'switch', help: 'Add each payment under CRM, Direct payments, and verify it there. The product is sent only after you verify.' },
-        { key: 'upiId', label: 'UPI ID', type: 'text', width: 'half', placeholder: 'name@bank' },
-        { key: 'upiName', label: 'Name shown to the payer', type: 'text', width: 'half' },
-        { key: 'instructions', label: 'Payment instructions', type: 'list', item: 'step' },
+      { title: 'UPI QR code', side: true, when: is('payment-help'), fields: [{ key: 'photoId', label: 'QR code image', type: 'image', ratio: '1 / 1', fit: 'contain', best: '1000 x 1000 px, square, cropped close to the code' }] },
+      { title: 'UPI brand mark', side: true, when: is('payment-help'), fields: [{ key: 'markId', label: 'Brand mark image', type: 'image', ratio: '5 / 2', fit: 'contain', best: 'a wide PNG with a clear or white background. It appears directly below the QR code' }] },
+
+      { title: 'Udyam section', when: is('business-verification'), fields: [
+        { key: 'on', label: 'Show the Udyam section on the website', type: 'switch', blank: true },
+        { key: 'footerOn', label: 'Show the small line in the footer', type: 'switch', blank: true },
+        { key: 'title', label: 'Heading', type: 'text' },
+        { key: 'text', label: 'Description', type: 'textarea', rows: 4, help: 'Say that the business is registered. Do not say that the government approves, guarantees or backs it.' },
       ] },
-      { title: 'QR code', side: true, when: is('payment-help'), fields: [{ key: 'photoId', label: 'UPI or Google Pay QR code', type: 'image', ratio: '1 / 1', best: '1000 x 1000 px, square, cropped close to the code' }] },
+      { title: 'Registration details', when: is('business-verification'), fields: [
+        { key: 'businessName', label: 'Registered business name', type: 'text', width: 'half' },
+        { key: 'registrationNumber', label: 'Udyam registration number', type: 'text', width: 'half', placeholder: 'UDYAM-XX-00-0000000' },
+        { key: 'details', label: 'Other details', type: 'rows', item: 'detail', help: 'Copy these exactly from your certificate.', fields: [{ key: 'label', label: 'Label', type: 'text', width: 'half' }, { key: 'value', label: 'Value', type: 'text', width: 'half' }] },
+      ] },
+      { title: 'Udyam certificate', when: is('business-verification'), fields: [
+        { key: 'certificate', label: 'Official certificate (PDF)', type: 'document', help: 'Customers see every page exactly as uploaded, including any address, phone number and email printed on it. Up to 10 MB. Replacing it deletes the old file.' },
+      ] },
 
       { title: 'Tribute', when: is('tribute'), fields: [
         { key: 'on', label: 'Show this section on the eBooks page', type: 'switch' },

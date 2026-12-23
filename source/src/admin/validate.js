@@ -18,15 +18,18 @@ export function validate(collection, record, content) {
   }
   if (record.offerOn) {
     if (record.offerPrice == null) errors.offerPrice = 'Add the offer price, or switch the offer off.'
-    else if (record.price == null) errors.price = 'Add the regular price first.'
-    else if (Number(record.offerPrice) >= Number(record.price)) errors.offerPrice = 'The offer price must be lower than the regular price.'
+    else if (!(Number(record.price) > 0)) errors.price = 'Add the original price first. An offer needs one to compare with.'
+    else if (Number(record.offerPrice) >= Number(record.price)) errors.offerPrice = 'The offer price must be lower than the original price.'
     // An offer that already ended may stay as it is. Only a new end has to lie ahead.
     const before = content[collection]?.find((r) => r.id === record.id)
-    if (record.offerEndsAt && record.offerEndsAt !== before?.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.now()) errors.offerEndsAt = 'Choose an end that is still ahead.'
+    if (record.offerEndsAt && record.offerEndsAt !== before?.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.now()) errors.offerEndsAt = 'Choose an expiry that is still ahead.'
+    if (record.offerStartsAt && record.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.parse(record.offerStartsAt)) errors.offerEndsAt = 'The offer must expire after it starts.'
   }
   if (collection === 'pages') {
     if (!record.title?.trim()) errors.title = 'This cannot be empty.'
     if (record.upiId && !/^[\w.-]{2,}@[a-z][\w.-]*$/i.test(record.upiId)) errors.upiId = 'A UPI ID looks like name@bank.'
+    if (record.upiNumber && !/^(\+?91[\s-]?)?[6-9]\d{4}\s?\d{5}$/.test(record.upiNumber)) errors.upiNumber = 'Enter the 10-digit mobile number linked to your UPI account.'
+    if (record.registrationNumber && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(record.registrationNumber)) errors.registrationNumber = 'It should look like UDYAM-XX-00-0000000.'
     if (record.slug === 'payment-help' && !/^\+?[\d\s()-]{10,18}$/.test(record.whatsapp || '')) errors.whatsapp = 'Enter the full WhatsApp number, for example +91 98765 43210.'
   }
   if (collection === 'categories' && !errors.name && content.categories.some((c) => c.id !== record.id && c.name.toLowerCase() === record.name.trim().toLowerCase())) errors.name = 'This category already exists.'
@@ -50,7 +53,10 @@ export function suggestions(collection, r, content) {
   if (r.placeholders?.some((p) => p !== 'price')) list.push(`Confirm these, so visitors can see them: ${r.placeholders.filter((p) => p !== 'price').join(', ')}`)
   if (collection === 'pages' && r.slug === 'payment-help' && !r.photoId) list.push('Upload your QR code')
   if (collection === 'pages' && r.slug === 'payment-help' && !r.upiId) list.push('Add your UPI ID')
-  if (collection === 'pages' && r.slug !== 'payment-help' && !r.photoId) list.push('Add a photograph')
+  if (collection === 'pages' && r.slug === 'payment-help' && !r.upiNumber) list.push('Add your UPI number')
+  if (collection === 'pages' && r.slug === 'payment-help' && !r.markId) list.push('Upload the UPI brand mark')
+  if (collection === 'pages' && r.slug === 'business-verification' && !r.certificate) list.push('Upload your certificate, so the View button appears')
+  if (collection === 'pages' && ['founder', 'tribute'].includes(r.slug) && !r.photoId) list.push('Add a photograph')
   return list
 }
 

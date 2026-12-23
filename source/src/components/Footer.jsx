@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { Lock } from 'lucide-react'
+import { BusinessFooter } from './BusinessTrust.jsx'
 import { openPaymentHelp } from './PaymentHelp.jsx'
 import { site, navigation } from '../data/site.js'
 import { useContent } from '../content/ContentProvider.jsx'
@@ -21,6 +22,7 @@ export default function Footer() {
           <div className="footer__brand">
             <Logo variant="vertical" tone="white" height={120} />
             <p>Music eBooks, courses and live classes, made by people who teach and play.</p>
+            <BusinessFooter />
           </div>
           <Column title="Explore">
             {navigation.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
