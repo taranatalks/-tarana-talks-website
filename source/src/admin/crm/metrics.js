@@ -57,7 +57,7 @@ export function figures(r) {
   const charge = r.charge_on ? Number(r.charge) : 0
   return {
     net, charge, afterCharge: net - charge, afterAds: net - charge - r.ad_spend, afterNote: r.charge_on ? 'and Razorpay charges, not profit' : 'not profit',
-    roas: roasOf(r), cpa: ratio(r.ad_spend, r.ad_purchases),
+    roas: roasOf(r), cpa: r.ad_spend > 0 ? ratio(r.ad_spend, r.ad_purchases) : null,
     checkoutRate: ratio(r.checkouts_paid, r.checkouts), leadRate: ratio(r.leads_bought, r.leads), leftRate: ratio(r.checkouts_left, r.checkouts_settled),
   }
 }
