@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, X } from 'lucide-react'
 import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
-import { Countdown } from './Price.jsx'
+import { Countdown, repeatText } from './Price.jsx'
 import { openPaymentHelp, PaymentHelpLink } from './PaymentHelp.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
@@ -110,7 +110,7 @@ export default function CheckoutDialog({ item, onClose }) {
         {(step === 'form' || busy) && (
           <form onSubmit={submit}>
             <h2 id="checkout-title">{busy ? 'One moment' : 'Your details'}</h2>
-            <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small />}</span>}</p>
+            <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small />}{item.offer.repeats && <small>{repeatText(item)}</small>}</span>}</p>
             <fieldset disabled={busy}>
               <label><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={details.name} /></label>
               <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={details.email} /></label>

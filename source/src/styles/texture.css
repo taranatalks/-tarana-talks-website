@@ -1,0 +1,67 @@
+/* ---------- Texture and depth ----------
+   Two materials: paper, and the figures sand forms on a vibrating drumhead (render/sand.py).
+   Three small images serve the whole site. Nothing here runs a script, and the only movement is
+   a slow turn tied to scrolling, which the browser does on the graphics chip. */
+:root { --paper: url('/assets/texture/paper.webp'); --sand-light: url('/assets/texture/sand-light.webp'); --sand-dark: url('/assets/texture/sand-dark.webp'); }
+
+body, .section--tint, .section--soft, .hero, .page-hero, .detail-hero, .founder-hero, .cta, .profile { background-image: var(--paper); background-size: 180px; }
+.hero { background: var(--paper) 0 0 / 180px, radial-gradient(75% 60% at 74% 46%, #fbf9fe, transparent 72%), linear-gradient(180deg, #ece7f4, #dcd3ea); }
+.page-hero, .detail-hero, .founder-hero { background: var(--paper) 0 0 / 180px, radial-gradient(70% 80% at 76% 40%, #f8f5fc, transparent 72%), linear-gradient(180deg, #ece7f4, #ddd4ea); }
+.section--tint { background: var(--paper) 0 0 / 180px, linear-gradient(180deg, #e5deef, #efecf4 40%, #e9e3f1); }
+.cta { background: var(--paper) 0 0 / 180px, radial-gradient(60% 70% at 50% 48%, #faf8fd, transparent 75%), linear-gradient(180deg, #e9e3f1, #d8cee7); }
+.partner { background: radial-gradient(70% 75% at 76% 52%, #6a5296, transparent 70%), linear-gradient(200deg, #503c70, var(--primary-deep)); }
+.founder-vision { background: radial-gradient(80% 90% at 85% 20%, #5b4680, transparent 70%), var(--primary); }
+.footer { background: linear-gradient(180deg, #2f2345, #1f172e); }
+
+/* One drumhead per section, set behind the content and cut by the section's edge. */
+.hero, .page-hero, .detail-hero, .founder-hero, .partner, .cta, .footer, .founder-vision, .sand { position: relative; isolation: isolate; overflow: clip; }
+:is(.hero, .page-hero, .detail-hero, .founder-hero, .partner, .cta, .footer, .founder-vision, .sand)::before {
+  content: ''; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: var(--size, 620px); aspect-ratio: 1; translate: -50% -50%;
+  background: var(--sand-light) center / contain no-repeat; opacity: var(--strength, 0.42); pointer-events: none;
+}
+.hero { --x: 50%; --y: 76%; --size: 640px; --strength: 0.5; }
+.page-hero, .detail-hero, .founder-hero { --x: 70%; --y: 86%; --size: 520px; --strength: 0.42; }
+.cta { --size: 820px; --y: 46%; --strength: 0.5; }
+.sand { --x: 100%; --y: 12%; --size: 440px; --strength: 0.24; }
+.sand--left { --x: 0%; --y: 92%; }
+:is(.partner, .footer, .founder-vision)::before { background-image: var(--sand-dark); }
+.partner { --y: 82%; --size: 600px; --strength: 0.62; }
+.founder-vision { --x: 100%; --y: 20%; --strength: 0.4; }
+.footer { --x: 100%; --y: 60%; --size: 560px; --strength: 0.24; }
+
+/* Nothing sits behind the words here: the figure is cleared in the middle. */
+.cta::before { mask-image: radial-gradient(closest-side, transparent 46%, #000 78%); }
+
+@media (min-width: 901px) {
+  .hero { --x: 79%; --y: 50%; --size: min(1000px, 70vw); }
+  .page-hero, .detail-hero, .founder-hero { --x: 80%; --y: 50%; --size: min(860px, 62vw); }
+  .partner { --x: 77%; --y: 54%; --size: min(960px, 70vw); }
+  .partner--compact { --size: 760px; }
+  .cta { --y: 50%; --size: min(1280px, 96vw); --strength: 0.46; }
+  .sand { --size: 860px; --x: 96%; --y: 30%; }
+  .sand--left { --x: 6%; --y: 74%; }
+  .sand { --strength: 0.28; }
+  .footer { --x: 84%; --y: 70%; --size: 900px; }
+}
+
+/* The drumheads turn a little as the page scrolls. Browsers without this simply show them still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(.hero, .page-hero, .detail-hero, .founder-hero, .partner, .cta, .footer, .founder-vision, .sand)::before { animation: turn linear both; animation-timeline: view(); }
+    .partner::before, .sand--left::before { animation-direction: reverse; }
+  }
+}
+@keyframes turn { from { rotate: -16deg; } to { rotate: 16deg; } }
+
+/* ---------- The string between two sections ---------- */
+.string { position: relative; z-index: 3; height: 0; }
+.string svg { position: absolute; left: 0; top: -40px; width: 100%; height: 80px; overflow: visible; pointer-events: none; }
+.string::after { content: ''; position: absolute; inset: -14px 0; }
+.string path { fill: none; stroke: #c9972b; stroke-width: 1.8; }
+
+/* ---------- Depth ---------- */
+.card, .offer, .udyam__card, .buy { box-shadow: var(--shadow-sm); }
+.udyam { position: relative; z-index: 1; }
+.udyam__card { background: var(--paper) 0 0 / 180px, linear-gradient(160deg, #fff, #f1ecf8); }
+@media (min-width: 901px) { .why + .udyam { margin-top: -44px; } .why__art { left: 14%; } }
+.btn--outline:not(:hover) { background-color: rgb(255 255 255 / 0.72); }

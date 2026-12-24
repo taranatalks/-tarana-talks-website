@@ -10,6 +10,7 @@ import TestimonialCard from '../components/TestimonialCard.jsx'
 import PartnerCta from '../components/PartnerCta.jsx'
 import BusinessTrust from '../components/BusinessTrust.jsx'
 import CtaSection from '../components/CtaSection.jsx'
+import StringDivider from '../components/StringDivider.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { asset } from '../utils/links.js'
 import { testimonials } from '../data/testimonials.js'
@@ -50,8 +51,9 @@ export default function HomePage() {
           <HeroScene />
         </div>
       </section>
+      <StringDivider />
 
-      <section className="section" id="explore">
+      <section className="section sand" id="explore">
         <div className="container">
           <SectionHeading title="Three ways to learn" text="Read it, watch it or play it live. Many learners will use all three." />
           <div className="categories">
@@ -73,7 +75,7 @@ export default function HomePage() {
       )}
 
       {courses.length > 0 && (
-        <section className="section">
+        <section className="section sand sand--left">
           <div className="container">
             <SectionHeading title="Featured courses" text="Begin with your first note, or refine what you already play."
               action={<Button to="/courses" variant="outline">See all courses</Button>} />
@@ -96,7 +98,7 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="section why">
+      <section className="section why sand sand--left">
         <div className="container why__row">
           <div className="why__intro">
             <h2>Why Tarana Talks?</h2>

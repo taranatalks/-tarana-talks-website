@@ -338,12 +338,12 @@ begin
 
   if p->>'batch' is not null then
     select 'liveClasses' as type, c.id, b.id as batch, c.title || case when (select count(*) from public.batches x where x.class_id = c.id and x.status = 'published') > 1 then ', ' || b.title else '' end as title,
-      public.price_at(b.price, b.offer_on, b.offer_price, b.offer_starts_at, b.offer_ends_at) as price, b.price::numeric as original, b.currency::text as currency, b.availability not in ('full', 'waitlist') as open
+      public.price_at(b.price, b.offer_on, b.offer_price, b.offer_starts_at, b.offer_ends_at, b.offer_loop, b.offer_gap) as price, b.price::numeric as original, b.currency::text as currency, b.availability not in ('full', 'waitlist') as open
     into pr from public.batches b join public.live_classes c on c.id = b.class_id where b.id = (p->>'batch')::uuid and b.status = 'published' and c.status = 'published';
   else
     select * into pr from (
-      select 'ebooks' as type, id, null::uuid as batch, title, public.price_at(price, offer_on, offer_price, offer_starts_at, offer_ends_at) as price, price::numeric as original, currency::text, true as open from public.ebooks where status = 'published'
-      union all select 'courses', id, null, title, public.price_at(price, offer_on, offer_price, offer_starts_at, offer_ends_at), price::numeric, currency::text, true from public.courses where status = 'published') x
+      select 'ebooks' as type, id, null::uuid as batch, title, public.price_at(price, offer_on, offer_price, offer_starts_at, offer_ends_at, offer_loop, offer_gap) as price, price::numeric as original, currency::text, true as open from public.ebooks where status = 'published'
+      union all select 'courses', id, null, title, public.price_at(price, offer_on, offer_price, offer_starts_at, offer_ends_at, offer_loop, offer_gap), price::numeric, currency::text, true from public.courses where status = 'published') x
     where x.id = (p->>'product')::uuid;
   end if;
   if pr.id is null then raise exception 'product' using errcode = 'P0404'; end if;

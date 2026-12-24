@@ -52,6 +52,8 @@ const offer = { title: 'Offer', fields: [
   { key: 'offerStartsAt', label: 'Offer starts', type: 'datetime', starts: true, when: offerOn, help: 'India time. Leave empty to start as soon as you save.' },
   { key: 'offerEndsAt', label: 'Offer expires', type: 'datetime', when: offerOn, help: 'India time. The original price returns by itself at this moment. Leave empty for an offer without an end.' },
   { key: 'offerTimer', label: 'Enable countdown timer', type: 'switch', when: (r) => r.offerOn && r.offerEndsAt, blank: true, help: 'Counts down to the expiry above.' },
+  { key: 'offerLoop', label: 'Repeat this offer (loop)', type: 'switch', when: (r) => r.offerOn && r.offerEndsAt, help: 'The countdown starts again by itself, round after round, until you switch this off.' },
+  { key: 'offerGap', label: 'Break between rounds', type: 'select', plain: true, blank: 24, when: (r) => r.offerOn && r.offerEndsAt && r.offerLoop, options: [[6, '6 hours'], [12, '12 hours'], [18, '18 hours'], [24, '1 day'], [48, '2 days'], [72, '3 days'], [168, '1 week']].map(([value, label]) => ({ value, label })), help: 'Customers pay the original price during the break. That keeps the countdown true and avoids the false urgency that consumer rules in India prohibit.' },
   { key: 'offerNote', label: 'Promotional description', type: 'textarea', rows: 2, when: offerOn, help: 'Optional. Shown under the price on the product page.' },
 ] }
 const coverFit = { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, options: [{ value: 'cover', label: 'Fill the frame' }, { value: 'contain', label: 'Show the whole image' }] }

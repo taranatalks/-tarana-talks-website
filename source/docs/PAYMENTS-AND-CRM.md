@@ -100,7 +100,7 @@ In the Sheet: **Extensions > Apps Script**, replace all the code with `google-sh
 | File | Job |
 | --- | --- |
 | `supabase/crm.sql` | Tables, access rules, payment rules and reports. Run once after `schema.sql` |
-| `supabase/upgrade-offers-and-pages.sql`, then `supabase/upgrade-offer-start-and-documents.sql` | Only for a database made before offers, editable pages and documents were added |
+| `supabase/upgrade-offers-and-pages.sql`, then `supabase/upgrade-offer-start-and-documents.sql`, then `supabase/upgrade-repeating-offers.sql` | Only for a database made before offers, editable pages and documents were added |
 | `supabase/crm-upgrade-archive-and-ad-gst.sql`, then `supabase/crm-upgrade-charges.sql` | Only for a database made with the first version of `crm.sql` |
 | `supabase/functions/shop/index.ts` | The only public entry point. Deployed with JWT checks off, because it checks signatures, keys and limits itself |
 | `src/utils/shop.js`, `src/components/CheckoutDialog.jsx` | Visit tracking and checkout |

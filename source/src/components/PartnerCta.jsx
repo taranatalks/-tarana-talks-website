@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import Reveal from './Reveal.jsx'
+import StringDivider from './StringDivider.jsx'
 import PartnerScene from './PartnerScene.jsx'
 
 /** The partnership section. `compact` is the shorter version used on listing pages. */
 export default function PartnerCta({ compact, title, text }) {
   return (
+    <>
+    <StringDivider />
     <section className={`partner ${compact ? 'partner--compact' : ''}`} aria-labelledby="partner-title">
       <div className="container partner__row">
         <Reveal className="partner__copy">
@@ -22,5 +25,6 @@ export default function PartnerCta({ compact, title, text }) {
         <div className="partner__art"><PartnerScene /></div>
       </div>
     </section>
+    </>
   )
 }

@@ -22,9 +22,10 @@ export function validate(collection, record, content) {
     else if (Number(record.offerPrice) >= Number(record.price)) errors.offerPrice = 'The offer price must be lower than the original price.'
     // An offer that already ended may stay as it is. Only a new end has to lie ahead.
     const before = content[collection]?.find((r) => r.id === record.id)
-    if (record.offerEndsAt && record.offerEndsAt !== before?.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.now()) errors.offerEndsAt = 'Choose an expiry that is still ahead.'
+    if (record.offerEndsAt && !(record.offerLoop && record.offerStartsAt) && record.offerEndsAt !== before?.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.now()) errors.offerEndsAt = 'Choose an expiry that is still ahead.'
     if (record.offerStartsAt && record.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.parse(record.offerStartsAt)) errors.offerEndsAt = 'The offer must expire after it starts.'
   }
+  if (record.offerOn && record.offerLoop && !record.offerStartsAt && record.offerEndsAt && Date.parse(record.offerEndsAt) <= Date.now()) errors.offerEndsAt = 'Choose an expiry that is still ahead, or add a start. The length of a round comes from these two.'
   if (collection === 'pages') {
     if (!record.title?.trim()) errors.title = 'This cannot be empty.'
     if (record.upiId && !/^[\w.-]{2,}@[a-z][\w.-]*$/i.test(record.upiId)) errors.upiId = 'A UPI ID looks like name@bank.'
@@ -49,7 +50,7 @@ export function suggestions(collection, r, content) {
     if (r.price === null || r.price === undefined || r.price === '') list.push('Add a price')
   }
   if (collection === 'liveClasses' && r.id && !content.batches.some((b) => b.classId === r.id && b.status === 'published')) list.push('Publish at least one batch')
-  if (r.offerOn && r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now()) list.push('This offer has ended. Set a new end or switch it off')
+  if (r.offerOn && !r.offerLoop && r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now()) list.push('This offer has ended. Set a new end or switch it off')
   if (r.placeholders?.some((p) => p !== 'price')) list.push(`Confirm these, so visitors can see them: ${r.placeholders.filter((p) => p !== 'price').join(', ')}`)
   if (collection === 'pages' && r.slug === 'payment-help' && !r.photoId) list.push('Upload your QR code')
   if (collection === 'pages' && r.slug === 'payment-help' && !r.upiId) list.push('Add your UPI ID')

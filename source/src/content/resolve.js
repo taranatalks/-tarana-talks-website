@@ -27,17 +27,34 @@ export function scheduleText(batch) {
   return [days, time].filter(Boolean).join(', ') || 'Flexible timing'
 }
 
+/**
+ * The round an offer is in, or the next one. A repeating offer runs for its own length, then
+ * rests for the break set in the dashboard. price_at in the database follows the same rule.
+ */
+export function offerRound(r, at = now()) {
+  let start = r.offerStartsAt ? Date.parse(r.offerStartsAt) : null
+  let end = r.offerEndsAt ? Date.parse(r.offerEndsAt) : null
+  const repeats = Boolean(r.offerLoop && start != null && end > start)
+  if (repeats) {
+    const length = end - start
+    const cycle = length + (Number(r.offerGap) || 24) * 36e5
+    if (at >= start) start += Math.floor((at - start) / cycle) * cycle
+    if (at >= start + length) start += cycle
+    end = start + length
+  }
+  return { start, end, repeats, running: (start == null || start <= at) && (end == null || end > at) }
+}
 /** The price right now. While an offer runs, the regular price becomes the crossed-out one. */
 export function priceNow(r, at = now()) {
-  const until = r.offerEndsAt || null
-  const on = r.offerOn && r.offerPrice != null && r.price > 0 && r.offerPrice < r.price && (!r.offerStartsAt || Date.parse(r.offerStartsAt) <= at) && (!until || Date.parse(until) > at)
-  if (!on) return { price: r.price, originalPrice: null, offer: null }
-  return { price: r.offerPrice, originalPrice: r.price, offer: { until, timer: Boolean(until) && r.offerTimer !== false, label: r.offerLabel || 'Special offer', note: r.offerNote || '', percent: percentOff(r.price, r.offerPrice) } }
+  const round = offerRound(r, at)
+  if (!(r.offerOn && r.offerPrice != null && r.price > 0 && r.offerPrice < r.price && round.running)) return { price: r.price, originalPrice: null, offer: null }
+  const until = round.end ? new Date(round.end).toISOString() : null
+  return { price: r.offerPrice, originalPrice: r.price, offer: { until, timer: Boolean(until) && r.offerTimer !== false, repeats: round.repeats, label: r.offerLabel || 'Special offer', note: r.offerNote || '', percent: percentOff(r.price, r.offerPrice) } }
 }
 /** Rounded down, so the saving is never overstated. */
 export const percentOff = (price, offerPrice) => Math.floor(((price - offerPrice) / price) * 100 + 1e-9)
 /** The next moment an offer starts or ends, so the page can change exactly then. */
-export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => (r.offerOn ? [r.offerStartsAt, r.offerEndsAt] : [])).map((t) => (t ? Date.parse(t) : 0)).filter((t) => t > at))
+export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => { const { start, end } = offerRound(r, at); return r.offerOn ? [start, end] : [] }).filter((t) => t > at))
 
 /**
  * Details still marked as sample in the dashboard were written as examples, so visitors

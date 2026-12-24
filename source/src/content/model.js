@@ -12,7 +12,7 @@
  * need no database change.
  */
 const product = ['id', 'slug', 'title', 'status', 'featured', 'categoryId', 'instructorId', 'coverId', 'description', 'createdAt', 'updatedAt']
-const priced = ['price', 'originalPrice', 'currency', 'paymentUrl', 'offerOn', 'offerPrice', 'offerEndsAt', 'offerTimer', 'offerStartsAt']
+const priced = ['price', 'originalPrice', 'currency', 'paymentUrl', 'offerOn', 'offerPrice', 'offerEndsAt', 'offerTimer', 'offerStartsAt', 'offerLoop', 'offerGap']
 
 export const collections = {
   categories: { table: 'categories', fields: ['id', 'name', 'slug', 'position', 'appliesTo', 'createdAt', 'updatedAt'] },

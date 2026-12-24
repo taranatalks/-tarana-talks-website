@@ -67,6 +67,8 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
       },
       async save(collection, record) {
         const before = content[collection].find((r) => r.id === record.id)?.certificate
+        // Rounds are measured from a start, so an offer that begins on saving gets this moment.
+        if (record.offerLoop) record = record.offerEndsAt ? { ...record, offerGap: Number(record.offerGap) || 24, offerStartsAt: record.offerStartsAt || new Date().toISOString() } : { ...record, offerLoop: false }
         const saved = await repository.save(collection, await storeImages(record, record.title || record.name))
         // A replaced certificate is taken off the internet, not just out of sight.
         if (before && before.path !== saved.certificate?.path) {

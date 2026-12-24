@@ -38,6 +38,8 @@ Open an eBook, a course, or a batch of a live class.
 
 The percentage is worked out for you, rounded down. Before the start and after the expiry, the website and the checkout use the original price by themselves. Use an original price you really charge.
 
+**Repeating an offer (loop).** Give the offer an expiry, then switch on **Repeat this offer (loop)** and choose the **Break between rounds**, from 6 hours to 1 week. The length of a round is the time between the start and the expiry. Example: start 10:00 am, expiry 4:00 pm, break of 18 hours, and the offer runs every day from 10 to 4. During the break customers see and pay the original price, and the countdown is hidden. The product page also says that the offer runs again. A timer that only restarts while the price never changes counts as false urgency under India's 2023 dark pattern guidelines, so the website does not offer that. Switch the loop off and the offer ends at its expiry.
+
 ## Settings
 
 - **UPI Payment Settings**: QR code, brand mark, UPI ID, UPI number, instructions, and a switch for each.

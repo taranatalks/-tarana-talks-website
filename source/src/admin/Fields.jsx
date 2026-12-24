@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import DocumentField from './DocumentField.jsx'
 import ImageField from './ImageField.jsx'
-import { percentOff, priceNow } from '../content/resolve.js'
+import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
 import { useAdmin } from './AdminContext.jsx'
 import { newId, slugify } from '../content/model.js'
@@ -64,7 +64,9 @@ function OfferState({ record: r }) {
   const price = Number(r.price), offer = Number(r.offerPrice)
   if (!(price > 0) || r.offerPrice == null || r.offerPrice === '' || !(offer < price)) return null
   const live = priceNow({ ...r, price, offerPrice: offer }).offer
-  const state = live ? 'Running now' : r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now() ? 'Ended. Customers see the original price' : 'Scheduled. Customers see the original price until it starts'
+  const round = offerRound(r)
+  const day = (t) => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(t)
+  const state = round.repeats && live ? `Running now, this round ends ${day(round.end)}` : round.repeats && Date.parse(r.offerStartsAt) < Date.now() ? `On a break. Customers see the original price until the next round starts, ${day(round.start)}` : live ? 'Running now' : r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now() ? 'Ended. Customers see the original price' : 'Scheduled. Customers see the original price until it starts'
   return <p className={`offer-state ${live ? 'is-live' : ''}`} role="status"><strong>{state}.</strong> {formatPrice(price, r.currency)} becomes {formatPrice(offer, r.currency)}, a saving of {percentOff(price, offer)}%.</p>
 }
 

@@ -25,6 +25,9 @@ export function Countdown({ until, small }) {
   )
 }
 
+/** A repeating offer says so, and says what the price is in between. */
+export const repeatText = (item) => `This offer runs again from time to time. In between, the price is ${formatPrice(item.originalPrice, item.currency)}.`
+
 /** The current price. The original, the saving and the label appear only while a real offer runs. */
 export default function Price({ item, large, bar }) {
   const { offer } = item
@@ -39,6 +42,7 @@ export default function Price({ item, large, bar }) {
         {offer?.percent > 0 && <span className="price__save">{large ? `You save ${offer.percent}%` : `${offer.percent}% off`}</span>}
       </p>
       {offer?.timer && <Countdown until={offer.until} small={!large} />}
+      {large && offer?.repeats && <p className="price__note">{repeatText(item)}</p>}
       {large && offer?.note && <p className="price__note">{offer.note}</p>}
     </div>
   )
