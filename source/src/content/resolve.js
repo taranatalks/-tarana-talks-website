@@ -34,10 +34,14 @@ export function scheduleText(batch) {
 export function offerRound(r, at = now()) {
   let start = r.offerStartsAt ? Date.parse(r.offerStartsAt) : null
   let end = r.offerEndsAt ? Date.parse(r.offerEndsAt) : null
-  const repeats = Boolean(r.offerLoop && start != null && end > start)
+  const looping = Boolean(r.offerLoop && start != null && end > start)
+  const gap = Number(r.offerGap ?? 24)
+  // No break means the price never goes back. A countdown would be untrue, so there is no end.
+  if (looping && gap === 0) return { start, end: null, repeats: false, running: start <= at }
+  const repeats = looping
   if (repeats) {
     const length = end - start
-    const cycle = length + (Number(r.offerGap) || 24) * 36e5
+    const cycle = length + gap * 36e5
     if (at >= start) start += Math.floor((at - start) / cycle) * cycle
     if (at >= start + length) start += cycle
     end = start + length

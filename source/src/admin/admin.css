@@ -221,9 +221,6 @@
 .page-links a:hover { border-color: var(--primary); }
 .page-links strong { display: block; font-size: 1.125rem; color: var(--primary); }
 .page-links a span span { color: var(--muted); }
-.when__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.when__row label { flex: 1 1 150px; max-width: 220px; }
-.when__row label > span { display: block; margin-bottom: 4px; font-size: 0.875rem; color: var(--muted); }
 
 .settings-links { margin-bottom: 20px; }
 .offer-state { padding: 11px 14px; background: var(--secondary); border-radius: var(--radius); font-size: 0.9375rem; }
@@ -234,3 +231,9 @@
 .document-field__pages { display: flex; gap: 12px; overflow-x: auto; padding: 12px; background: var(--secondary); border-radius: var(--radius); }
 .document-field__pages img { height: 320px; width: auto; max-width: none; background: #fff; box-shadow: var(--shadow-sm); }
 #delivery > .btn-row { margin-top: 18px; }
+
+.offer-state p { margin: 0; }
+.offer-state .link-btn { margin-top: 4px; }
+.hours .chips__row { margin-top: 2px; }
+.hours__custom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.hours__custom input { width: 110px; }

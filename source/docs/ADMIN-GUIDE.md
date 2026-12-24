@@ -33,12 +33,14 @@ Open an eBook, a course, or a batch of a live class.
 
 1. **Original price (MRP)** is your regular price.
 2. Under **Offer**, switch on **Enable offer** and type the **Offer price**.
-3. Optional: a label, a start, an expiry, the countdown timer and a short description. All times are India time.
-4. The line above the fields says what customers see right now. Save.
+3. **Offer runs for**: 1 hour, 2 hours, Custom (1 to 720 hours) or No time limit.
+4. **Loop**: on, and the offer starts again by itself after each round. Off, and it runs once.
+5. **Break between rounds**: Never, 1 hour, 2 hours, 1 day or Custom.
+6. Save. The countdown starts at that moment. The line above the fields says what customers see and when it changes.
 
-The percentage is worked out for you, rounded down. Before the start and after the expiry, the website and the checkout use the original price by themselves. Use an original price you really charge.
+During a break customers see and pay the original price, and the countdown is hidden. With **Never** the offer price stays on all the time, so no countdown is shown: a timer that restarts while the price never changes would mislead customers. Changing a label or description does not restart a running countdown. Changing the length does. **Start it again** begins a new round after an offer has ended.
 
-**Repeating an offer (loop).** Give the offer an expiry, then switch on **Repeat this offer (loop)** and choose the **Break between rounds**, from 6 hours to 1 week. The length of a round is the time between the start and the expiry. Example: start 10:00 am, expiry 4:00 pm, break of 18 hours, and the offer runs every day from 10 to 4. During the break customers see and pay the original price, and the countdown is hidden. The product page also says that the offer runs again. A timer that only restarts while the price never changes counts as false urgency under India's 2023 dark pattern guidelines, so the website does not offer that. Switch the loop off and the offer ends at its expiry.
+The percentage is worked out for you, rounded down. The website and the checkout always follow the same price. Use an original price you really charge.
 
 ## Settings
 

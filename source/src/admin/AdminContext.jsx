@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { syncClock } from '../utils/clock.js'
+import { withTiming } from './offerTiming.js'
 import { mode } from '../content/repositories/config.js'
 import { emptyContent } from '../content/model.js'
 import { useContent } from '../content/ContentProvider.jsx'
@@ -66,9 +68,9 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
         notify('The starter catalogue is back')
       },
       async save(collection, record) {
-        const before = content[collection].find((r) => r.id === record.id)?.certificate
-        // Rounds are measured from a start, so an offer that begins on saving gets this moment.
-        if (record.offerLoop) record = record.offerEndsAt ? { ...record, offerGap: Number(record.offerGap) || 24, offerStartsAt: record.offerStartsAt || new Date().toISOString() } : { ...record, offerLoop: false }
+        const stored = content[collection].find((r) => r.id === record.id)
+        const before = stored?.certificate
+        if ('offerOn' in record) { if (record.offerOn) await syncClock(); record = withTiming(record, stored) }
         const saved = await repository.save(collection, await storeImages(record, record.title || record.name))
         // A replaced certificate is taken off the internet, not just out of sight.
         if (before && before.path !== saved.certificate?.path) {
@@ -83,7 +85,8 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
       async change(collection, record, patch, message) {
         setNotice(null)
         try {
-          await repository.save(collection, { ...record, ...patch })
+          const next = { ...record, ...patch }
+          await repository.save(collection, 'offerOn' in next ? withTiming(next, record) : next)
           await after()
           notify(message)
         } catch (error) { notify(error.message, 'error') }

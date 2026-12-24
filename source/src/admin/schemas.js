@@ -5,10 +5,11 @@
  * on the public page means using it in templates/sections.
  *
  * Field types: text, textarea, number, money, url, slug, date, time, select, relation,
- * days, checks, switch, datetime (kept as one moment, typed in India time), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
+ * days, checks, switch, hours (buttons and a number), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
  * tags (removable labels).
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
+import { alwaysOn, loops, offerHours } from './offerTiming.js'
 import { allLevels, availability, classTypes, currencies, levels, priceUnits, weekDays } from '../data/taxonomy.js'
 
 const pairs = (map) => Object.entries(map).map(([value, label]) => ({ value, label: label[0].toUpperCase() + label.slice(1) }))
@@ -49,11 +50,10 @@ const offer = { title: 'Offer', fields: [
   { key: 'offerState', type: 'offerState', when: offerOn },
   { key: 'offerPrice', label: 'Offer price', type: 'money', width: 'half', when: offerOn, help: 'What customers pay during the offer. It must be lower than the original price.' },
   { key: 'offerLabel', label: 'Offer label', type: 'text', width: 'half', when: offerOn, placeholder: 'Special offer', help: 'For example, Limited-Time Offer or Special Launch Offer.' },
-  { key: 'offerStartsAt', label: 'Offer starts', type: 'datetime', starts: true, when: offerOn, help: 'India time. Leave empty to start as soon as you save.' },
-  { key: 'offerEndsAt', label: 'Offer expires', type: 'datetime', when: offerOn, help: 'India time. The original price returns by itself at this moment. Leave empty for an offer without an end.' },
-  { key: 'offerTimer', label: 'Enable countdown timer', type: 'switch', when: (r) => r.offerOn && r.offerEndsAt, blank: true, help: 'Counts down to the expiry above.' },
-  { key: 'offerLoop', label: 'Repeat this offer (loop)', type: 'switch', when: (r) => r.offerOn && r.offerEndsAt, help: 'The countdown starts again by itself, round after round, until you switch this off.' },
-  { key: 'offerGap', label: 'Break between rounds', type: 'select', plain: true, blank: 24, when: (r) => r.offerOn && r.offerEndsAt && r.offerLoop, options: [[6, '6 hours'], [12, '12 hours'], [18, '18 hours'], [24, '1 day'], [48, '2 days'], [72, '3 days'], [168, '1 week']].map(([value, label]) => ({ value, label })), help: 'Customers pay the original price during the break. That keeps the countdown true and avoids the false urgency that consumer rules in India prohibit.' },
+  { key: 'offerHours', label: 'Offer runs for', type: 'hours', presets: [[1, '1 hour'], [2, '2 hours']], last: [[0, 'No time limit']], shown: offerHours, when: offerOn, help: 'The countdown starts when you save.' },
+  { key: 'offerLoop', label: 'Loop (start again after it ends)', type: 'switch', when: (r) => r.offerOn && offerHours(r) !== 0, help: 'On: the countdown starts again by itself, until you switch this off.' },
+  { key: 'offerGap', label: 'Break between rounds', type: 'hours', presets: [[0, 'Never'], [1, '1 hour'], [2, '2 hours'], [24, '1 day']], shown: (r) => r.offerGap ?? 24, when: (r) => r.offerOn && loops(r), help: 'During a break customers pay the original price. Never: the offer price stays on all the time, so no countdown is shown.' },
+  { key: 'offerTimer', label: 'Show the countdown', type: 'switch', when: (r) => r.offerOn && offerHours(r) !== 0 && !alwaysOn(r), blank: true },
   { key: 'offerNote', label: 'Promotional description', type: 'textarea', rows: 2, when: offerOn, help: 'Optional. Shown under the price on the product page.' },
 ] }
 const coverFit = { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, options: [{ value: 'cover', label: 'Fill the frame' }, { value: 'contain', label: 'Show the whole image' }] }

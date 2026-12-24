@@ -6,6 +6,8 @@ import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
 import { useAdmin } from './AdminContext.jsx'
 import { newId, slugify } from '../content/model.js'
+import { loops, offerHours, withTiming } from './offerTiming.js'
+import { now } from '../utils/time.js'
 
 const option = (o) => (typeof o === 'string' ? { value: o, label: o } : o)
 const move = (list, from, to) => { const next = [...list]; next.splice(to, 0, ...next.splice(from, 1)); return next }
@@ -59,33 +61,50 @@ function RowsField({ field, value = [], onChange }) {
   )
 }
 
-/** Says in one line what customers see with the values in the form. */
-function OfferState({ record: r }) {
+const span = (h) => (h % 24 ? `${h} hour${h === 1 ? '' : 's'}` : `${h / 24} day${h === 24 ? '' : 's'}`)
+const moment = (t) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(t)
+
+/** Says what customers see now, and what saving will do, with the values in the form. */
+function OfferState({ record: r, collection, onChange }) {
+  const { content } = useAdmin()
   const price = Number(r.price), offer = Number(r.offerPrice)
-  if (!(price > 0) || r.offerPrice == null || r.offerPrice === '' || !(offer < price)) return null
-  const live = priceNow({ ...r, price, offerPrice: offer }).offer
-  const round = offerRound(r)
-  const day = (t) => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(t)
-  const state = round.repeats && live ? `Running now, this round ends ${day(round.end)}` : round.repeats && Date.parse(r.offerStartsAt) < Date.now() ? `On a break. Customers see the original price until the next round starts, ${day(round.start)}` : live ? 'Running now' : r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now() ? 'Ended. Customers see the original price' : 'Scheduled. Customers see the original price until it starts'
-  return <p className={`offer-state ${live ? 'is-live' : ''}`} role="status"><strong>{state}.</strong> {formatPrice(price, r.currency)} becomes {formatPrice(offer, r.currency)}, a saving of {percentOff(price, offer)}%.</p>
+  const ready = (h, least) => h !== '' && h !== null && Number.isInteger(Number(h)) && Number(h) >= least
+  if (!(price > 0) || r.offerPrice == null || r.offerPrice === '' || !(offer < price) || !ready(offerHours(r), 0) || (loops(r) && !ready(r.offerGap ?? 24, 0))) return null
+  const before = content[collection]?.find((x) => x.id === r.id)
+  const next = withTiming({ ...r, price, offerPrice: offer }, before)
+  const live = priceNow(next).offer
+  const round = offerRound(next)
+  const starts = next.offerStartsAt !== before?.offerStartsAt || !before?.offerOn
+  const full = formatPrice(price, r.currency)
+  const lead = !live ? (round.repeats ? 'On a break' : Date.parse(next.offerStartsAt) > now() ? 'Scheduled' : 'Ended') : starts ? 'Starts when you save' : 'Running now'
+  const rest = !live ? `Customers pay ${full}${round.start > now() ? ` until ${moment(round.start)}` : ''}.`
+    : !round.end ? `${formatPrice(offer, r.currency)} stays on until you switch the offer off. No countdown is shown.`
+      : `${formatPrice(offer, r.currency)} until ${moment(round.end)}. ${round.repeats ? `Then ${full} for ${span(next.offerGap)}, and the next round starts at ${moment(round.end + next.offerGap * 36e5)}.` : `Then ${full} again.`}`
+  return (
+    <div className={`offer-state ${live ? 'is-live' : ''}`} role="status">
+      <p><strong>{lead}.</strong> {rest} The saving is {percentOff(price, offer)}%.</p>
+      {!live && <button type="button" className="link-btn" onClick={() => onChange('start')}>{round.repeats ? 'Start a round now' : 'Start it again'}</button>}
+    </div>
+  )
 }
 
-/** One moment, typed as an India-time date and time and stored exactly, so every visitor shares it. */
-function DateTime({ field, value, onChange, error, base, id }) {
-  const local = value ? new Date(Date.parse(value) + 5.5 * 36e5).toISOString() : ''
-  const [day, setDay] = useState(local.slice(0, 10))
-  const [time, setTime] = useState(local.slice(11, 16))
-  const put = (d, t) => { setDay(d); setTime(t); onChange(d ? new Date(`${d}T${t || (field.starts ? '00:00' : '23:59')}:00+05:30`).toISOString() : null) }
+/** A number of hours: a few buttons, and Custom for any other whole number. */
+function Hours({ field, record, onChange, error, base, id }) {
+  const value = field.shown(record)
+  const choices = [...field.presets, ...(field.last || [])]
+  const known = choices.some(([h]) => h === Number(value)) && value !== ''
+  const [custom, setCustom] = useState(false)
+  const open = custom || !known
   return (
-    <fieldset className="field when">
+    <fieldset className="field hours">
       <legend className="field__label">{field.label}</legend>
-      <div className="when__row">
-        <label><span>Date</span><input {...base} type="date" value={day} onChange={(e) => put(e.target.value, time)} /></label>
-        <label><span>Time</span><input type="time" value={time} onChange={(e) => put(day, e.target.value)} /></label>
-        {day && <button type="button" className="link-btn" onClick={() => put('', '')}>Clear</button>}
+      <div className="chips__row">
+        {field.presets.map(([h, label]) => <button type="button" key={h} className="chip" aria-pressed={!open && Number(value) === h} onClick={() => { setCustom(false); onChange(h) }}>{label}</button>)}
+        <button type="button" className="chip" aria-pressed={open} onClick={() => { setCustom(true); if (Number(value) === 0) onChange('') }}>Custom</button>
+        {field.last?.map(([h, label]) => <button type="button" key={h} className="chip" aria-pressed={!open && Number(value) === h} onClick={() => { setCustom(false); onChange(h) }}>{label}</button>)}
       </div>
+      {open && <label className="hours__custom"><input {...base} type="number" inputMode="numeric" min="1" max="720" step="1" value={value} aria-label={`${field.label}, in hours`} onChange={(e) => { setCustom(true); onChange(e.target.value === '' ? '' : Number(e.target.value) || '') }} /><span>hours</span></label>}
       {error && <p className="field__error" id={`${id}-e`}>{error}</p>}
-      {day && !time && <p className="field__help">{field.starts ? 'Without a time, the offer starts at midnight.' : 'Without a time, the offer ends at 11:59 pm.'}</p>}
       <p className="field__help" id={`${id}-h`}>{field.help}</p>
     </fieldset>
   )
@@ -100,7 +119,7 @@ export default function Field({ field, record, value, onChange, error, collectio
 
   if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} />
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
-  if (field.type === 'offerState') return <OfferState record={record} />
+  if (field.type === 'offerState') return <OfferState {...{ record, collection, onChange }} />
   if (field.type === 'list') return <ListField field={field} value={value || []} onChange={onChange} />
   if (field.type === 'rows') return <RowsField field={field} value={value || []} onChange={onChange} />
   if (field.type === 'tags') {
@@ -138,7 +157,7 @@ export default function Field({ field, record, value, onChange, error, collectio
       </div>
     )
   }
-  if (field.type === 'datetime') return <DateTime {...{ field, value, onChange, error, base, id }} />
+  if (field.type === 'hours') return <Hours {...{ field, record, onChange, error, base, id }} />
 
   const set = (e) => onChange(e.target.value)
   let control
