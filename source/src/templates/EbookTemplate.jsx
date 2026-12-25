@@ -15,7 +15,8 @@ export default function EbookTemplate({ item }) {
       byline={item.person && `by ${item.person.name}`}
       media={<Book3D book={item} size="lg" eager />}
       facts={facts}
-      buy={{ label: 'Buy eBook', title: 'Get the eBook', includes: item.includes }}
+      look={item.previewPages?.length > 0 && { label: 'Look inside', to: '#preview' }}
+      buy={{ label: 'Buy eBook', title: 'Get the eBook', includes: item.includes, promise: 'One payment. The PDF link comes to your email.' }}
       related={<RelatedItems item={item} />}
     >
       <Sections item={item} />

@@ -59,6 +59,13 @@ A section with no content leaves itself out, so older products keep working.
 - Image links inside eBook previews are checked by the dashboard, not by the database.
 - The WhatsApp number, social links and legal text are still in the code (`src/data/site.js`, `src/pages/LegalPage.jsx`).
 
+## Product pages
+
+- `templates/DetailLayout.jsx` holds the order every product shares: title, video or cover, price, facts, sections, reviews, questions, related items.
+- The bar at the foot of the screen appears only when no element marked `data-buy` is in view.
+- `components/VideoPlayer.jsx` shows your cover first. YouTube loads only after a click.
+- The standard lines for "Choose something else if you want" and "How it works" are in `data/taxonomy.js`.
+
 ## Visual scenes and motion
 
 - `HeroScene`, `PartnerScene` and `Book3D` use pre-rendered images and CSS, not a 3D engine. `hooks/useMotion.js` runs their movement only while they are on screen, and never with reduced motion.

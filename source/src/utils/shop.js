@@ -46,7 +46,7 @@ export const testCode = () => store.get('tt-test') || ''
 export const setTestCode = (code) => store.set('tt-test', code || '')
 
 export class ShopError extends Error {}
-async function send(route, body, { tries = 1, timeout = 20000, keepalive = false } = {}) {
+export async function send(route, body, { tries = 1, timeout = 20000, keepalive = false } = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(`${ENDPOINT}/${route}`, {

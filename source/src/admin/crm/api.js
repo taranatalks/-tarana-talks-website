@@ -28,6 +28,9 @@ export const crm = {
   fulfilment: (id) => rpc('crm_fulfilment', { p_order: id }),
   sendEmail: (id, email, batch) => rpc('crm_send_email', { p_order: id, p_email: email, p_batch: batch || null }),
   students: (test, batch, search, limit) => rpc('crm_students', { p_test: test, p_batch: batch || null, p_search: search || null, p_limit: limit }),
+  reviews: async () => check(await client.from('reviews').select('*, review_media(*)').in('status', ['Pending', 'Approved', 'Hidden']).order('created_at', { ascending: false }).order('position', { referencedTable: 'review_media' }).limit(1000)),
+  setReview: (id, status, reply) => rpc('crm_review_set', { p_id: id, p_status: status, p_reply: reply }),
+  deleteReview: (id) => rpc('crm_review_delete', { p_id: id }),
   saveFollowup: async (id, patch) => check(await client.from('followups').update(patch).eq('id', id).select('id')),
   saveAd: async (row) => check(await client.from('ad_spend').upsert(row).select('id')),
 }

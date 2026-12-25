@@ -5,7 +5,7 @@
  * A section with no content is left out by itself.
  */
 export const layouts = {
-  ebooks: ['outcomes', 'contents', 'preview', 'audience', 'author'],
-  courses: ['introduction', 'outcomes', 'curriculum', 'requirements', 'audience', 'benefits', 'instructor'],
-  liveClasses: ['batches', 'instructor', 'outcomes', 'structure', 'schedule', 'batchInfo', 'requirements', 'audience'],
+  ebooks: ['outcomes', 'contents', 'preview', 'fit', 'steps', 'author'],
+  courses: ['introduction', 'outcomes', 'curriculum', 'benefits', 'fit', 'requirements', 'steps', 'instructor'],
+  liveClasses: ['batches', 'outcomes', 'structure', 'schedule', 'batchInfo', 'instructor', 'fit', 'requirements', 'steps'],
 }

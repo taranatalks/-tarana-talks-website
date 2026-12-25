@@ -4,7 +4,7 @@
  * this file, so adding a field to a form means adding one line here, and showing it
  * on the public page means using it in templates/sections.
  *
- * Field types: text, textarea, number, money, url, slug, date, time, select, relation,
+ * Field types: text, textarea, number, money, url, youtube, slug, date, time, select, relation,
  * days, checks, switch, hours (buttons and a number), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
  * tags (removable labels).
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
@@ -25,6 +25,7 @@ const titled = [
   { key: 'detail', label: 'Description', type: 'textarea', rows: 2 },
 ]
 const faqs = { key: 'faqs', label: 'Questions and answers', type: 'rows', item: 'question', fields: [{ key: 'q', label: 'Question', type: 'text' }, { key: 'a', label: 'Answer', type: 'textarea', rows: 2 }] }
+const notFor = { key: 'notFor', label: 'Choose something else if you want', type: 'list', item: 'line', help: 'Honest reasons not to buy, such as: A printed book. Leave empty for the standard lines.' }
 const facts = { key: 'facts', label: 'Quick facts', type: 'rows', item: 'fact', help: 'Short details shown in a row, such as Format: PDF.', fields: [{ key: 'label', label: 'Label', type: 'text', width: 'half' }, { key: 'value', label: 'Value', type: 'text', width: 'half' }] }
 
 const basics = (titleLabel) => [
@@ -71,6 +72,7 @@ export const schemas = {
         { key: 'outcomes', label: 'What readers will learn', type: 'list', item: 'outcome' },
         { key: 'contents', label: "What's inside", type: 'rows', item: 'chapter', fields: titled },
         { key: 'audience', label: "Who it's for", type: 'rows', item: 'audience', fields: titled },
+        notFor,
         facts, faqs,
       ] },
       { title: 'Preview images', fields: [{ key: 'previewPages', label: 'Pages visitors can look at', type: 'rows', item: 'page', fields: [{ key: 'imageId', label: 'Image', type: 'image', ratio: '3 / 4' }, { key: 'caption', label: 'Caption', type: 'text' }] }] },
@@ -89,13 +91,14 @@ export const schemas = {
       { title: 'Basics', fields: [...basics('Course title'), ...relations('Instructor', levels), { key: 'duration', label: 'Course duration', type: 'text', width: 'half', placeholder: 'For example, 8 hours of video' }] },
       { title: 'Price and purchase', fields: pricing },
       offer,
+      { title: 'First free lecture', fields: [{ key: 'previewVideoUrl', label: 'YouTube link of the first lecture', type: 'youtube', placeholder: 'https://youtu.be/...', help: 'It plays at the top of the course page. On YouTube, set Visibility to Unlisted and keep Allow embedding on. Leave empty to show the cover only.' }] },
       { title: 'Curriculum', fields: [{ key: 'curriculum', label: 'Modules', type: 'rows', item: 'module', fields: [{ key: 'title', label: 'Module title', type: 'text' }, { key: 'lessons', label: 'Lessons', type: 'list', item: 'lesson' }] }] },
       { title: 'About this course', fields: [
         { key: 'introduction', label: 'Course introduction', type: 'textarea', rows: 5, help: 'Optional. Leave an empty line between paragraphs.' },
-        { key: 'previewVideoUrl', label: 'Preview video link', type: 'url' },
         { key: 'outcomes', label: 'What learners will achieve', type: 'list', item: 'outcome' },
         { key: 'requirements', label: 'Requirements', type: 'list', item: 'requirement' },
         { key: 'audience', label: 'Who should join', type: 'rows', item: 'audience', fields: titled },
+        notFor,
         { key: 'benefits', label: 'Course benefits', type: 'rows', item: 'benefit', fields: titled },
         { key: 'includes', label: "What's included", type: 'list', item: 'line', help: 'Shown beside the price.' },
         facts, faqs,
@@ -114,6 +117,7 @@ export const schemas = {
         { key: 'structure', label: 'Class structure', type: 'rows', item: 'part', fields: [{ key: 'title', label: 'Part', type: 'text', width: 'half' }, { key: 'minutes', label: 'Minutes', type: 'number', width: 'half' }, { key: 'detail', label: 'Description', type: 'text' }] },
         { key: 'requirements', label: 'Requirements', type: 'list', item: 'requirement' },
         { key: 'audience', label: 'Who should join', type: 'rows', item: 'audience', fields: titled },
+        notFor,
         { key: 'includes', label: "What's included", type: 'list', item: 'line', help: 'Shown beside the price.' },
         { ...facts, help: 'Shown with the batch information, such as Where: Online.' }, faqs,
       ] },
@@ -131,6 +135,7 @@ export const schemas = {
         { key: 'level', label: 'Level', type: 'select', options: allLevels, width: 'half', empty: 'Same as the class' },
         { key: 'instructorId', label: 'Instructor', type: 'relation', to: 'instructors', width: 'half', empty: 'Same as the class' },
       ] },
+      { title: 'Intro video', fields: [{ key: 'introVideoUrl', label: 'YouTube link of the intro video', type: 'youtube', placeholder: 'https://youtu.be/...', help: 'It plays at the top of the page when this batch is chosen. On YouTube, set Visibility to Unlisted and keep Allow embedding on. Leave empty to show the image only.' }] },
       { title: 'Schedule', fields: [
         { key: 'days', label: 'Days', type: 'days', options: weekDays, help: 'Leave empty for flexible timing.' },
         { key: 'startTime', label: 'Start time', type: 'time', width: 'half' },

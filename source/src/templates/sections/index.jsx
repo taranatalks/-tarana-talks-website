@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
+import { Check, X } from 'lucide-react'
 import { CheckList, DetailList, DetailSection, PersonSection } from './parts.jsx'
 import Accordion from '../../components/Accordion.jsx'
 import Price from '../../components/Price.jsx'
 import { asset } from '../../utils/links.js'
 import { plural } from '../../utils/format.js'
-import { weekDays, availability } from '../../data/taxonomy.js'
+import { weekDays, availability, notFor, steps } from '../../data/taxonomy.js'
 import { scheduleText } from '../../content/resolve.js'
 import { layouts } from '../layouts.js'
 
@@ -31,7 +32,7 @@ const Contents = ({ item }) => has(item.contents) ? (
 ) : null
 
 const Preview = ({ item }) => has(item.previewPages) ? (
-  <DetailSection title="Look inside" text={"A few pages from the eBook."}>
+  <DetailSection title="Look inside" id="preview" text={"A few pages from the eBook."}>
     <div className="pages" tabIndex={0} role="group" aria-label="Preview pages, scroll sideways">
       {item.previewPages.map((p, i) => (
         <figure key={i}>
@@ -60,8 +61,29 @@ const Curriculum = ({ item }) => {
 const Requirements = ({ item }) => has(item.requirements)
   ? <DetailSection title="What you need"><CheckList items={item.requirements} /></DetailSection> : null
 
-const Audience = ({ item }) => has(item.audience)
-  ? <DetailSection title={item.type === 'ebooks' ? "Who it's for" : 'Who should join'}><DetailList items={item.audience} /></DetailSection> : null
+/** Who it suits, and who it does not. Saying both saves people from buying the wrong thing. */
+const Fit = ({ item }) => {
+  if (!has(item.audience) && !has(item.notFor)) return null
+  const no = has(item.notFor) ? item.notFor : notFor[item.type]
+  return (
+    <DetailSection title="Is this right for you?">
+      <div className="fit">
+        {has(item.audience) && <div className="fit__yes"><h3>A good fit</h3><ul>{item.audience.map((a) => <li key={a.title}><Check size={18} strokeWidth={2.5} aria-hidden="true" /><p><strong>{a.title}</strong>{a.detail}</p></li>)}</ul></div>}
+        <div className="fit__no"><h3>Choose something else if you want</h3><ul>{no.map((t) => <li key={t}><X size={18} strokeWidth={2.5} aria-hidden="true" /><p>{t}</p></li>)}</ul></div>
+      </div>
+    </DetailSection>
+  )
+}
+
+/** What happens after the button. Left out when there is nothing to pay for yet. */
+const Steps = ({ item, batch }) => {
+  if (item.type === 'liveClasses' ? !batch || ['full', 'waitlist'].includes(batch.availability) : item.price == null) return null
+  return (
+    <DetailSection title="How it works">
+      <ol className="steps">{steps[item.type].map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.detail}</p></li>)}</ol>
+    </DetailSection>
+  )
+}
 
 const Benefits = ({ item }) => has(item.benefits)
   ? <DetailSection title="Why this course works"><DetailList items={item.benefits} /></DetailSection> : null
@@ -138,7 +160,7 @@ const BatchInfo = ({ item, batch }) => {
 
 export const sections = {
   introduction: Introduction, outcomes: Outcomes, contents: Contents, preview: Preview, curriculum: Curriculum,
-  requirements: Requirements, audience: Audience, benefits: Benefits, author: Author, instructor: Instructor,
+  requirements: Requirements, fit: Fit, steps: Steps, benefits: Benefits, author: Author, instructor: Instructor,
   batches: Batches, structure: Structure, schedule: Schedule, batchInfo: BatchInfo,
 }
 

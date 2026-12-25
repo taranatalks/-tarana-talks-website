@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, Clock, X } from 'lucide-react'
+import { CircleCheck, Clock, Lock, X } from 'lucide-react'
 import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { Countdown } from './Price.jsx'
@@ -113,12 +113,13 @@ export default function CheckoutDialog({ item, onClose }) {
             <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small repeats={item.offer.repeats} />}</span>}</p>
             <fieldset disabled={busy}>
               <label><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={details.name} /></label>
-              <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={details.email} /></label>
+              <label><span>Email</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={details.email} aria-describedby="checkout-email" /><small id="checkout-email">{item.classId ? 'Your joining details are sent here.' : 'Your link is sent here. Please check the spelling.'}</small></label>
               <label><span>Phone or WhatsApp number</span><input name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={20} pattern="[0-9+ \(\)\-]{10,20}" title="At least 10 digits" defaultValue={details.phone} /></label>
               <label className="checkout__trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
               <label className="checkout__consent"><input type="checkbox" required defaultChecked={false} /><span>I agree that Tarana Talks may use these details to process this order and contact me about it. See the <Link to="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>
               {error && <p className="checkout__error" role="alert">{error}</p>}
-              <button type="submit" className="btn btn--accent">{busy ? (order ? 'Checking your payment' : 'Opening payment') : 'Continue to payment'}</button>
+              <button type="submit" className="btn btn--accent">{busy ? (order ? 'Checking your payment' : 'Opening payment') : `Continue to ${price ? `pay ${price}` : 'payment'}`}</button>
+              <p className="secure"><Lock size={16} aria-hidden="true" /><span>Secure payment with Razorpay. UPI, cards and net banking.</span></p>
             </fieldset>
             {!busy && <button type="button" className="checkout__help" onClick={openPaymentHelp}>Having payment issues?</button>}
           </form>

@@ -5,6 +5,8 @@
 //   POST /shop/verify     checks a payment after checkout, with Razorpay itself
 //   POST /shop/webhook    signed payment notices from Razorpay
 //   POST /shop/sync       the Google Sheet, using its own key
+//   POST /shop/review     saves a customer review and says where its photos and video may be sent
+//   POST /shop/review-done  the files have arrived, so the review waits for approval
 //   POST /shop/check      runs every 10 minutes: finds missed payments and abandoned checkouts
 // Secrets live in Supabase > Edge Functions > Secrets, never in this file.
 
@@ -104,6 +106,25 @@ async function refresh(order: { razorpay: string; test: boolean }) {
   for (const p of list.items.sort((a: any, b: any) => a.created_at - b.created_at)) status = await db('shop_payment', { p: paymentOf(p) })
   // A bank or app was chosen, but Razorpay has not heard back from it.
   return { status, unfinished: status === 'initiated' && list.items.some((p: any) => p.status === 'created') }
+}
+
+// Review photos and videos pass through a private bucket on their way to Google Drive.
+const INBOX = 'review-inbox'
+async function storage(method: string, path: string, body?: unknown) {
+  const res = await fetch(`${DB}/storage/v1/object/${path}`, {
+    method, headers: { apikey: DB_KEY, authorization: `Bearer ${DB_KEY}`, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(8000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(`Storage ${res.status}: ${data?.message || 'request refused'}`)
+  return data
+}
+/** Deletes copies that are already in Google Drive, or were never finished. */
+async function clearInbox() {
+  const paths = await db('shop_review_leftovers')
+  if (!paths.length) return
+  await storage('DELETE', INBOX, { prefixes: paths })
+  await db('shop_review_cleared', { p_paths: paths })
 }
 
 async function limit(req: Request, name: string, max: number, seconds: number, salt: string) {
@@ -219,18 +240,56 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
       p_payment: useful && payment ? paymentOf(payment) : null, p_refund: useful && refund ? refundOf(refund) : null }) }
   },
 
+  async review(req) {
+    const b = parse(await read(req, 12000))
+    const settings = await db('shop_settings')
+    await limit(req, 'review', 8, 3600, settings.cron_token)
+    if (b.website) return { done: true } // a hidden field that only bots fill in
+    if (!UUID.test(b.id) || !UUID.test(b.product)) throw new Problem(400, 'Reload the page and try again.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.email || '').trim())) throw new Problem(400, 'Enter a valid email address.')
+    if (![1, 2, 3, 4, 5].includes(b.rating)) throw new Problem(400, 'Choose a star rating.')
+    if (b.consent !== true) throw new Problem(400, 'Please agree, so that we may show your review.')
+    const files = (Array.isArray(b.media) ? b.media : []).slice(0, 5).map((m: any) => ({ mime: String(m?.mime), bytes: Math.round(Number(m?.bytes)) || 0 }))
+    const made = await db('shop_review_start', { p: { id: b.id, product: b.product, name: String(b.name || ''), place: String(b.place || ''), email: String(b.email), rating: b.rating, body: String(b.body || ''), media: files } })
+    if (made.done) return { done: true }
+    const uploads = []
+    for (const m of made.media) uploads.push(`${DB}/storage/v1${(await storage('POST', `upload/sign/${INBOX}/${m.path}`, {})).url}`)
+    return { done: false, full: made.full, uploads }
+  },
+
+  async 'review-done'(req) {
+    const b = parse(await read(req, 2000))
+    const settings = await db('shop_settings')
+    await limit(req, 'review-done', 20, 3600, settings.cron_token)
+    if (!UUID.test(b.id) || !(await db('shop_review_done', { p_review: b.id }))) throw new Problem(404, 'That review was not found. Please send it again.')
+    return { done: true }
+  },
+
   async sync(req) {
     const settings = await db('shop_settings')
     if (!same(await sha(req.headers.get('x-sheets-key') || ''), settings.sheets_key_hash || '')) throw new Problem(401, 'This key is not valid. Create a new one in the dashboard.')
     const b = parse(await read(req, 5000000))
     if (typeof b.sheet_url === 'string' && b.sheet_url.startsWith('https://docs.google.com/')) await db('shop_set', { p_key: 'sheet_url', p_value: b.sheet_url.slice(0, 300) })
-    return db('shop_sync', { p_since: b.since || '2020-01-01', p_push: b.push || {} })
+    const since = b.since || '2020-01-01'
+    const data = await db('shop_sync', { p_since: since, p_push: b.push || {} })
+    // Only a script that knows about reviews (version 4) is given them. A problem here never holds up the sales records.
+    if (Number(b.push?.version) >= 4) {
+      try {
+        const { problems, ...rest } = await db('shop_review_sync', { p_since: since, p_push: b.push || {} })
+        for (const f of rest.store) f.url = `${DB}/storage/v1${(await storage('POST', `sign/${INBOX}/${f.path}`, { expiresIn: 900 })).signedURL}`
+        data.problems = [...data.problems, ...problems]
+        data.reviews = rest
+        await clearInbox()
+      } catch (error) { await report('reviews', error) }
+    }
+    return data
   },
 
   async check(req) {
     const settings = await db('shop_settings')
     if (!same(req.headers.get('x-cron-token') || '', settings.cron_token)) throw new Problem(401, 'Not allowed.')
     await db('shop_set', { p_key: 'keys_seen', p_value: JSON.stringify({ test: hasKeys(true), live: hasKeys(false), webhook: Boolean(env('RAZORPAY_WEBHOOK_SECRET')) }) })
+    try { await clearInbox() } catch (error) { await report('review files', error) }
     const checked: string[] = []
     for (const o of await db('shop_unfinished')) {
       if (!hasKeys(o.test)) continue

@@ -181,7 +181,7 @@ export default function Field({ field, record, value, onChange, error, collectio
       </div>
     )
   } else {
-    const type = { money: 'number', number: 'number', url: 'url', date: 'date', time: 'time' }[field.type] || 'text'
+    const type = { money: 'number', number: 'number', url: 'url', youtube: 'url', date: 'date', time: 'time' }[field.type] || 'text'
     control = <input {...base} type={type} value={value ?? ''} onChange={set} placeholder={field.placeholder || (type === 'url' ? 'https://' : undefined)}
       min={type === 'number' ? field.min ?? 0 : undefined} step={field.type === 'money' ? '0.01' : undefined} inputMode={type === 'number' ? 'decimal' : undefined} />
   }

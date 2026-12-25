@@ -2,6 +2,8 @@ import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
 import RelatedItems from './RelatedItems.jsx'
 import CoverImage from '../components/CoverImage.jsx'
+import VideoPlayer from '../components/VideoPlayer.jsx'
+import { youtubeId } from '../utils/youtube.js'
 import { classLabel } from '../components/LiveClassCard.jsx'
 import { scheduleText, findBySlug } from '../content/resolve.js'
 
@@ -15,6 +17,8 @@ export default function LiveClassTemplate({ item, batchSlug }) {
   const person = batch?.person || item.person
   // What the visitor pays for: the chosen batch, named so an enquiry is clear.
   const offer = batch ? { ...batch, title: several ? `${item.title}, ${batch.title}` : item.title } : { ...item, price: null, offer: null, paymentUrl: '' }
+  const intro = youtubeId(batch?.introVideoUrl)
+  const image = <CoverImage item={batch?.image ? batch : item} alt={item.title} ratio={intro ? '16 / 9' : '4 / 3'} eager />
   return (
     <DetailLayout
       item={item}
@@ -22,14 +26,15 @@ export default function LiveClassTemplate({ item, batchSlug }) {
       parent={{ to: '/live-classes', label: 'Live Classes' }}
       tags={[classLabel(item), item.category, several && batch.title]}
       byline={person && `with ${person.name}`}
-      media={<div className="frame"><CoverImage item={batch?.image ? batch : item} alt={item.title} ratio="4 / 3" eager /></div>}
+      media={<div className="frame">{intro ? <VideoPlayer id={intro} title={`Introduction to ${offer.title}`} label="Meet this batch" note="A short introduction">{image}</VideoPlayer> : image}</div>}
+      look={intro && { label: 'Watch the intro', video: true }}
       facts={[
         item.classType && { label: 'Class type', value: item.classType },
         { label: 'Schedule', value: scheduleText(batch) },
         batch?.duration && { label: 'Length', value: `${batch.duration} minutes` },
         (batch?.level || item.level) && { label: 'Level', value: batch?.level || item.level },
       ].filter(Boolean)}
-      buy={{ label: !batch || batch.availability === 'full' ? 'Ask about places' : batch.availability === 'waitlist' ? 'Join waiting list' : 'Join Class', enquire: !batch || ['full', 'waitlist'].includes(batch.availability), title: 'Class pricing', includes: item.includes }}
+      buy={{ label: !batch || batch.availability === 'full' ? 'Ask about places' : batch.availability === 'waitlist' ? 'Join waiting list' : 'Join Class', enquire: !batch || ['full', 'waitlist'].includes(batch.availability), title: 'Class pricing', includes: item.includes, promise: 'Your Student ID and joining details come to your email.' }}
       related={<RelatedItems item={item} />}
     >
       <Sections item={item} batch={batch} />

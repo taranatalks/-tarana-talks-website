@@ -15,6 +15,25 @@ To remove the lock, set `showAdminLink: false` in `src/data/site.js`.
 | Add a new instrument | **Settings**, then **Add category** |
 | Add a teacher | **Instructors**, then **Add instructor** |
 
+## Videos from YouTube
+
+- **Course**: open it, find **First free lecture**, paste the YouTube link. It plays at the top of the course page.
+- **Batch**: open it, find **Intro video**, paste the YouTube link. Each batch can have its own.
+
+On YouTube set Visibility to **Unlisted**, and keep **Allow embedding** on. Private videos do not play. Anyone who has an unlisted link can share it, so use it for free videos only, never for paid lessons. With no link, the page shows the cover as before.
+
+## Reviews
+
+Customers write reviews on each product page, with up to 4 photos and one video of 90 seconds. Nothing appears until you approve it.
+
+1. Open **Reviews** here, or the **Reviews** tab of the Google Sheet.
+2. Choose **Approve** or **Hide**, and add a public reply if you like.
+3. Photos and videos of an approved review appear within about 5 minutes, after the Sheet has opened them to visitors.
+
+**Verified buyer** is worked out for you: the email matches a paid order for that product. Students who paid you before the website existed can also write a review, without the mark. Approve honest critical reviews too. Do not write reviews for customers.
+
+If someone asks to be removed, choose **Delete**. Their words, name and email are erased and their files go to the bin in Google Drive.
+
 ## Live classes and batches
 
 A **live class** is the page: what is taught, by whom, and its images.

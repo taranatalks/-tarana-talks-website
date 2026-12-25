@@ -44,7 +44,7 @@ Then, in the dashboard under **CRM & Analytics > Connections**:
 4. In the dashboard: **CRM & Analytics > Connections > Create Sheet key**, then copy it.
 5. In the Sheet: **Tarana Talks > Connect**. Google asks for permission the first time. Then choose Connect again and paste the key.
 
-Type only in **Meta Ad Spending**, **Direct Payments** and **Follow-ups**. A row that cannot be saved says why in its Problem column. You can sort any tab and add your own columns to the right.
+Type only in **Meta Ad Spending**, **Direct Payments**, **Follow-ups** and **Reviews** (Status and Reply). A row that cannot be saved says why in its Problem column. You can sort any tab and add your own columns to the right.
 
 ## Remove and restore transactions
 
@@ -133,6 +133,31 @@ Run `supabase/fulfilment.sql` once, after `crm.sql`.
 ### Sending from contact@taranatalks.com
 
 Emails come from the Gmail account that owns the Sheet, named Tarana Talks. To send from contact@ itself, use an email service (such as Resend or Brevo) and add the SPF and DKIM records it gives you at your domain host. Changing only the From name does not authenticate the domain.
+
+## Customer reviews
+
+Run `supabase/reviews.sql` once, after `fulfilment.sql`. Deploy the `shop` function, then update the Sheet script (see above). The script needs one new permission, Google Drive, so choose **Tarana Talks > Update now** and allow it straight away: until you do, Google stops the automatic updates, including customer emails.
+
+```
+Customer's phone          makes photos and video small (about 0.3 MB a photo, at most 9 MB a minute)
+   -> shop/review         saves the words, gives each file a signed address valid for 2 hours
+   -> review-inbox        a private waiting room in Supabase
+   -> Sheet script        moves files to Google Drive > Tarana Talks Reviews > product, every 5 minutes
+   -> the copy in Supabase is deleted
+```
+
+- The Sheet's **Reviews** tab is the full record. Supabase keeps only the text, which is tiny, so product pages open quickly.
+- Files stay private in Drive until the review is approved. Hiding a review makes them private again.
+- Google Drive is not made for heavy traffic. If a video is watched very often, Google may pause it for a day. For a video you want to promote, upload it to YouTube.
+- A free Google account has 15 GB, shared with Gmail and Photos. That is roughly 1,000 reviews with a full-length video, or many thousands with photos.
+- If the waiting files pass 600 MB because the Sheet has stopped, new reviews are accepted without files.
+
+| File | Job |
+| --- | --- |
+| `supabase/reviews.sql` | Tables, rules, and what visitors may read |
+| `src/utils/reviewMedia.js` | Makes photos and videos small, in the browser |
+| `src/components/reviews/` | The list and the form |
+| `src/admin/Reviews.jsx` | The dashboard page |
 
 ## Offers
 

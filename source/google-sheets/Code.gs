@@ -3,20 +3,22 @@
  * @OnlyCurrentDoc
  *
  * Keeps this spreadsheet up to date with the website, and sends back what you type in the
- * Meta Ad Spending, Direct Payments and Follow-ups tabs. It also sends the delivery and enrolment
- * emails from this Google account, once the website has confirmed a payment.
+ * Meta Ad Spending, Direct Payments, Follow-ups and Reviews tabs. It also sends the delivery and enrolment
+ * emails from this Google account, once the website has confirmed a payment. Photos and videos from
+ * customer reviews are kept in this account's Google Drive, in the folder "Tarana Talks Reviews".
  *
  * To start: reload the spreadsheet, then choose Tarana Talks > Connect in the menu bar.
  * There is no password or key in this file. The Sheet key is kept in Script Properties.
  */
 const SERVER = 'https://agouciguenpntsvtlbfp.supabase.co/functions/v1/shop/sync'
 const ZONE = 'Asia/Kolkata'
-const VERSION = 3
+const VERSION = 4
 const FIRST = 3 // data starts on row 3: row 1 says what the tab is, row 2 has the headings
 
 const TYPE_NAMES = { ebooks: 'eBook', courses: 'Course', liveClasses: 'Live Class' }
 const ORDER_STATUS = { initiated: 'Initiated', pending: 'Pending', successful: 'Successful', failed: 'Failed', abandoned: 'Abandoned', refunded: 'Refunded', partially_refunded: 'Partially Refunded', rejected: 'Rejected' }
 const DIRECT_STATUS = ['Pending Verification', 'Verified', 'Rejected']
+const REVIEW_STATUS = ['Pending', 'Approved', 'Hidden', 'Deleted']
 const FOLLOW_STATUS = ['Required', 'Contacted', 'Converted', 'Not interested']
 
 /**
@@ -65,6 +67,11 @@ const auto = { // same shape as above, kept apart because these two came with ve
     name: 'Student Enrolments', note: 'One row for each paid place in a class. Send again from the dashboard, under Students. Filled in automatically.', key: 0, had: 20,
     columns: [['Enrolment ID'], ['Student ID'], ['Customer ID'], ['Customer Name'], ['Email'], ['Phone'], ['Batch ID'], ['Class Name'], ['Batch Name'], ['Instructor Name'], ['Payment Reference'], ['Razorpay Payment ID'], ['Amount Paid', 'money'], ['Payment Status'], ['Enrolment Status'], ['Enrolment Date', 'time'], ['Confirmation Email Status'], ['Confirmation Email Sent At', 'time'], ['Order ID'], ['Error Message']],
   },
+}
+// Came with version 4.
+auto.reviews = {
+  name: 'Reviews', note: 'Every customer review. Change Status to Approved to show one on the website, or Hidden to take it off. You may also type a Reply. Photos and videos are in your Google Drive.', key: 13, had: 15, manual: true,
+  columns: [['Review ID'], ['Received', 'time'], ['Product Name'], ['Customer Name'], ['Place'], ['Email'], ['Rating (1 to 5)', 'count'], ['Review'], ['Photos and Videos'], ['Verified Buyer'], ['Status', 'text', 1], ['Reply', 'text', 1], ['Problem'], ['Entry ID'], ['Synced']],
 }
 Object.assign(TABS, auto)
 const FORMATS = { text: '@', money: '"₹"#,##0.00', count: '#,##0', percent: '0.0%', ratio: '0.00"x"', time: 'dd mmm yyyy, h:mm am/pm', date: 'dd mmm yyyy' }
@@ -188,6 +195,48 @@ function checkLinks(list) {
   })
 }
 
+// Review photos and videos -------------------------------------------------------------------
+
+/** The folder for one product, inside "Tarana Talks Reviews". Made the first time it is needed. */
+function reviewFolder(product) {
+  const props = PropertiesService.getScriptProperties()
+  let main = null
+  const id = props.getProperty('REVIEW_FOLDER')
+  if (id) { try { main = DriveApp.getFolderById(id); if (main.isTrashed()) main = null } catch (error) { main = null } }
+  if (!main) { main = DriveApp.createFolder('Tarana Talks Reviews'); props.setProperty('REVIEW_FOLDER', main.getId()) }
+  const name = String(product || 'Other').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 100)
+  const found = main.getFoldersByName(name)
+  return found.hasNext() ? found.next() : main.createFolder(name)
+}
+
+/** Moves new files into Google Drive, opens approved ones to visitors, closes hidden ones, and bins deleted ones. */
+function fileReviews(work) {
+  const results = stored('FILED')
+  const run = (job, item, action) => {
+    let result
+    try { result = Object.assign({ id: item.id, job }, action(item)) } catch (error) { result = { id: item.id, job, error: String((error && error.message) || error).slice(0, 200) } }
+    results.push(result)
+    store('FILED', results.slice(-60)) // written at once, so a stopped run never stores a file twice
+  }
+  ;(work.store || []).forEach((f) => {
+    if (results.some((r) => r.id === f.id && r.drive_id)) return
+    run('store', f, () => {
+      const answer = UrlFetchApp.fetch(f.url, { muteHttpExceptions: true })
+      if (answer.getResponseCode() !== 200) throw new Error('The file could not be read (' + answer.getResponseCode() + ').')
+      const file = reviewFolder(f.folder).createFile(answer.getBlob().setContentType(f.mime).setName(f.name + '.' + f.path.split('.').pop()))
+      return { drive_id: file.getId() }
+    })
+  })
+  ;(work.share || []).forEach((f) => run('share', f, () => {
+    const file = DriveApp.getFileById(f.drive_id)
+    if (f.shared) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW)
+    else file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.EDIT)
+    return { shared: f.shared }
+  }))
+  ;(work.trash || []).forEach((f) => run('trash', f, () => { DriveApp.getFileById(f.drive_id).setTrashed(true); return {} }))
+}
+const reviewRow = (r) => [r.code, time(r.created_at), r.product_title, r.name, r.place, r.email, r.rating, r.body, r.media.map((m) => (m.drive_id ? 'https://drive.google.com/file/d/' + m.drive_id + '/view' : m.error ? 'Problem: ' + m.error : 'On its way')).join('\n'), r.verified ? 'Yes' : 'No', r.status, r.reply, '', r.id, undefined]
+
 // Sync ---------------------------------------------------------------------------------------
 
 function sync() {
@@ -203,21 +252,32 @@ function sync() {
     if (quota !== null) edits.push.mail_quota = quota
     const waiting = stored('MAILED') // results from a run that could not report them
     if (waiting.length) edits.push.mailed = waiting
+    const filed = stored('FILED')
+    if (filed.length) edits.push.filed = filed
     const held = edits.held // rows with a problem stay as you typed them
     let data
     let again
     do {
       data = request(props.getProperty('KEY'), props.getProperty('CURSOR'), edits.push)
       if (edits.push.mailed) props.deleteProperty('MAILED')
+      if (edits.push.filed && data.reviews) props.deleteProperty('FILED')
       settle(edits, data.problems)
       data.problems.forEach((p) => { held[p.id] = 1 })
       edits = { push: {}, rows: [] }
       const free = (list) => list.filter((x) => !held[x.id])
       apply(Object.assign(data, { ads: free(data.ads), followups: free(data.followups), direct: free(data.orders.filter((o) => o.channel === 'direct')) }))
+      // A deleted review is always cleared, even from a row with a problem.
+      if (data.reviews) upsert(TABS.reviews, data.reviews.reviews.filter((r) => !held[r.id] || r.status === 'Deleted').map(reviewRow))
       SpreadsheetApp.flush()
       props.setProperty('CURSOR', data.cursor) // only after the rows are written
       again = false
       if ((data.mail || []).length) { deliver(data.mail); edits.push.mailed = stored('MAILED'); again = true }
+      const files = data.reviews || {}
+      if ([files.store, files.share, files.trash].some((l) => (l || []).length)) {
+        fileReviews(files)
+        edits.push.filed = stored('FILED')
+        if (edits.push.filed.some((r) => !r.error)) again = true // when every one failed, try again in 5 minutes
+      }
       if ((data.check || []).length) { edits.push.checked = checkLinks(data.check); again = true }
     } while ((data.more || again) && Date.now() - started < 200000)
     fillReport(data.report)
@@ -263,7 +323,7 @@ function read(tab) {
 }
 
 function collect() {
-  const push = { ads: [], direct: [], followups: [] }
+  const push = { ads: [], direct: [], followups: [], reviews: [] }
   const rows = []
   const held = {}
   Object.keys(push).forEach((kind) => {
@@ -308,6 +368,11 @@ function collect() {
         }
         item = { name: plain(get('Customer Name')), phone: plain(get('Phone')), email: plain(get('Email')), product_title: plain(get('Product Purchased')), amount: number(get('Amount Received')), reference: plain(get('UPI Transaction Reference')), date: day(get('Transaction Date')), notes: plain(get('Notes')), status }
         if (!item.name || !item.product_title || !item.amount || !item.date || !(item.phone || item.email)) { seen[id] = 1; return say('Add a name, phone or email, product, amount and date.') }
+      } else if (kind === 'reviews') {
+        if (!id || !before) return say('Reviews come from the website. They cannot be added here.')
+        item = { status: plain(get('Status')), reply: String(get('Reply') || '').trim().replace(/^'/, '') }
+        seen[id] = 1
+        if (!REVIEW_STATUS.slice(0, 3).includes(item.status)) return say('Choose Pending, Approved or Hidden. To delete a review for good, use Reviews in the dashboard.')
       } else {
         if (!id || !before) return say('Add new enquiries in the dashboard, under Needs follow-up.')
         const contacted = get('Last Contacted')
@@ -466,7 +531,7 @@ function prepareTabs() {
     const s = book.insertSheet('Summary', 0)
     s.getRange(1, 1).setValue('Tarana Talks: Master CRM & Business Analytics').setFontSize(16).setFontWeight('bold').setFontColor('#463561')
     s.getRange(4, 1, 1, 2).setValues([['All-time figures', 'Value']]).setFontWeight('bold').setBackground('#463561').setFontColor('#ffffff')
-    s.getRange(26, 1, 3, 1).setValues([['Type only in Meta Ad Spending, Direct Payments and Follow-ups. The other tabs are filled in for you.'], ['This spreadsheet holds customer details. Share it only with people who need them.'], ['For figures by date, open CRM & Analytics in your website dashboard.']])
+    s.getRange(26, 1, 3, 1).setValues([['Type only in Meta Ad Spending, Direct Payments, Follow-ups and Reviews. The other tabs are filled in for you.'], ['This spreadsheet holds customer details. Share it only with people who need them.'], ['For figures by date, open CRM & Analytics in your website dashboard.']])
     s.setColumnWidth(1, 430).setColumnWidth(2, 170).setHiddenGridlines(true)
     s.getRange(5, 2, 20, 1).setHorizontalAlignment('right')
     s.protect().setDescription('Filled in automatically').setWarningOnly(true)
@@ -482,7 +547,7 @@ function prepareTabs() {
     sheet.getRange(1, 1).setValue(tab.note).setFontColor('#6a6278')
     sheet.getRange(2, 1, 1, width).setValues([tab.columns.map((c) => c[0])]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#463561')
     sheet.setFrozenRows(2)
-    tab.columns.forEach((c, i) => sheet.setColumnWidth(i + 1, /Name|Email|Product$|Product |Notes|Reference|Problem|Interested/.test(c[0]) ? 200 : 140))
+    tab.columns.forEach((c, i) => sheet.setColumnWidth(i + 1, /Name|Email|Product$|Product |Notes|Reference|Problem|Interested|^Review$|Photos|Reply/.test(c[0]) ? 200 : 140))
     decorate(sheet, tab)
     if (tab.manual) {
       tab.columns.forEach((c, i) => { if (c[2]) sheet.getRange(2, i + 1).setBackground('#dbad43').setFontColor('#29203a') })
@@ -528,5 +593,6 @@ function decorate(sheet, tab) {
   const dates = (title) => sheet.getRange(FIRST, at(tab, title) + 1, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).setHelpText('Type a date like 23/12/2026').build())
   if (tab === TABS.ads) dates('Date')
   if (tab === TABS.direct) { choose('Verification Status', DIRECT_STATUS); dates('Transaction Date') }
+  if (tab === TABS.reviews) choose('Status', REVIEW_STATUS)
   if (tab === TABS.followups) { choose('Follow-up Status', FOLLOW_STATUS); choose('Priority', ['High', 'Normal', 'Low']); dates('Next Follow-up Date'); dates('Last Contacted') }
 }

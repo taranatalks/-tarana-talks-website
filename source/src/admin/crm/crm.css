@@ -182,3 +182,17 @@
 .dialog--wide .sums { max-width: none; }
 .dialog--wide .sums td { white-space: normal; }
 .dialog--wide .sums tr:last-child > * { font-size: 0.9375rem; font-weight: 400; color: inherit; border-top: 1px solid var(--line); }
+
+/* Reviews */
+.admin-reviews > li { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 20px 32px; padding: 22px 0; border-top: 1px solid var(--line); }
+.admin-reviews__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.admin-reviews__top .badge { display: inline-flex; align-items: center; gap: 5px; }
+.admin-reviews__meta { margin-top: 4px; font-size: 0.9375rem; color: var(--muted); overflow-wrap: anywhere; }
+.admin-reviews__body { margin-top: 10px; white-space: pre-line; overflow-wrap: anywhere; max-width: 70ch; }
+.admin-reviews__files { display: grid; gap: 4px; margin-top: 10px; font-size: 0.9375rem; }
+.admin-reviews__files li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); }
+.admin-reviews__files a { font-weight: 600; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.admin-reviews__reply { display: block; margin-top: 14px; font-size: 0.9375rem; }
+.admin-reviews__reply textarea { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; border: 1.5px solid #b9b0c8; border-radius: var(--radius); font: inherit; }
+.admin-reviews__do { display: grid; align-content: start; gap: 8px; }
+@media (max-width: 720px) { .admin-reviews > li { grid-template-columns: 1fr; } .admin-reviews__do { display: flex; flex-wrap: wrap; align-items: center; } }

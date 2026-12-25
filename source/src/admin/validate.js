@@ -1,4 +1,5 @@
 import { isWebLink } from '../content/model.js'
+import { youtubeId } from '../utils/youtube.js'
 import { offerHours } from './offerTiming.js'
 import { fieldsOf } from './schemas.js'
 
@@ -13,6 +14,7 @@ export function validate(collection, record, content) {
     if (f.required && empty) errors[f.key] = `Add ${f.type === 'slug' ? 'a URL slug' : `the ${f.label.startsWith('eBook') ? f.label : f.label.toLowerCase()}`}.`
     if (empty) continue
     if (f.type === 'url' && !isWebLink(v)) errors[f.key] = 'Enter a full web address that starts with https://'
+    if (f.type === 'youtube' && !youtubeId(v)) errors[f.key] = 'Paste the link of one YouTube video, for example https://youtu.be/ and its code.'
     if ((f.type === 'money' || f.type === 'number') && !(Number(v) >= (f.min ?? 0))) errors[f.key] = `Enter a number that is ${f.min ?? 0} or more.`
     if (f.type === 'slug') {
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) errors[f.key] = 'Use lowercase letters, numbers and single hyphens only.'
@@ -48,6 +50,8 @@ export function suggestions(collection, r, content) {
   if (['ebooks', 'courses', 'batches'].includes(collection)) {
     if (r.price === null || r.price === undefined || r.price === '') list.push('Add a price')
   }
+  if (collection === 'courses' && !r.previewVideoUrl) list.push('Add the YouTube link of the first free lecture')
+  if (collection === 'batches' && !r.introVideoUrl) list.push('Add the YouTube link of the intro video')
   if (collection === 'liveClasses' && r.id && !content.batches.some((b) => b.classId === r.id && b.status === 'published')) list.push('Publish at least one batch')
   if (r.offerOn && !r.offerLoop && r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now()) list.push('This offer has ended. Press Start it again, or switch it off')
   if (r.placeholders?.some((p) => p !== 'price')) list.push(`Confirm these, so visitors can see them: ${r.placeholders.filter((p) => p !== 'price').join(', ')}`)

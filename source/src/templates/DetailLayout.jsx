@@ -1,56 +1,91 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BookOpen, Lock, Play } from 'lucide-react'
 import Price from '../components/Price.jsx'
 import PurchaseButton from '../components/PurchaseButton.jsx'
+import Button from '../components/Button.jsx'
+import Stars from '../components/Stars.jsx'
+import Reviews from '../components/reviews/Reviews.jsx'
+import { playVideo } from '../components/VideoPlayer.jsx'
 import { FaqAccordion } from '../components/Accordion.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { openPaymentHelp } from '../components/PaymentHelp.jsx'
 import { CheckList } from './sections/parts.jsx'
 import { site } from '../data/site.js'
+import { plural } from '../utils/format.js'
+import { useReviews } from '../utils/reviews.js'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
+
+/** The price and button at the foot of the screen, only while no other buy button is in view. */
+function BuyBar({ children }) {
+  const bar = useRef(null)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const seen = new Map()
+    const watch = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target, e.isIntersecting))
+      setOn(![...seen.values()].some(Boolean))
+    }, { rootMargin: '-72px 0px 0px 0px' })
+    document.querySelectorAll('[data-buy]').forEach((el) => watch.observe(el))
+    return () => watch.disconnect()
+  }, [])
+  // The floating help button sits just above this bar, whatever its height.
+  useEffect(() => {
+    const root = document.documentElement
+    const measure = () => root.style.setProperty('--buy-bar', `${on ? bar.current?.offsetHeight || 0 : 0}px`)
+    const watch = new ResizeObserver(measure)
+    watch.observe(bar.current)
+    measure()
+    return () => { watch.disconnect(); root.style.removeProperty('--buy-bar') }
+  }, [on])
+  return <div className={`buy-bar ${on ? 'is-on' : ''}`} ref={bar} inert={!on}><div className="container">{children}</div></div>
+}
+
+const Secure = () => <p className="secure"><Lock size={16} aria-hidden="true" /><span>Secure payment with Razorpay. UPI, cards and net banking.</span></p>
 
 /**
  * item      product data
  * parent    { to, label } for the breadcrumb
  * tags      short labels above the title
  * byline    line under the title
- * media     cover, thumbnail or image
- * buy       { label, title, includes, enquire }
+ * media     video, cover, thumbnail or image
+ * look      { label, video } or { label, to }: the second button, for people who are not ready to buy
+ * buy       { label, title, includes, enquire, promise }
  * facts     [{ label, value }]
  * offer     what the price and purchase buttons refer to, when it differs from the item (a batch)
  * children  the main column
  * related   section shown after the FAQs
  */
-export default function DetailLayout({ item, parent, tags, byline, media, buy, facts, children, related, offer = item }) {
-  // The floating help button sits just above this bar, whatever its height.
-  const bar = useRef(null)
-  useEffect(() => {
-    const root = document.documentElement
-    const measure = () => root.style.setProperty('--buy-bar', `${bar.current?.offsetHeight || 0}px`)
-    const watch = new ResizeObserver(measure)
-    watch.observe(bar.current)
-    window.addEventListener('resize', measure)
-    measure()
-    return () => { watch.disconnect(); window.removeEventListener('resize', measure); root.style.removeProperty('--buy-bar') }
-  }, [])
+export default function DetailLayout({ item, parent, tags, byline, media, look, buy, facts, children, related, offer = item }) {
+  const reviews = useReviews(item.id)
+  const payable = offer.price != null && !buy.enquire
+  const button = (rest) => <PurchaseButton item={offer} enquire={buy.enquire} {...rest}>{buy.label}</PurchaseButton>
   return (
-    <>
+    <div className="product">
       <section className="detail-hero">
         <div className="container">
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <ol><li><Link to={parent.to}>{parent.label}</Link></li><li aria-current="page">{item.title}</li></ol>
           </nav>
           <div className="detail-hero__row">
-            <div className="detail-hero__copy">
+            <div className="detail-hero__head">
               <h1>{item.title}</h1>
               {(byline || tags.some(Boolean)) && <p className="detail-hero__by">{byline}{tags.filter(Boolean).map((t) => <span key={t}>{t}</span>)}</p>}
-              <p className="lead">{item.longDescription || item.description}</p>
-              <div className="detail-hero__buy">
-                <Price item={offer} large />
-                <PurchaseButton item={offer} enquire={buy.enquire}>{buy.label}</PurchaseButton>
-              </div>
+              {reviews?.count > 0 && <a className="detail-hero__rating" href="#reviews"><Stars value={Number(reviews.average)} /><strong>{Number(reviews.average).toFixed(1)}</strong><span>{plural(reviews.count, 'review')}</span></a>}
             </div>
             <div className="detail-hero__media">{media}</div>
+            <div className="detail-hero__copy">
+              <p className="lead">{item.longDescription || item.description}</p>
+              <div className="detail-hero__buy" data-buy>
+                <Price item={offer} large />
+                {payable && buy.promise && <p className="detail-hero__promise">{buy.promise}</p>}
+                <div className="btn-row">
+                  {button()}
+                  {look && (look.video ? <Button className="detail-hero__watch" variant="outline" icon={Play} onClick={playVideo}>{look.label}</Button> : <a className="btn btn--outline" href={look.to}><BookOpen size={18} aria-hidden="true" /><span>{look.label}</span></a>)}
+                </div>
+                {payable && <Secure />}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -64,16 +99,21 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
       <div className="container detail-body">
         <div className="detail-body__main">{children}</div>
         <aside className="detail-body__aside" aria-label="Pricing">
-          <div className="buy" id="pricing">
+          <div className="buy" id="pricing" data-buy>
             <h2>{buy.title}</h2>
             <Price item={offer} large />
             {buy.includes?.length > 0 && <CheckList items={buy.includes} />}
-            <PurchaseButton item={offer} enquire={buy.enquire}>{buy.label}</PurchaseButton>
-            <a className="text-link" href={whatsappLink(enquiryMessage(item.title))} target="_blank" rel="noopener noreferrer">Ask a question on WhatsApp</a>
-            <button type="button" className="text-link buy__help" onClick={openPaymentHelp}>Having payment issues?</button>
+            {button()}
+            {payable && <Secure />}
+            <div className="buy__links">
+              <a className="text-link" href={whatsappLink(enquiryMessage(item.title))} target="_blank" rel="noopener noreferrer">Ask a question on WhatsApp</a>
+              <button type="button" className="text-link buy__help" onClick={openPaymentHelp}>Having payment issues?</button>
+            </div>
           </div>
         </aside>
       </div>
+
+      <Reviews item={item} data={reviews} />
 
       {item.faqs?.length > 0 && (
         <section className="section section--tint">
@@ -86,7 +126,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, buy, f
 
       {related}
 
-      <div className="buy-bar" ref={bar}><Price item={offer} bar /><PurchaseButton item={offer} enquire={buy.enquire} size="sm">{buy.label}</PurchaseButton></div>
-    </>
+      <BuyBar><Price item={offer} bar /><span className="buy-bar__title">{offer.title}</span>{button({ size: 'sm' })}</BuyBar>
+    </div>
   )
 }

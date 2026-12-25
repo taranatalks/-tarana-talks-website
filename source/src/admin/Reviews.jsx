@@ -1,0 +1,61 @@
+import { useCallback, useEffect, useState } from 'react'
+import { BadgeCheck, Image, Video } from 'lucide-react'
+import Button from '../components/Button.jsx'
+import Stars from '../components/Stars.jsx'
+import { ConfirmDialog, PageHeader } from './ui.jsx'
+import { useAdmin } from './AdminContext.jsx'
+import { crm } from './crm/api.js'
+import './crm/crm.css'
+
+const views = [['Pending', 'To check'], ['Approved', 'On the website'], ['Hidden', 'Hidden']]
+const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+
+/** Every customer review. Nothing appears on the website until it is approved here or in the Google Sheet. */
+export default function Reviews() {
+  const { notify } = useAdmin()
+  const [list, setList] = useState(null)
+  const [error, setError] = useState('')
+  const [view, setView] = useState('Pending')
+  const [deleting, setDeleting] = useState(null)
+  const load = useCallback(() => crm.reviews().then((l) => { setList(l); setError('') }).catch((e) => setError(e.message)), [])
+  useEffect(() => { load() }, [load])
+  const save = async (r, status, reply, text) => {
+    try { await crm.setReview(r.id, status, reply); notify(text); await load() } catch (e) { notify(e.message, 'error') }
+  }
+  const shown = list?.filter((r) => r.status === view) || []
+  return (
+    <>
+      <PageHeader title="Reviews" text="Approve a review to show it on its product page. Approve critical ones too: buyers trust a page more when it shows them, and hiding honest criticism can mislead people." />
+      {error ? <div className="panel" role="alert"><h2>The reviews could not be loaded</h2><p className="panel__text">{error}</p><Button onClick={load}>Try again</Button></div>
+        : !list ? <p className="loading" role="status">Loading</p> : (
+          <section className="panel">
+            <div className="chips__row crm-filter">{views.map(([s, label]) => <button type="button" key={s} className="chip" aria-pressed={view === s} onClick={() => setView(s)}>{label} <span>{list.filter((r) => r.status === s).length}</span></button>)}</div>
+            {shown.length ? <ul className="admin-reviews">{shown.map((r) => <Row key={r.id + r.updated_at} r={r} save={save} onDelete={() => setDeleting(r)} />)}</ul> : <p>{view === 'Pending' ? 'No reviews are waiting.' : 'Nothing here yet.'}</p>}
+          </section>
+        )}
+      {deleting && <ConfirmDialog title="Delete this review for good?" confirm="Delete review" onClose={() => setDeleting(null)} onConfirm={async () => { await crm.deleteReview(deleting.id); setDeleting(null); notify('Review deleted'); load() }}><p>The words, name and email of {deleting.name} are erased. Photos and videos go to the bin in your Google Drive. Use Hide instead if you only want it off the website.</p></ConfirmDialog>}
+    </>
+  )
+}
+
+function Row({ r, save, onDelete }) {
+  const [reply, setReply] = useState(r.reply || '')
+  const changed = reply.trim() !== (r.reply || '')
+  return (
+    <li>
+      <div>
+        <p className="admin-reviews__top"><Stars value={r.rating} /><strong>{r.name}</strong>{r.place && <span>{r.place}</span>}{r.verified && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> Verified buyer</span>}</p>
+        <p className="admin-reviews__meta">{r.product_title}, {when(r.created_at)}{r.email && <>, {r.email}</>}</p>
+        <p className="admin-reviews__body">{r.body}</p>
+        {r.review_media.length > 0 && <ul className="admin-reviews__files">{r.review_media.map((m, i) => { const Icon = m.kind === 'video' ? Video : Image; const name = `${m.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}`; return <li key={m.id}><Icon size={17} aria-hidden="true" />{m.drive_id ? <a href={`https://drive.google.com/file/d/${m.drive_id}/view`} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}, {m.error ? `problem: ${m.error}` : 'moving to Google Drive'}</span>}{m.drive_id && r.status === 'Approved' && !m.shared && <span>{m.error ? `not visible yet: ${m.error}` : 'visible within 5 minutes'}</span>}</li> })}</ul>}
+        <label className="admin-reviews__reply"><span>Public reply (optional)</span><textarea rows={2} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} /></label>
+      </div>
+      <div className="admin-reviews__do">
+        {r.status !== 'Approved' && <Button size="sm" onClick={() => save(r, 'Approved', reply, 'The review is on the website')}>Approve</Button>}
+        {changed && r.status === 'Approved' && <Button size="sm" onClick={() => save(r, r.status, reply, 'Reply saved')}>Save reply</Button>}
+        {r.status !== 'Hidden' && <Button size="sm" variant="outline" onClick={() => save(r, 'Hidden', reply, 'The review is hidden')}>Hide</Button>}
+        <button type="button" className="link-btn" onClick={onDelete}>Delete</button>
+      </div>
+    </li>
+  )
+}
