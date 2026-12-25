@@ -15,6 +15,9 @@ import { slugify } from '../content/model.js'
 const Fulfilment = lazy(() => import('./Fulfilment.jsx'))
 const ProductAdSpend = lazy(() => import('./crm/ProductAdSpend.jsx'))
 
+/** Fields that stay hidden from visitors while their example label is on the record. */
+const hiddenBy = { previewPages: 'preview pages', contents: 'contents', curriculum: 'curriculum', structure: 'batch details', bio: 'biography', days: 'schedule' }
+
 /** One editor for every collection. What it shows comes from schemas.js. */
 export default function Editor({ collection: fixed, slug }) {
   const { path, id, classId } = useParams()
@@ -71,6 +74,9 @@ function Form({ collection, record, parent }) {
       // A price you typed yourself is no longer a sample.
       if (key === 'price' && f.placeholders) next.placeholders = f.placeholders.filter((p) => p !== 'price')
       if (['days', 'startTime'].includes(key) && f.placeholders) next.placeholders = f.placeholders.filter((p) => p !== 'schedule')
+      // Once every preview page is your own upload, there is no example left to hide.
+      const own = (p) => p.imageId?.pending || content.media.find((m) => m.id === p.imageId)?.path
+      if (key === 'previewPages' && f.placeholders && value.length && value.every(own)) next.placeholders = f.placeholders.filter((p) => p !== 'preview pages')
       return next
     })
   }
@@ -115,11 +121,16 @@ function Form({ collection, record, parent }) {
     setBusy(false)
   }
 
+  const hiddenNote = (f) => {
+    const label = hiddenBy[f.key]
+    if (!label || !form.placeholders?.includes(label)) return null
+    return <div className="hidden-note" key={`${f.key}-note`}><p><strong>Visitors cannot see this yet.</strong> It started as an example. Check that everything here is yours, then show it and save.</p><Button size="sm" variant="outline" onClick={() => set('placeholders', form.placeholders.filter((p) => p !== label))}>Show on the page</Button></div>
+  }
   const drawGroup = (g) => (!g.when || g.when(form)) && (
     <section className="panel" key={g.title}>
       <h2>{g.title}</h2>
       <div className="fields">
-        {g.fields.filter((f) => !f.when || f.when(form)).map((f) => <Field key={f.key} field={f} collection={collection} record={form} value={form[f.key]} error={errors[f.key]} onChange={(v) => set(f.key, v)} />)}
+        {g.fields.filter((f) => !f.when || f.when(form)).flatMap((f) => [hiddenNote(f), <Field key={f.key} field={f} collection={collection} record={form} value={form[f.key]} error={errors[f.key]} onChange={(v) => set(f.key, v)} />])}
       </div>
     </section>
   )

@@ -73,7 +73,7 @@ Under **Pages** you can edit the founder page and the tribute on the eBooks page
 
 ## Details hidden until you confirm them
 
-Some chapter lists, preview pages, timings and the instructor biography were written as examples. Visitors do not see them. On each product, check the box **Hidden until you confirm** on the right: correct the detail, remove its label, and save.
+Some chapter lists, preview pages, timings and the instructor biography were written as examples. Visitors do not see them. On each product, check the box **Hidden until you confirm** on the right: correct the detail, remove its label, and save. The same notice, with a **Show on the page** button, sits above each hidden part of the form. For eBook preview pages the label goes away by itself once every page is your own upload.
 
 ## What customers receive after paying
 

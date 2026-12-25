@@ -237,3 +237,7 @@
 .hours .chips__row { margin-top: 2px; }
 .hours__custom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .hours__custom input { width: 110px; }
+
+/* Above a part of the form that visitors cannot see yet */
+.hidden-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 16px; background: #f8edd2; border-radius: 4px 4px 16px 4px; color: #4d3808; font-size: 0.9375rem; line-height: 1.45; }
+.hidden-note p { flex: 1 1 260px; margin: 0; }
