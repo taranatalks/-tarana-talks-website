@@ -23,15 +23,16 @@ export default function VideoPlayer({ id, title, label, note, children }) {
     return () => window.removeEventListener(openEvent, start)
   }, [])
   useEffect(() => setPlaying(false), [id])
+  // The words sit below the picture, because many covers have words of their own.
+  const words = <span className="video__label"><strong>{label}</strong>{note && <small>{note}</small>}</span>
   return (
     <div className="video" ref={box}>
       {playing ? (
-        <iframe src={youtubePlayer(id)} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        <><span className="video__screen"><iframe src={youtubePlayer(id)} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></span>{words}</>
       ) : (
         <button type="button" className="video__cover" onClick={() => setPlaying(true)}>
-          {children}
-          <span className="video__play" aria-hidden="true"><Play size={30} fill="currentColor" strokeWidth={0} /></span>
-          <span className="video__label"><strong>{label}</strong>{note && <small>{note}</small>}</span>
+          <span className="video__screen">{children}<span className="video__play" aria-hidden="true"><Play size={30} fill="currentColor" strokeWidth={0} /></span></span>
+          {words}
         </button>
       )}
     </div>
