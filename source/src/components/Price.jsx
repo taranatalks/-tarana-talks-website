@@ -25,9 +25,6 @@ export function Countdown({ until, small, repeats }) {
   )
 }
 
-/** A looping offer keeps its price, so the page says that it renews and never that it ends. */
-export const repeatText = 'This offer renews automatically.'
-
 /** The current price. The original, the saving and the label appear only while a real offer runs. */
 export default function Price({ item, large, bar }) {
   const { offer } = item
@@ -42,7 +39,6 @@ export default function Price({ item, large, bar }) {
         {offer?.percent > 0 && <span className="price__save">{large ? `You save ${offer.percent}%` : `${offer.percent}% off`}</span>}
       </p>
       {offer?.timer && <Countdown until={offer.until} small={!large} repeats={offer.repeats} />}
-      {large && offer?.repeats && <p className="price__note">{repeatText}</p>}
       {large && offer?.note && <p className="price__note">{offer.note}</p>}
     </div>
   )

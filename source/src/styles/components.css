@@ -417,4 +417,3 @@ button.footer__udyam:hover span { text-decoration: underline; text-decoration-co
 .viewer__pages img + img { margin-top: 14px; }
 .viewer__pages.is-large img { width: 210%; max-width: none; }
 .viewer__foot { display: flex; justify-content: center; padding: 4px 16px calc(6px + env(safe-area-inset-bottom)); background: #fff; }
-.checkout__offer small { flex: 1 1 100%; color: var(--muted); }
