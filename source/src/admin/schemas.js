@@ -9,7 +9,7 @@
  * tags (removable labels).
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
-import { alwaysOn, loops, offerHours } from './offerTiming.js'
+import { offerHours } from './offerTiming.js'
 import { allLevels, availability, classTypes, currencies, levels, priceUnits, weekDays } from '../data/taxonomy.js'
 
 const pairs = (map) => Object.entries(map).map(([value, label]) => ({ value, label: label[0].toUpperCase() + label.slice(1) }))
@@ -51,9 +51,8 @@ const offer = { title: 'Offer', fields: [
   { key: 'offerPrice', label: 'Offer price', type: 'money', width: 'half', when: offerOn, help: 'What customers pay during the offer. It must be lower than the original price.' },
   { key: 'offerLabel', label: 'Offer label', type: 'text', width: 'half', when: offerOn, placeholder: 'Special offer', help: 'For example, Limited-Time Offer or Special Launch Offer.' },
   { key: 'offerHours', label: 'Offer runs for', type: 'hours', presets: [[1, '1 hour'], [2, '2 hours']], last: [[0, 'No time limit']], shown: offerHours, when: offerOn, help: 'The countdown starts when you save.' },
-  { key: 'offerLoop', label: 'Loop (start again after it ends)', type: 'switch', when: (r) => r.offerOn && offerHours(r) !== 0, help: 'On: the countdown starts again by itself, until you switch this off.' },
-  { key: 'offerGap', label: 'Break between rounds', type: 'hours', presets: [[0, 'Never'], [1, '1 hour'], [2, '2 hours'], [24, '1 day']], shown: (r) => r.offerGap ?? 24, when: (r) => r.offerOn && loops(r), help: 'During a break customers pay the original price. Never: the offer price stays on all the time, so no countdown is shown.' },
-  { key: 'offerTimer', label: 'Show the countdown', type: 'switch', when: (r) => r.offerOn && offerHours(r) !== 0 && !alwaysOn(r), blank: true },
+  { key: 'offerLoop', label: 'Loop (start again after it ends)', type: 'switch', when: (r) => r.offerOn && offerHours(r) !== 0, help: 'On: when the time is over, it starts again at once with the full time, until you switch this off. Customers see “Offer renews in”. Off: the offer runs once, and customers see “Offer ends in”.' },
+  { key: 'offerTimer', label: 'Show the countdown', type: 'switch', when: (r) => r.offerOn && offerHours(r) !== 0, blank: true },
   { key: 'offerNote', label: 'Promotional description', type: 'textarea', rows: 2, when: offerOn, help: 'Optional. Shown under the price on the product page.' },
 ] }
 const coverFit = { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, options: [{ value: 'cover', label: 'Fill the frame' }, { value: 'contain', label: 'Show the whole image' }] }

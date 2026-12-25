@@ -6,7 +6,7 @@ import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
 import { useAdmin } from './AdminContext.jsx'
 import { newId, slugify } from '../content/model.js'
-import { loops, offerHours, withTiming } from './offerTiming.js'
+import { offerHours, withTiming } from './offerTiming.js'
 import { now } from '../utils/time.js'
 
 const option = (o) => (typeof o === 'string' ? { value: o, label: o } : o)
@@ -69,21 +69,22 @@ function OfferState({ record: r, collection, onChange }) {
   const { content } = useAdmin()
   const price = Number(r.price), offer = Number(r.offerPrice)
   const ready = (h, least) => h !== '' && h !== null && Number.isInteger(Number(h)) && Number(h) >= least
-  if (!(price > 0) || r.offerPrice == null || r.offerPrice === '' || !(offer < price) || !ready(offerHours(r), 0) || (loops(r) && !ready(r.offerGap ?? 24, 0))) return null
+  if (!(price > 0) || r.offerPrice == null || r.offerPrice === '' || !(offer < price) || !ready(offerHours(r), 0)) return null
   const before = content[collection]?.find((x) => x.id === r.id)
   const next = withTiming({ ...r, price, offerPrice: offer }, before)
   const live = priceNow(next).offer
   const round = offerRound(next)
   const starts = next.offerStartsAt !== before?.offerStartsAt || !before?.offerOn
   const full = formatPrice(price, r.currency)
-  const lead = !live ? (round.repeats ? 'On a break' : Date.parse(next.offerStartsAt) > now() ? 'Scheduled' : 'Ended') : starts ? 'Starts when you save' : 'Running now'
+  const lead = !live ? (Date.parse(next.offerStartsAt) > now() ? 'Scheduled' : 'Ended') : starts ? 'Starts when you save' : 'Running now'
   const rest = !live ? `Customers pay ${full}${round.start > now() ? ` until ${moment(round.start)}` : ''}.`
     : !round.end ? `${formatPrice(offer, r.currency)} stays on until you switch the offer off. No countdown is shown.`
-      : `${formatPrice(offer, r.currency)} until ${moment(round.end)}. ${round.repeats ? `Then ${full} for ${span(next.offerGap)}, and the next round starts at ${moment(round.end + next.offerGap * 36e5)}.` : `Then ${full} again.`}`
+      : round.repeats ? `${formatPrice(offer, r.currency)}. The countdown reaches zero at ${moment(round.end)} and starts again at once, for ${span(Number(offerHours(next)))}.`
+        : `${formatPrice(offer, r.currency)} until ${moment(round.end)}. Then ${full} again.`
   return (
     <div className={`offer-state ${live ? 'is-live' : ''}`} role="status">
       <p><strong>{lead}.</strong> {rest} The saving is {percentOff(price, offer)}%.</p>
-      {!live && <button type="button" className="link-btn" onClick={() => onChange('start')}>{round.repeats ? 'Start a round now' : 'Start it again'}</button>}
+      {!live && <button type="button" className="link-btn" onClick={() => onChange('start')}>Start it again</button>}
     </div>
   )
 }

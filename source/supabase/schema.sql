@@ -211,7 +211,7 @@ grant execute on function public.price_at(numeric, boolean, numeric, timestamptz
 -- break the original price really applies, so the countdown always tells customers the truth.
 do $$ declare t text; begin
   foreach t in array array['ebooks', 'courses', 'batches'] loop
-    execute format('alter table public.%I add column offer_loop boolean not null default false, add column offer_gap integer not null default 24', t);
+    execute format('alter table public.%I add column offer_loop boolean not null default false, add column offer_gap integer not null default 0', t);
     execute format('alter table public.%I add constraint %I check (offer_gap between 0 and 720)', t, t || '_offer_gap');
     execute format('alter table public.%I add constraint %I check (not offer_loop or (offer_starts_at is not null and offer_ends_at is not null))', t, t || '_offer_loop');
   end loop;

@@ -34,11 +34,10 @@ Open an eBook, a course, or a batch of a live class.
 1. **Original price (MRP)** is your regular price.
 2. Under **Offer**, switch on **Enable offer** and type the **Offer price**.
 3. **Offer runs for**: 1 hour, 2 hours, Custom (1 to 720 hours) or No time limit.
-4. **Loop**: on, and the offer starts again by itself after each round. Off, and it runs once.
-5. **Break between rounds**: Never, 1 hour, 2 hours, 1 day or Custom.
-6. Save. The countdown starts at that moment. The line above the fields says what customers see and when it changes.
+4. **Loop**: on, and the countdown starts again with the full time the moment it reaches zero. Off, and the offer runs once.
+5. Save. The countdown starts at that moment. The line above the fields says what customers see and when it changes.
 
-During a break customers see and pay the original price, and the countdown is hidden. With **Never** the offer price stays on all the time, so no countdown is shown: a timer that restarts while the price never changes would mislead customers. Changing a label or description does not restart a running countdown. Changing the length does. **Start it again** begins a new round after an offer has ended.
+A looping offer keeps its price, so customers read "Offer renews in" and "This offer renews automatically". An offer that runs once reads "Offer ends in", and the original price returns at zero. Changing a label or description does not restart a running countdown, and neither does the loop switch. Changing the length does. **Start it again** runs an offer that has ended once more.
 
 The percentage is worked out for you, rounded down. The website and the checkout always follow the same price. Use an original price you really charge.
 

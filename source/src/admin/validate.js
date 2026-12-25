@@ -1,5 +1,5 @@
 import { isWebLink } from '../content/model.js'
-import { loops, offerHours } from './offerTiming.js'
+import { offerHours } from './offerTiming.js'
 import { fieldsOf } from './schemas.js'
 
 const whole = (v, least) => v !== '' && v !== null && Number.isInteger(Number(v)) && Number(v) >= least && Number(v) <= 720
@@ -24,7 +24,6 @@ export function validate(collection, record, content) {
     else if (!(Number(record.price) > 0)) errors.price = 'Add the original price first. An offer needs one to compare with.'
     else if (Number(record.offerPrice) >= Number(record.price)) errors.offerPrice = 'The offer price must be lower than the original price.'
     if (!whole(offerHours(record), 0)) errors.offerHours = 'Type the hours as a whole number, from 1 to 720.'
-    if (loops(record) && !whole(record.offerGap ?? 24, 0)) errors.offerGap = 'Type the hours as a whole number, from 1 to 720.'
   }
   if (collection === 'pages') {
     if (!record.title?.trim()) errors.title = 'This cannot be empty.'

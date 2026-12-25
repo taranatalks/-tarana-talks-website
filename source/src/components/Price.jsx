@@ -6,17 +6,17 @@ const two = (n) => String(n).padStart(2, '0')
 const endText = (iso) => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(iso))
 
 /** Counts down to the end set in the dashboard. Shows nothing once that moment has passed. */
-export function Countdown({ until, small }) {
+export function Countdown({ until, small, repeats }) {
   const left = Math.floor((Date.parse(until) - useSecond()) / 1000)
   const pulse = useRef(null)
-  useEffect(() => { pulse.current?.classList.toggle('is-soon', left < 3600) }, [left < 3600]) // eslint-disable-line
+  useEffect(() => { pulse.current?.classList.toggle('is-soon', !repeats && left < 3600) }, [left < 3600, repeats]) // eslint-disable-line
   if (!(left > 0)) return null
   const days = Math.floor(left / 86400)
   const parts = [[Math.floor(left / 3600) % 24, 'hrs'], [Math.floor(left / 60) % 60, 'min'], [left % 60, 'sec']]
   if (days) parts.unshift([days, days === 1 ? 'day' : 'days'])
   return (
-    <span className={`countdown ${small ? 'countdown--small' : ''}`} ref={pulse} role="timer" aria-label={`Offer ends ${endText(until)}, India time`}>
-      <span className="countdown__label">Offer ends in</span>
+    <span className={`countdown ${small ? 'countdown--small' : ''}`} ref={pulse} role="timer" aria-label={`Offer ${repeats ? 'renews' : 'ends'} ${endText(until)}, India time`}>
+      <span className="countdown__label">{repeats ? 'Offer renews in' : 'Offer ends in'}</span>
       <span className="countdown__time" aria-hidden="true">
         {small ? <b>{days > 0 && `${days}d `}{parts.slice(-3).map(([n]) => two(n)).join(':')}</b>
           : parts.map(([n, unit]) => <span key={unit}><b>{two(n)}</b><small>{unit}</small></span>)}
@@ -25,8 +25,8 @@ export function Countdown({ until, small }) {
   )
 }
 
-/** A repeating offer says so, and says what the price is in between. */
-export const repeatText = (item) => `This offer runs again from time to time. In between, the price is ${formatPrice(item.originalPrice, item.currency)}.`
+/** A looping offer keeps its price, so the page says that it renews and never that it ends. */
+export const repeatText = 'This offer renews automatically.'
 
 /** The current price. The original, the saving and the label appear only while a real offer runs. */
 export default function Price({ item, large, bar }) {
@@ -41,8 +41,8 @@ export default function Price({ item, large, bar }) {
         {item.price != null && item.priceUnit && <span>{unitLabel(item.priceUnit)}</span>}
         {offer?.percent > 0 && <span className="price__save">{large ? `You save ${offer.percent}%` : `${offer.percent}% off`}</span>}
       </p>
-      {offer?.timer && <Countdown until={offer.until} small={!large} />}
-      {large && offer?.repeats && <p className="price__note">{repeatText(item)}</p>}
+      {offer?.timer && <Countdown until={offer.until} small={!large} repeats={offer.repeats} />}
+      {large && offer?.repeats && <p className="price__note">{repeatText}</p>}
       {large && offer?.note && <p className="price__note">{offer.note}</p>}
     </div>
   )

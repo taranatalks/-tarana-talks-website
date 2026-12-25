@@ -28,20 +28,16 @@ export function scheduleText(batch) {
 }
 
 /**
- * The round an offer is in, or the next one. A repeating offer runs for its own length, then
- * rests for the break set in the dashboard. price_at in the database follows the same rule.
+ * The round an offer is in, or the next one. A repeating offer starts its next
+ * round the moment one ends (offerGap is 0; the dashboard no longer offers a break). price_at in the database follows the same rule.
  */
 export function offerRound(r, at = now()) {
   let start = r.offerStartsAt ? Date.parse(r.offerStartsAt) : null
   let end = r.offerEndsAt ? Date.parse(r.offerEndsAt) : null
-  const looping = Boolean(r.offerLoop && start != null && end > start)
-  const gap = Number(r.offerGap ?? 24)
-  // No break means the price never goes back. A countdown would be untrue, so there is no end.
-  if (looping && gap === 0) return { start, end: null, repeats: false, running: start <= at }
-  const repeats = looping
+  const repeats = Boolean(r.offerLoop && start != null && end > start)
   if (repeats) {
     const length = end - start
-    const cycle = length + gap * 36e5
+    const cycle = length + Number(r.offerGap ?? 0) * 36e5
     if (at >= start) start += Math.floor((at - start) / cycle) * cycle
     if (at >= start + length) start += cycle
     end = start + length
