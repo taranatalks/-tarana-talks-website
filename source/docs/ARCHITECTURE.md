@@ -66,6 +66,14 @@ A section with no content leaves itself out, so older products keep working.
 - `components/VideoPlayer.jsx` shows your cover first. YouTube loads only after a click.
 - The standard lines for "Choose something else if you want" and "How it works" are in `data/taxonomy.js`.
 
+## Banners and purchase buttons
+
+- `components/Banner.jsx` is the large picture on course and class pages. `utils/banner.js` holds the defaults (`coverFit`, `coverScale`, `coverX`, `coverY`) and their limits. The dashboard uses the same component as its preview.
+- What appears behind it depends on `kind`: the lines of a music staff for courses, rings of sound for live classes. eBooks keep their notes rising from the ground (`Book3D.jsx`).
+- `components/CoverImage.jsx` shows the same images on cards and video covers.
+- `components/BuyFx.jsx` is the finish on buttons that lead to payment. Use `<Button buy>`. It is decoration only, with no script. Never use it on ordinary links.
+- Styles for all of this are in `styles/banner.css`. Only transform and opacity move, only on screen, and nothing moves for visitors who ask for less motion.
+
 ## Visual scenes and motion
 
 - `HeroScene`, `PartnerScene` and `Book3D` use pre-rendered images and CSS, not a 3D engine. `hooks/useMotion.js` runs their movement only while they are on screen, and never with reduced motion.

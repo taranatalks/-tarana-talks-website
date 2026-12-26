@@ -15,6 +15,16 @@ To remove the lock, set `showAdminLink: false` in `src/data/site.js`.
 | Add a new instrument | **Settings**, then **Add category** |
 | Add a teacher | **Instructors**, then **Add instructor** |
 
+## Banners for courses and live classes
+
+Upload any horizontal image. The whole image is shown in its own shape, with room around it, so there is nothing to resize first. The preview in the form is exactly what the page shows. Under it you can change:
+
+- **How the image fits**: show the whole image (recommended), or fill the frame, which may cut the edges.
+- **Image size**: 85% to 100%. New banners start at 88%.
+- **Move left or right**, **Move up or down**. With "Fill the frame", these choose which part stays in view.
+
+A batch has its own banner and settings. Without one, it uses the banner of its class.
+
 ## Videos from YouTube
 
 - **Course**: open it, find **First free lecture**, paste the YouTube link. It plays at the top of the course page.

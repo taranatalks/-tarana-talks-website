@@ -81,6 +81,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
   const live = (list) => [...list].filter((r) => includeDrafts || r.status === 'published').sort(newest)
   const media = byId(raw.media)
   const image = (id) => media.get(id)?.url || ''
+  const cover = (id) => ({ image: image(id), imageWidth: media.get(id)?.width, imageHeight: media.get(id)?.height })
   const categories = [...raw.categories].sort((a, b) => (a.position ?? 999) - (b.position ?? 999) || a.name.localeCompare(b.name))
   const categoryMap = byId(categories)
   const instructors = raw.instructors.map((p) => ({ ...p, photo: image(p.photoId) }))
@@ -91,7 +92,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
     type,
     category: categoryMap.get(r.categoryId)?.name || '',
     person: people.get(r.instructorId) || null,
-    image: image(r.coverId),
+    ...cover(r.coverId),
   })
   const ebooks = live(raw.ebooks).map(common('ebooks')).map((r) => ({
     ...r,
@@ -103,7 +104,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
     const batches = live(raw.batches).filter((b) => b.classId === r.id).reverse().map((b) => ({
       ...b,
       ...priceNow(b),
-      image: image(b.coverId),
+      ...cover(b.coverId),
       person: people.get(b.instructorId) || r.person,
       zone: zoneName(b.timezone),
       endTime: b.startTime && b.duration ? clock(minutes(b.startTime) + b.duration) : '',

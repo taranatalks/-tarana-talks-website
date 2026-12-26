@@ -18,12 +18,12 @@ export default function PurchaseButton({ item, enquire, children, ...rest }) {
   if (enquire) return <WhatsAppButton message={enquiryMessage(item.title)} onClick={clicked} {...rest}>{children}</WhatsAppButton>
   if (!shopEnabled) {
     return isWebLink(item.paymentUrl)
-      ? <Button href={item.paymentUrl} variant="accent" {...rest}>{children}</Button>
+      ? <Button href={item.paymentUrl} variant="accent" buy {...rest}>{children}</Button>
       : <WhatsAppButton message={enquiryMessage(item.title)} {...rest}>{children}</WhatsAppButton>
   }
   return (
     <>
-      <Button variant="accent" aria-haspopup="dialog" onClick={() => { clicked(); setOpen(true) }} {...rest}>{children}</Button>
+      <Button variant="accent" buy aria-haspopup="dialog" onClick={() => { clicked(); setOpen(true) }} {...rest}>{children}</Button>
       {open && <Suspense fallback={null}><CheckoutDialog item={item} onClose={() => setOpen(false)} /></Suspense>}
     </>
   )

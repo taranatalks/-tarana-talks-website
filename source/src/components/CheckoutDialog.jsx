@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Lock, X } from 'lucide-react'
 import Button from './Button.jsx'
+import BuyFx from './BuyFx.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { Countdown } from './Price.jsx'
 import { openPaymentHelp, PaymentHelpLink } from './PaymentHelp.jsx'
@@ -118,7 +119,7 @@ export default function CheckoutDialog({ item, onClose }) {
               <label className="checkout__trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
               <label className="checkout__consent"><input type="checkbox" required defaultChecked={false} /><span>I agree that Tarana Talks may use these details to process this order and contact me about it. See the <Link to="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>
               {error && <p className="checkout__error" role="alert">{error}</p>}
-              <button type="submit" className="btn btn--accent">{busy ? (order ? 'Checking your payment' : 'Opening payment') : `Continue to ${price ? `pay ${price}` : 'payment'}`}</button>
+              <button type="submit" className={`btn btn--accent ${busy ? '' : 'btn--buy'}`}>{!busy && <BuyFx />}<span>{busy ? (order ? 'Checking your payment' : 'Opening payment') : `Continue to ${price ? `pay ${price}` : 'payment'}`}</span></button>
               <p className="secure"><Lock size={16} aria-hidden="true" /><span>Secure payment with Razorpay. UPI, cards and net banking.</span></p>
             </fieldset>
             {!busy && <button type="button" className="checkout__help" onClick={openPaymentHelp}>Having payment issues?</button>}
@@ -128,7 +129,7 @@ export default function CheckoutDialog({ item, onClose }) {
           <>
             <h2 id="checkout-title">The price has changed</h2>
             <p>{order.amount > item.price * 100 ? 'The offer has just ended.' : 'The price was updated a moment ago.'} <strong>{item.title}</strong> is now <strong>{formatPrice(order.amount / 100, order.currency)}</strong>.</p>
-            <div className="btn-row"><Button variant="accent" onClick={retry}>Pay {formatPrice(order.amount / 100, order.currency)}</Button><Button variant="outline" onClick={close}>Not now</Button></div>
+            <div className="btn-row"><Button variant="accent" buy onClick={retry}>Pay {formatPrice(order.amount / 100, order.currency)}</Button><Button variant="outline" onClick={close}>Not now</Button></div>
           </>
         )}
         {step === 'paid' && (
@@ -153,14 +154,14 @@ export default function CheckoutDialog({ item, onClose }) {
             <h2 id="checkout-title">{step === 'failed' ? 'The payment did not go through' : 'Payment not completed'}</h2>
             <p>{step === 'failed' ? 'If any money was taken, your bank returns it.' : 'You have not been charged.'} You can try again with the same or another payment method.</p>
             {error && <p className="checkout__error" role="alert">{error}</p>}
-            <div className="btn-row"><Button variant="accent" onClick={retry}>Try again</Button>{help}</div>
+            <div className="btn-row"><Button variant="accent" buy onClick={retry}>Try again</Button>{help}</div>
           </>
         )}
         {step === 'unfinished' && (
           <>
             <h2 id="checkout-title">Payment not completed</h2>
             <p>Your bank or app has not confirmed a payment. If you did approve it, wait a minute and check again. Otherwise you can try again now.</p>
-            <div className="btn-row"><Button variant="accent" onClick={retry}>Try again</Button><Button variant="outline" onClick={() => settle(order)}>Check again</Button>{help}</div>
+            <div className="btn-row"><Button variant="accent" buy onClick={retry}>Try again</Button><Button variant="outline" onClick={() => settle(order)}>Check again</Button>{help}</div>
           </>
         )}
         {step === 'saved' && (

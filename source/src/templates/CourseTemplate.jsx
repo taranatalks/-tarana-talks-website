@@ -1,7 +1,7 @@
 import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
 import RelatedItems from './RelatedItems.jsx'
-import CoverImage from '../components/CoverImage.jsx'
+import Banner from '../components/Banner.jsx'
 import { levels } from '../data/taxonomy.js'
 import VideoPlayer from '../components/VideoPlayer.jsx'
 import { youtubeId } from '../utils/youtube.js'
@@ -19,7 +19,6 @@ function LevelScale({ level }) {
 /** Master template for every course. Section order is in layouts.js. */
 export default function CourseTemplate({ item }) {
   const lecture = youtubeId(item.previewVideoUrl)
-  const image = <CoverImage item={item} alt={`${item.title} course`} ratio="16 / 10" eager />
   return (
     <DetailLayout
       item={item}
@@ -28,7 +27,8 @@ export default function CourseTemplate({ item }) {
       byline={item.person && `with ${item.person.name}`}
       media={
         <div className="frame">
-          {lecture ? <VideoPlayer id={lecture} title={`First lecture of ${item.title}`} label="Watch the first lecture free" note="The full lecture, no sign-up">{image}</VideoPlayer> : image}
+          <Banner item={item} kind="courses" alt={`${item.title} course`} ratio={16 / 10}
+            video={lecture && ((image) => <VideoPlayer id={lecture} title={`First lecture of ${item.title}`} label="Watch the first lecture free" note="The full lecture, no sign-up">{image}</VideoPlayer>)} />
           <LevelScale level={item.level} />
         </div>
       }

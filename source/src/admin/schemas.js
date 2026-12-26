@@ -5,11 +5,12 @@
  * on the public page means using it in templates/sections.
  *
  * Field types: text, textarea, number, money, url, youtube, slug, date, time, select, relation,
- * days, checks, switch, hours (buttons and a number), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
+ * days, checks, switch, range (a slider), hours (buttons and a number), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
  * tags (removable labels).
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
 import { offerHours } from './offerTiming.js'
+import { bannerDefaults } from '../utils/banner.js'
 import { allLevels, availability, classTypes, currencies, levels, priceUnits, weekDays } from '../data/taxonomy.js'
 
 const pairs = (map) => Object.entries(map).map(([value, label]) => ({ value, label: label[0].toUpperCase() + label.slice(1) }))
@@ -57,6 +58,15 @@ const offer = { title: 'Offer', fields: [
   { key: 'offerNote', label: 'Promotional description', type: 'textarea', rows: 2, when: offerOn, help: 'Optional. Shown under the price on the product page.' },
 ] }
 const coverFit = { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, options: [{ value: 'cover', label: 'Fill the frame' }, { value: 'contain', label: 'Show the whole image' }] }
+/** The banner on course and class pages. The preview above these settings is the real one. */
+const hasCover = (r) => Boolean(r.coverId)
+const banner = (label, best) => [
+  { key: 'coverId', label, type: 'image', banner: true, best },
+  { key: 'coverFit', label: 'How the image fits', type: 'select', plain: true, when: hasCover, options: [{ value: 'contain', label: 'Show the whole image (recommended)' }, { value: 'cover', label: 'Fill the frame, edges may be cut' }] },
+  { key: 'coverScale', label: 'Image size', type: 'range', min: 85, max: 100, blank: bannerDefaults.coverScale, unit: '%', when: hasCover, help: 'Smaller leaves more room around the image.' },
+  { key: 'coverX', label: 'Move left or right', type: 'range', min: 0, max: 100, blank: 50, ends: ['Left', 'Right'], when: hasCover },
+  { key: 'coverY', label: 'Move up or down', type: 'range', min: 0, max: 100, blank: 50, ends: ['Up', 'Down'], when: hasCover, help: 'With "Fill the frame", these two choose which part stays in view.' },
+]
 const samples = { title: 'Hidden until you confirm', side: true, when: (r) => r.placeholders?.length > 0, fields: [{ key: 'placeholders', label: 'Example details', type: 'tags', help: 'These were written as examples, so visitors do not see them. Check each one, then remove its label here to show it on the page.' }] }
 
 export const schemas = {
@@ -86,7 +96,7 @@ export const schemas = {
   },
   courses: {
     label: 'Courses', one: 'course', path: 'courses', publishable: true, featurable: true, ratio: '16 / 10', priced: true,
-    blank: { currency: 'INR', coverFit: 'cover', level: 'Beginner', facts: [{ label: 'Format', value: 'Pre-recorded video' }] },
+    blank: { currency: 'INR', ...bannerDefaults, level: 'Beginner', facts: [{ label: 'Format', value: 'Pre-recorded video' }] },
     groups: [
       { title: 'Basics', fields: [...basics('Course title'), ...relations('Instructor', levels), { key: 'duration', label: 'Course duration', type: 'text', width: 'half', placeholder: 'For example, 8 hours of video' }] },
       { title: 'Price and purchase', fields: pricing },
@@ -103,13 +113,13 @@ export const schemas = {
         { key: 'includes', label: "What's included", type: 'list', item: 'line', help: 'Shown beside the price.' },
         facts, faqs,
       ] },
-      { title: 'Course cover', side: true, fields: [{ key: 'coverId', label: 'Cover', type: 'image', ratio: '16 / 10', best: '1600 x 1000 px, landscape' }, coverFit] },
+      { title: 'Course cover', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more') },
       samples,
     ],
   },
   liveClasses: {
     label: 'Live Classes', one: 'live class', path: 'live-classes', publishable: true, featurable: true, ratio: '4 / 3',
-    blank: { coverFit: 'cover', classType: 'Group', level: 'Beginner' },
+    blank: { ...bannerDefaults, classType: 'Group', level: 'Beginner' },
     groups: [
       { title: 'Basics', fields: [...basics('Class title'), { key: 'classType', label: 'Class type', type: 'select', options: classTypes, width: 'half' }, ...relations('Instructor', allLevels)] },
       { title: 'About this class', fields: [
@@ -121,13 +131,13 @@ export const schemas = {
         { key: 'includes', label: "What's included", type: 'list', item: 'line', help: 'Shown beside the price.' },
         { ...facts, help: 'Shown with the batch information, such as Where: Online.' }, faqs,
       ] },
-      { title: 'Class cover', side: true, fields: [{ key: 'coverId', label: 'Cover', type: 'image', ratio: '4 / 3', best: '1600 x 1200 px, landscape' }, coverFit] },
+      { title: 'Class cover', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more') },
       samples,
     ],
   },
   batches: {
     label: 'Batches', one: 'batch', path: 'batches', publishable: true, ratio: '4 / 3', priced: true,
-    blank: { currency: 'INR', priceUnit: 'month', timezone: 'Asia/Kolkata', duration: 60, availability: 'open', coverFit: 'cover', days: [] },
+    blank: { currency: 'INR', priceUnit: 'month', timezone: 'Asia/Kolkata', duration: 60, availability: 'open', ...bannerDefaults, days: [] },
     groups: [
       { title: 'Batch', fields: [
         { key: 'title', label: 'Batch name', type: 'text', required: true, placeholder: 'For example, Beginner, weekday evenings' },
@@ -155,7 +165,7 @@ export const schemas = {
         { ...pricing[2], label: 'Enrolment or payment link' },
       ] },
       offer,
-      { title: 'Batch image', side: true, fields: [{ key: 'coverId', label: 'Image', type: 'image', ratio: '4 / 3', best: '1600 x 1200 px. Optional: the class cover is used when empty' }, coverFit] },
+      { title: 'Batch image', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more. Optional: the class banner is used when empty') },
       samples,
     ],
   },

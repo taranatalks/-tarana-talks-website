@@ -118,7 +118,7 @@ export default function Field({ field, record, value, onChange, error, collectio
   const describedBy = [error && `${id}-e`, field.help && `${id}-h`].filter(Boolean).join(' ') || undefined
   const base = { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy, 'data-field': field.key }
 
-  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} />
+  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} banner={field.banner && { record, kind: collection === 'courses' ? 'courses' : 'liveClasses' }} />
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'offerState') return <OfferState {...{ record, collection, onChange }} />
   if (field.type === 'list') return <ListField field={field} value={value || []} onChange={onChange} />
@@ -154,6 +154,17 @@ export default function Field({ field, record, value, onChange, error, collectio
     return (
       <div className="field">
         <button type="button" className="switch" role="switch" aria-checked={on} aria-describedby={describedBy} data-field={field.key} onClick={() => onChange(!on)}><i aria-hidden="true" /><span>{field.label}</span></button>
+        {field.help && <p className="field__help" id={`${id}-h`}>{field.help}</p>}
+      </div>
+    )
+  }
+  if (field.type === 'range') {
+    const now = value ?? field.blank
+    return (
+      <div className="field range">
+        <label className="field__label" htmlFor={id}>{field.label}<output htmlFor={id}>{field.unit ? `${now}${field.unit}` : now === 50 ? 'Centre' : now < 50 ? field.ends[0] : field.ends[1]}</output></label>
+        <input {...base} type="range" min={field.min} max={field.max} step="1" value={now} onChange={(e) => onChange(Number(e.target.value))} />
+        {now !== field.blank && <button type="button" className="link-btn" onClick={() => onChange(field.blank)}>Reset<span className="visually-hidden"> {field.label}</span></button>}
         {field.help && <p className="field__help" id={`${id}-h`}>{field.help}</p>}
       </div>
     )

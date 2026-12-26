@@ -1,7 +1,7 @@
 import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
 import RelatedItems from './RelatedItems.jsx'
-import CoverImage from '../components/CoverImage.jsx'
+import Banner from '../components/Banner.jsx'
 import VideoPlayer from '../components/VideoPlayer.jsx'
 import { youtubeId } from '../utils/youtube.js'
 import { classLabel } from '../components/LiveClassCard.jsx'
@@ -18,7 +18,6 @@ export default function LiveClassTemplate({ item, batchSlug }) {
   // What the visitor pays for: the chosen batch, named so an enquiry is clear.
   const offer = batch ? { ...batch, title: several ? `${item.title}, ${batch.title}` : item.title } : { ...item, price: null, offer: null, paymentUrl: '' }
   const intro = youtubeId(batch?.introVideoUrl)
-  const image = <CoverImage item={batch?.image ? batch : item} alt={item.title} ratio={intro ? '16 / 9' : '4 / 3'} eager />
   return (
     <DetailLayout
       item={item}
@@ -26,7 +25,12 @@ export default function LiveClassTemplate({ item, batchSlug }) {
       parent={{ to: '/live-classes', label: 'Live Classes' }}
       tags={[classLabel(item), item.category, several && batch.title]}
       byline={person && `with ${person.name}`}
-      media={<div className="frame">{intro ? <VideoPlayer id={intro} title={`Introduction to ${offer.title}`} label="Meet this batch" note="A short introduction">{image}</VideoPlayer> : image}</div>}
+      media={
+        <div className="frame">
+          <Banner item={batch?.image ? batch : item} kind="liveClasses" alt={item.title} ratio={4 / 3}
+            video={intro && ((image) => <VideoPlayer id={intro} title={`Introduction to ${offer.title}`} label="Meet this batch" note="A short introduction">{image}</VideoPlayer>)} />
+        </div>
+      }
       look={intro && { label: 'Watch the intro', video: true }}
       facts={[
         item.classType && { label: 'Class type', value: item.classType },

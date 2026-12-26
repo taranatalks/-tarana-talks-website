@@ -3,12 +3,14 @@ import { ImagePlus } from 'lucide-react'
 import { accept, prepareImage, willCrop } from './images.js'
 import { useAdmin } from './AdminContext.jsx'
 import { asset } from '../utils/links.js'
+import Banner from '../components/Banner.jsx'
 
 /**
  * Choose, preview, replace or remove an image. The value is a stored image's id, or a
- * chosen file waiting to be uploaded when the form is saved.
+ * chosen file waiting to be uploaded when the form is saved. `banner` shows it exactly as
+ * the course or class page will, with the settings in the form.
  */
-export default function ImageField({ label, value, onChange, ratio = '4 / 3', best, fit = 'cover' }) {
+export default function ImageField({ label, value, onChange, ratio = '4 / 3', best, fit = 'cover', banner }) {
   const { content } = useAdmin()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -33,11 +35,11 @@ export default function ImageField({ label, value, onChange, ratio = '4 / 3', be
   return (
     <div className="image-field">
       <span className="field__label" id={`${id}-l`}>{label}</span>
-      <div className={`image-field__drop ${over ? 'is-over' : ''}`} style={{ '--ratio': ratio }}
+      <div className={`image-field__drop ${over ? 'is-over' : ''} ${banner && src ? 'image-field__drop--banner' : ''}`} style={{ '--ratio': ratio }}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]) }}>
-        {src
-          ? <img src={asset(src)} alt={`${label} preview`} style={{ objectFit: fit }} />
+        {src && banner ? <Banner item={{ ...banner.record, image: src, imageWidth: image.width, imageHeight: image.height }} kind={banner.kind} alt={`${label} preview`} ratio={banner.kind === 'courses' ? 16 / 10 : 4 / 3} />
+          : src ? <img src={asset(src)} alt={`${label} preview`} style={{ objectFit: fit }} />
           : <button type="button" onClick={() => input.current.click()}><ImagePlus size={26} aria-hidden="true" /><span>{busy ? 'Preparing image' : 'Choose or drop an image'}</span></button>}
       </div>
       <input ref={input} id={id} type="file" accept={accept} aria-labelledby={`${id}-l`} className="visually-hidden" tabIndex={-1} onChange={(e) => choose(e.target.files[0])} />
@@ -48,7 +50,7 @@ export default function ImageField({ label, value, onChange, ratio = '4 / 3', be
         </div>
       )}
       {value?.pending && <p className="field__help">New image, {value.width} x {value.height} px. It is uploaded when you save.</p>}
-      {src && fit === 'cover' && willCrop(image, ratio) && <p className="field__help">The edges are cropped to fit the frame, as shown here.</p>}
+      {src && !banner && fit === 'cover' && willCrop(image, ratio) && <p className="field__help">The edges are cropped to fit the frame, as shown here.</p>}
       {error && <p className="field__error" role="alert">{error}</p>}
       <p className="field__help">JPG, PNG or WebP, up to 15 MB.{best && ` Best size: ${best}.`}</p>
     </div>
