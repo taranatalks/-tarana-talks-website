@@ -239,6 +239,14 @@ export const schemas = {
       ] },
       { title: 'Your photograph', side: true, when: is('founder'), fields: [{ key: 'photoId', label: 'Photograph', type: 'image', ratio: '4 / 5', best: '1200 x 1500 px, upright' }] },
 
+      { title: 'Achievement', when: is('achievement'), fields: [
+        { key: 'on', label: 'Show this section on the homepage', type: 'switch', blank: true },
+        { key: 'number', label: 'Number in 3D', type: 'text', width: 'half', placeholder: '1,000+', help: 'Figures, commas and a plus sign. It counts up to this number.' },
+        { key: 'title', label: 'Line below the number', type: 'text' },
+        { key: 'text', label: 'Supporting message', type: 'textarea', rows: 3 },
+        { key: 'stats', label: 'Smaller figures (optional)', type: 'rows', item: 'figure', help: 'Up to three. Add only figures you can prove. Leave this empty to show none.', fields: [{ key: 'value', label: 'Figure', type: 'text', width: 'half', placeholder: 'For example, 10+' }, { key: 'label', label: 'What it counts', type: 'text', width: 'half', placeholder: 'For example, Years of teaching' }] },
+      ] },
+
       { title: 'Payment assistance', when: is('payment-help'), fields: [
         { key: 'buttonOn', label: 'Show the floating "Having payment issues?" button', type: 'switch', blank: true },
         { key: 'manualOn', label: 'Enable UPI payment assistance', type: 'switch', blank: true, help: 'Off: the panel offers WhatsApp support only.' },

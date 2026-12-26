@@ -1,4 +1,5 @@
 import HeroScene from '../components/HeroScene.jsx'
+import Achievement from '../components/Achievement.jsx'
 import Script from '../components/Script.jsx'
 import PartnerButton from '../components/PartnerButton.jsx'
 import Button from '../components/Button.jsx'
@@ -14,6 +15,7 @@ import CtaSection from '../components/CtaSection.jsx'
 import StringDivider from '../components/StringDivider.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { asset } from '../utils/links.js'
+import { achievement, numberOk } from '../data/achievement.js'
 import { testimonials } from '../data/testimonials.js'
 import { featured } from '../content/resolve.js'
 import { useContent } from '../content/ContentProvider.jsx'
@@ -37,6 +39,7 @@ export default function HomePage() {
   const ebooks = featured(content.ebooks).slice(0, 4)
   const courses = featured(content.courses).slice(0, 4)
   const liveClasses = featured(content.liveClasses).slice(0, 2)
+  const proud = { ...achievement, ...content.pages?.achievement }
   return (
     <>
       <section className="hero">
@@ -53,6 +56,8 @@ export default function HomePage() {
         </div>
       </section>
       <StringDivider />
+
+      {proud.on !== false && numberOk(proud.number) && <Achievement number={proud.number} title={proud.title} text={proud.text} stats={(proud.stats || []).filter((x) => x.value && x.label)} />}
 
       <section className="section sand" id="explore">
         <div className="container">

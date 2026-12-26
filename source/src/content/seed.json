@@ -1012,6 +1012,18 @@
       "businessName": "",
       "registrationNumber": "",
       "details": []
+    },
+    {
+      "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a05",
+      "slug": "achievement",
+      "title": "Students Taught in the Last 2 Years",
+      "photoId": null,
+      "createdAt": "2026-12-27T00:00:00Z",
+      "updatedAt": "2026-12-27T00:00:00Z",
+      "on": true,
+      "number": "1,000+",
+      "text": "Helping aspiring musicians find their rhythm, build their skills and grow through the joy of music.",
+      "stats": []
     }
   ]
 }

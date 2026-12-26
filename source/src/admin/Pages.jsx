@@ -4,6 +4,7 @@ import { PageHeader } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
 
 const about = {
+  achievement: ['Achievement on the homepage', 'The large 3D number after the opening, and the words below it.', '/'],
   founder: ['Founder page', 'Your name, photograph, story, vision and philosophy.', '/founder'],
   tribute: ['Tribute on the eBooks page', 'The photograph and quotation of Pandit Ravi Shankar.', '/ebooks'],
 }

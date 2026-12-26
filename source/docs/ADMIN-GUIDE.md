@@ -144,3 +144,6 @@ everything you change stays in that one browser. **Do not enter real work in it.
 
 ## Policy pages
 The refund, delivery, privacy and terms pages are in `src/pages/LegalPage.jsx`. Contact details come from `src/data/site.js`. Fill in `contact.location` there to show a business address in the footer and on the contact page.
+
+## The achievement on the homepage
+Open **Pages > Achievement on the homepage** to change the large 3D number, the words below it, or up to three smaller figures. The number takes figures, commas and a plus sign. Add only figures you can prove. The switch at the top hides the section.

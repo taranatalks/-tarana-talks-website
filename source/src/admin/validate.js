@@ -1,3 +1,4 @@
+import { numberOk } from '../data/achievement.js'
 import { previewDefault, previewOf, previewTypeOf } from '../content/preview.js'
 import { isWebLink } from '../content/model.js'
 import { youtubeId } from '../utils/youtube.js'
@@ -32,6 +33,8 @@ export function validate(collection, record, content) {
   }
   if (collection === 'pages') {
     if (!record.title?.trim()) errors.title = 'This cannot be empty.'
+    if (record.slug === 'achievement' && !numberOk(record.number)) errors.number = 'Use figures, commas and a plus sign only, for example 1,000+.'
+    if (record.slug === 'achievement' && (record.stats || []).filter((x) => x.value || x.label).length > 3) errors.stats = 'Three is the most that fits.'
     if (record.upiId && !/^[\w.-]{2,}@[a-z][\w.-]*$/i.test(record.upiId)) errors.upiId = 'A UPI ID looks like name@bank.'
     if (record.upiNumber && !/^(\+?91[\s-]?)?[6-9]\d{4}\s?\d{5}$/.test(record.upiNumber)) errors.upiNumber = 'Enter the 10-digit mobile number linked to your UPI account.'
     if (record.registrationNumber && !/^UDYAM-[A-Z]{2}-\d{2}-\d{7}$/.test(record.registrationNumber)) errors.registrationNumber = 'It should look like UDYAM-XX-00-0000000.'
