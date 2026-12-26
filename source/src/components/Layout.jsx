@@ -3,7 +3,9 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import PaymentHelp from './PaymentHelp.jsx'
+import AdConsent from './AdConsent.jsx'
 import { rememberSource } from '../utils/shop.js'
+import { metaPage } from '../utils/meta.js'
 import { metaFor, pagesFor } from '../utils/seo.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
@@ -35,6 +37,7 @@ export default function Layout() {
   }, [pathname, pages, content.status])
 
   useEffect(rememberSource, [])
+  useEffect(() => metaPage(), [pathname])
 
   // Scroll to "#section" links, otherwise start new pages at the top.
   useEffect(() => {
@@ -52,6 +55,7 @@ export default function Layout() {
       <main id="main" tabIndex={-1}><Outlet /></main>
       <Footer />
       <PaymentHelp />
+      <AdConsent />
     </>
   )
 }

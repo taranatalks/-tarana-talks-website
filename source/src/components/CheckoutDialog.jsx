@@ -9,6 +9,7 @@ import { openPaymentHelp, PaymentHelpLink } from './PaymentHelp.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
 import { checkPayment, deliveryOn, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
+import { metaCheckout, metaIds, metaLead } from '../utils/meta.js'
 import { site } from '../data/site.js'
 
 const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
@@ -63,7 +64,8 @@ export default function CheckoutDialog({ item, onClose }) {
       modal: { confirm_close: true, ondismiss: () => { reportProgress(current.order, 'closed'); ref.current?.showModal(); settle(current) } },
     })
     checkout.open()
-    reportProgress(current.order, 'opened')
+    metaCheckout(item, current)
+    reportProgress(current.order, 'opened', metaIds())
   }
 
   const submit = async (e) => {
@@ -77,8 +79,8 @@ export default function CheckoutDialog({ item, onClose }) {
     setError('')
     setStep('busy')
     try {
-      const result = await startCheckout(key.current, target, { ...next, website: form.website })
-      if (result.status === 'saved') return setStep('saved')
+      const result = await startCheckout(key.current, target, { ...next, website: form.website }, metaIds())
+      if (result.status === 'saved') { metaLead(item, key.current); return setStep('saved') }
       if (result.status === 'successful') return setStep('paid')
       setOrder(result)
       // An offer can end while this is open. Nobody pays a price they have not seen.

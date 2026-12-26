@@ -67,6 +67,8 @@ const banner = (label, best) => [
   { key: 'coverX', label: 'Move left or right', type: 'range', min: 0, max: 100, blank: 50, ends: ['Left', 'Right'], when: hasCover },
   { key: 'coverY', label: 'Move up or down', type: 'range', min: 0, max: 100, blank: 50, ends: ['Up', 'Down'], when: hasCover, help: 'With "Fill the frame", these two choose which part stays in view.' },
 ]
+/** Kept the same for good, so Meta sees one product even if its page address changes. */
+const metaGroup = { title: 'Meta advertising', side: true, fields: [{ key: 'metaId', label: 'Product ID for Meta', type: 'text', help: 'Sent with every Meta event about this product. Do not change it once your ads run. Leave empty to use the page address.' }] }
 const samples = { title: 'Hidden until you confirm', side: true, when: (r) => r.placeholders?.length > 0, fields: [{ key: 'placeholders', label: 'Example details', type: 'tags', help: 'These were written as examples, so visitors do not see them. Check each one, then remove its label here to show it on the page.' }] }
 
 export const schemas = {
@@ -91,6 +93,7 @@ export const schemas = {
         { key: 'coverStyle', label: 'How the cover is shown', type: 'select', plain: true, options: [{ value: 'book', label: 'As a 3D book' }, { value: 'flat', label: 'Exactly as uploaded' }] },
         coverFit,
       ] },
+      metaGroup,
       samples,
     ],
   },
@@ -114,6 +117,7 @@ export const schemas = {
         facts, faqs,
       ] },
       { title: 'Course cover', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more') },
+      metaGroup,
       samples,
     ],
   },
@@ -132,6 +136,7 @@ export const schemas = {
         { ...facts, help: 'Shown with the batch information, such as Where: Online.' }, faqs,
       ] },
       { title: 'Class cover', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more') },
+      metaGroup,
       samples,
     ],
   },

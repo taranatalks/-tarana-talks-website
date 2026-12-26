@@ -13,6 +13,7 @@ import DraftPreview from './DraftPreview.jsx'
 import './admin.css'
 
 const Reviews = lazy(() => import('./Reviews.jsx'))
+const Meta = lazy(() => import('./Meta.jsx'))
 const CrmPage = lazy(() => import('./crm/CrmPage.jsx'))
 const loadBackend = () => import('../content/repositories/supabaseRepository.js')
 const loadDemo = () => import('../content/repositories/demoRepository.js')
@@ -75,6 +76,7 @@ export default function AdminApp() {
           <Route path="settings" element={<Settings />} />
           <Route path="settings/upi-payment" element={<Editor collection="pages" slug="payment-help" />} />
           <Route path="settings/business-verification" element={<Editor collection="pages" slug="business-verification" />} />
+          <Route path="settings/meta" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><Meta /></Suspense> : <div className="panel panel--empty"><h1>Meta Pixel and Conversions API</h1><p>This needs the live backend. It is not part of the demo.</p></div>} />
           <Route path="pages" element={<Pages />} />
           <Route path="live-classes/:classId/batches/:id" element={<Editor collection="batches" />} />
           <Route path=":path" element={<ItemList />} />

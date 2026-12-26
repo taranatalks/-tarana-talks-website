@@ -417,3 +417,11 @@ button.footer__udyam:hover span { text-decoration: underline; text-decoration-co
 .viewer__pages img + img { margin-top: 14px; }
 .viewer__pages.is-large img { width: 210%; max-width: none; }
 .viewer__foot { display: flex; justify-content: center; padding: 4px 16px calc(6px + env(safe-area-inset-bottom)); background: #fff; }
+
+/* ---------- Advertising choice ---------- */
+.ad-consent { position: fixed; z-index: 45; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom) + var(--buy-bar, 0px)); width: min(420px, calc(100vw - 28px)); padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 6px 6px 24px 6px; box-shadow: var(--shadow-lg); font-size: 0.9375rem; line-height: 1.5; }
+.ad-consent a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ad-consent .btn-row { margin-top: 12px; }
+.ad-consent .btn-row > * { flex: 1; }
+.footer__choices { margin-right: 26px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+@media (max-width: 560px) { .ad-consent { padding: 12px 14px; font-size: 0.875rem; line-height: 1.4; } .ad-consent .btn-row { margin-top: 9px; } .ad-consent .btn { min-height: 40px; } }

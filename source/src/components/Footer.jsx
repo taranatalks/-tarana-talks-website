@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react'
 import { BusinessFooter } from './BusinessTrust.jsx'
 import { openPaymentHelp } from './PaymentHelp.jsx'
 import { site, navigation } from '../data/site.js'
+import { AdChoicesLink } from './AdConsent.jsx'
 import { useContent } from '../content/ContentProvider.jsx'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
 
@@ -48,7 +49,7 @@ export default function Footer() {
             {/* Convenience only. The dashboard is protected by the server, not by being hard to find. */}
             {site.showAdminLink && <Link className="footer__staff" to="/admin" rel="nofollow" aria-label="Staff sign in"><Lock size={13} aria-hidden="true" /></Link>}
           </p>
-          <p><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link></p>
+          <p><AdChoicesLink /><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link></p>
         </div>
       </div>
     </footer>

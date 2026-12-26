@@ -1,4 +1,5 @@
 import { client, explain } from '../../content/repositories/supabaseRepository.js'
+import { supabaseUrl } from '../../content/repositories/config.js'
 
 const check = ({ data, error }) => {
   if (error) throw new Error(explain(error))
@@ -31,6 +32,19 @@ export const crm = {
   reviews: async () => check(await client.from('reviews').select('*, review_media(*)').in('status', ['Pending', 'Approved', 'Hidden']).order('created_at', { ascending: false }).order('position', { referencedTable: 'review_media' }).limit(1000)),
   setReview: (id, status, reply) => rpc('crm_review_set', { p_id: id, p_status: status, p_reply: reply }),
   deleteReview: (id) => rpc('crm_review_delete', { p_id: id }),
+  meta: (days) => rpc('crm_meta', { p_days: days }),
+  metaEvents: (test, name, status) => rpc('crm_meta_events', { p_test: test, p_name: name || null, p_status: status || null, p_limit: 100 }),
+  saveMeta: (p) => rpc('crm_meta_save', { p }),
+  disconnectMeta: () => rpc('crm_meta_disconnect'),
+  retryMeta: (id) => rpc('crm_meta_retry', { p_id: id || null }),
+  /** Asks the server to talk to Meta. The token itself never comes to the browser. */
+  testMeta: async (target) => {
+    const { data } = await client.auth.getSession()
+    const res = await fetch(`${supabaseUrl}/functions/v1/shop/meta-test`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token}` }, body: JSON.stringify({ target }) })
+    const answer = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(answer.error || 'The test could not run. Try again in a moment.')
+    return answer
+  },
   saveFollowup: async (id, patch) => check(await client.from('followups').update(patch).eq('id', id).select('id')),
   saveAd: async (row) => check(await client.from('ad_spend').upsert(row).select('id')),
 }

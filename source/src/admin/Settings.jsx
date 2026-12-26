@@ -39,6 +39,7 @@ export default function Settings() {
       <ul className="page-links settings-links">
         {help && <li><Link to="/admin/settings/upi-payment"><span><strong>UPI Payment Settings</strong><span>{help.manualOn === false ? 'UPI assistance is off' : [help.photoId ? 'QR code added' : 'No QR code yet', help.upiId || 'no UPI ID', help.upiNumber || 'no UPI number', help.markId ? 'brand mark added' : 'no brand mark'].join(', ')}</span></span><ChevronRight size={20} aria-hidden="true" /></Link></li>}
         {business && <li><Link to="/admin/settings/business-verification"><span><strong>Business Verification</strong><span>{business.on === false ? 'The Udyam section is off' : business.certificate ? 'Udyam section and certificate are on the website' : 'Udyam section is on. Upload the certificate to show the View button'}</span></span><ChevronRight size={20} aria-hidden="true" /></Link></li>}
+        <li><Link to="/admin/settings/meta"><span><strong>Marketing Integrations</strong><span>Meta Pixel and Conversions API, for your Facebook and Instagram ads</span></span><ChevronRight size={20} aria-hidden="true" /></Link></li>
       </ul>
       <section className="panel">
         <h2>Instruments and categories</h2>

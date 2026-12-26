@@ -8,6 +8,7 @@ import NotFoundPage from './NotFoundPage.jsx'
 import Button from '../components/Button.jsx'
 import { useContent } from '../content/ContentProvider.jsx'
 import { track } from '../utils/shop.js'
+import { metaView } from '../utils/meta.js'
 import { findBySlug } from '../content/resolve.js'
 
 /** Finds the item for the current URL and hands it to its template. */
@@ -17,7 +18,7 @@ const fromSlug = (collection, Template, prop = 'item') =>
     const content = useContent()
     const item = findBySlug(content[collection], slug)
     const id = prop === 'item' ? item?.id : null
-    useEffect(() => { if (id) track('page_view', id) }, [id])
+    useEffect(() => { if (id) { track('page_view', id); metaView(collection, item) } }, [id]) // eslint-disable-line
     if (item && (!batch || item.batches?.some((b) => b.slug === batch))) return <Template key={slug} {...{ [prop]: item, batchSlug: batch }} />
     if (content.status === 'loading') return <div className="container page-status" role="status">Loading</div>
     if (content.status === 'error') {

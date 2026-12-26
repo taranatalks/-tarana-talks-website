@@ -7,9 +7,9 @@ import { supabaseUrl, supabaseKey, backendConnected } from '../content/repositor
 const ENDPOINT = `${supabaseUrl}/functions/v1/shop`
 export const shopEnabled = backendConnected
 
-const uuid = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16))
+export const uuid = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16))
 const memory = {}
-const store = {
+export const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)) ?? memory[key] } catch { return memory[key] } },
   set(key, value) { memory[key] = value; try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private window */ } },
 }
@@ -86,9 +86,10 @@ export function track(type, product) {
 export const deliveryOn = (id) => fetch(`${supabaseUrl}/rest/v1/rpc/delivery_on`, { method: 'POST', headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_id: id }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
 
 export const newKey = uuid
-export const startCheckout = (key, target, details) =>
-  send('checkout', { key, ...target, ...details, consent: true, visitor: visitor().id, first_visit: visitor().first, from: source(), test: testCode() }, { tries: 3 })
-export const reportProgress = (order, type) => send('progress', { order, type }, { tries: 2, keepalive: true }).catch(() => {})
+/** `meta` holds Meta's own identifiers, and only when the visitor allowed ad tracking. */
+export const startCheckout = (key, target, details, meta) =>
+  send('checkout', { key, ...target, ...details, consent: true, visitor: visitor().id, first_visit: visitor().first, from: source(), test: testCode(), meta }, { tries: 3 })
+export const reportProgress = (order, type, meta) => send('progress', { order, type, meta }, { tries: 2, keepalive: true }).catch(() => {})
 export const checkPayment = (order, response) =>
   send('verify', { order, ...(response && { payment: response.razorpay_payment_id, signature: response.razorpay_signature }) }, { tries: 3 })
 

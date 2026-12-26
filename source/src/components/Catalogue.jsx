@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { plural } from '../utils/format.js'
+import { metaSearch } from '../utils/meta.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
 const sorters = {
@@ -36,6 +37,13 @@ export default function Catalogue({ items, filters, noun, nounPlural, renderItem
   const [shown, setShown] = useState(PAGE)
   const query = params.get('q') || ''
   const sort = sorters[params.get('sort')] ? params.get('sort') : 'featured'
+
+  // Counted once typing stops, not for every letter.
+  useEffect(() => {
+    if (query.trim().length < 2) return
+    const wait = setTimeout(() => metaSearch(query.trim()), 1500)
+    return () => clearTimeout(wait)
+  }, [query])
 
   const set = (key, value) => {
     setShown(PAGE)

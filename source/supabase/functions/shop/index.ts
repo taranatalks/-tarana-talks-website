@@ -7,6 +7,8 @@
 //   POST /shop/sync       the Google Sheet, using its own key
 //   POST /shop/review     saves a customer review and says where its photos and video may be sent
 //   POST /shop/review-done  the files have arrived, so the review waits for approval
+//   POST /shop/meta       page and product views for Meta, only from visitors who allow it
+//   POST /shop/meta-test  "Test connection" in the dashboard, for signed-in administrators
 //   POST /shop/check      runs every 10 minutes: finds missed payments and abandoned checkouts
 // Secrets live in Supabase > Edge Functions > Secrets, never in this file.
 
@@ -127,8 +129,97 @@ async function clearInbox() {
   await db('shop_review_cleared', { p_paths: paths })
 }
 
+// ---------- Meta Conversions API ----------
+// Rows wait in meta_events. This sends them, and is never waited for by a customer or a payment.
+const META = env('META_API') || 'https://graph.facebook.com/v26.0'
+const ipOf = (req: Request) => (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+/** What the browser may add, checked. IP address and user agent come from the request itself. */
+function metaContext(req: Request, m: any) {
+  if (!m || typeof m !== 'object') return null
+  const out: Record<string, string> = { ua: (req.headers.get('user-agent') || '').slice(0, 500) }
+  const ip = ipOf(req)
+  if (/^[0-9a-f.:]{3,45}$/i.test(ip)) out.ip = ip
+  if (/^fb\.\d\.\d{10,16}\.\d{1,20}$/.test(m.fbp)) out.fbp = m.fbp
+  if (/^fb\.\d\.\d{10,16}\.[\w.-]{8,900}$/.test(m.fbc)) out.fbc = m.fbc
+  try { const u = new URL(m.url); if (ORIGINS.includes(u.origin) || u.hostname === 'localhost') out.url = u.origin + u.pathname } catch { /* no address */ }
+  return out
+}
+const plain = (text: string) => text.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\s]/gu, '').replace(/\s+/g, ' ').trim()
+/** One stored event in Meta's format. Personal details are normalised and hashed here, once, and nowhere else. */
+async function metaEvent(e: any) {
+  const c = e.context || {}, who = e.person
+  const user: Record<string, unknown> = { client_user_agent: c.ua, client_ip_address: c.ip, fbp: c.fbp, fbc: c.fbc }
+  const ids = [e.visitor_id, who?.id].filter(Boolean)
+  if (ids.length) user.external_id = await Promise.all(ids.map(sha))
+  if (who) {
+    const names = plain(who.name || '').split(' ').filter(Boolean)
+    const email = (who.email || '').trim().toLowerCase(), phone = (who.phone || '').replace(/\D/g, '').replace(/^0+/, '')
+    if (email) user.em = [await sha(email)]
+    if (phone) user.ph = [await sha(phone)]
+    if (names.length) user.fn = [await sha(names[0])]
+    if (names.length > 1) user.ln = [await sha(names[names.length - 1])]
+  }
+  const custom: Record<string, unknown> = { search_string: e.search || undefined, order_id: e.order_code || undefined }
+  if (e.content_id) {
+    Object.assign(custom, { content_type: 'product', content_ids: [e.content_id], content_name: e.title, contents: [{ id: e.content_id, quantity: 1, ...(e.value != null && { item_price: Number(e.value) }) }] })
+    if (e.value != null) Object.assign(custom, { value: Number(e.value), currency: e.currency })
+  }
+  return { event_name: e.name, event_id: e.event_id, event_time: Math.floor(Date.parse(e.event_time) / 1000), action_source: 'website',
+    event_source_url: e.url || c.url || ORIGINS[0], user_data: user, ...(Object.values(custom).some((v) => v !== undefined) && { custom_data: custom }) }
+}
+type Answer = { ok: boolean; error?: string; trace?: string; permanent?: boolean; setup?: boolean; data?: any }
+async function metaCall(path: string, token: string, body?: Record<string, unknown>): Promise<Answer> {
+  try {
+    // The token travels in a header, so it is never part of an address that could be logged.
+    const res = await fetch(`${META}/${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) })
+    const data = await res.json().catch(() => ({}))
+    if (res.ok && !data.error) return { ok: true, data, trace: data.fbtrace_id }
+    const e = data.error || {}
+    const text = `${e.error_user_msg || e.message || `Meta answered ${res.status}`}`.replaceAll(token, '[token]').replace(/EAA\w{20,}/g, '[token]')
+    const setup = [10, 102, 190].includes(e.code) || (e.code >= 200 && e.code < 300) || (e.code === 100 && e.error_subcode === 33)
+    // Wrong credentials and busy periods are waited out. Only a request Meta calls faulty is given up.
+    const permanent = !setup && !e.is_transient && res.status < 500 && res.status !== 429 && e.code === 100
+    return { ok: false, error: `${text}${e.code ? ` (code ${e.code})` : ''}`, trace: e.fbtrace_id, setup, permanent }
+  } catch (error) {
+    return { ok: false, error: (error as Error).name === 'TimeoutError' ? 'Meta did not answer in time.' : 'Meta could not be reached.' }
+  }
+}
+async function sendToMeta() {
+  const k = await db('shop_meta_keys')
+  if (!k.pixel || !(k.token || k.test_token)) return
+  for (let round = 0; round < 4; round++) {
+    const rows = await db('shop_meta_claim', { p_limit: 50 })
+    if (!rows.length) return
+    let stop = false
+    for (const test of [false, true]) {
+      const group = rows.filter((r: any) => r.test === test)
+      if (!group.length) continue
+      const own = test && k.test_pixel
+      const post = async (list: any[]) => metaCall(`${own ? k.test_pixel : k.pixel}/events`, own ? k.test_token : k.token,
+        { data: await Promise.all(list.map(metaEvent)), ...(test && { test_event_code: k.test_code }) })
+      const results: unknown[] = []
+      const note = (list: any[], a: Answer) => results.push(...list.map((r) => ({ id: r.id, ok: a.ok, permanent: a.permanent, error: a.error, trace: a.trace })))
+      let answer = await post(group)
+      // One faulty event makes Meta refuse the whole batch, so each is then sent by itself. The ids stop repeats.
+      if (answer.permanent && group.length > 1) for (const r of group) note([r], answer = await post([r]))
+      else note(group, answer)
+      await db('shop_meta_result', { p: results })
+      if (!answer.ok && !answer.permanent) stop = true
+      if (!test && answer.ok) { await db('shop_set', { p_key: 'meta_ok_at', p_value: new Date().toISOString() }); await db('shop_set', { p_key: 'meta_problem', p_value: '' }) }
+      if (!test && !answer.ok) await db('shop_set', { p_key: 'meta_problem', p_value: answer.error })
+    }
+    if (stop) return
+  }
+}
+/** Runs after the answer has gone out. Whatever goes wrong here stays here. */
+function later(job: () => Promise<unknown>) {
+  const done = job().catch((error) => report('Meta', error))
+  // deno-lint-ignore no-explicit-any
+  ;(globalThis as any).EdgeRuntime?.waitUntil?.(done)
+}
+
 async function limit(req: Request, name: string, max: number, seconds: number, salt: string) {
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
+  const ip = ipOf(req) || 'unknown'
   const ok = await db('shop_rate', { p_key: `${name}:${(await sha(salt + ip)).slice(0, 24)}`, p_max: max, p_seconds: seconds })
   if (!ok) throw new Problem(429, 'Too many attempts. Wait a few minutes, then try again.')
 }
@@ -177,7 +268,12 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
         visitor: UUID.test(b.visitor) ? b.visitor : null, first_visit: Number.isNaN(Date.parse(b.first_visit)) ? null : b.first_visit },
       p_test: test, p_pay: pay,
     })
-    if (!order) return { status: 'saved' }
+    const seen = metaContext(req, b.meta) // null when the visitor has not allowed ad tracking
+    if (!order) {
+      if (seen) later(async () => { await db('shop_meta_lead', { p_key: b.key, p_context: seen, p_browser: b.meta.pixel === true }); await sendToMeta() })
+      return { status: 'saved' }
+    }
+    if (seen) later(() => db('shop_meta_context', { p_order: order.id, p_context: seen }))
     if (order.paid_at) return { status: 'successful', order: order.id }
     let id = order.razorpay_order_id
     if (!id) {
@@ -201,6 +297,13 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
     const settings = await db('shop_settings')
     await limit(req, 'progress', 60, 600, settings.cron_token)
     if (UUID.test(b.order)) await db('shop_checkout_event', { p_order: b.order, p_type: b.type === 'opened' ? 'checkout_opened' : 'checkout_closed' })
+    const seen = metaContext(req, b.meta)
+    if (seen && UUID.test(b.order) && b.type === 'opened') later(async () => {
+      if (!(await db('shop_order', { p_order: b.order }))) return
+      await db('shop_meta_context', { p_order: b.order, p_context: seen })
+      await db('shop_meta_checkout', { p_order: b.order, p_browser: b.meta.pixel === true })
+      await sendToMeta()
+    })
     return { ok: true }
   },
 
@@ -219,6 +322,7 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
     }
     try {
       const now = await refresh({ razorpay: order.razorpay_order_id, test: order.test })
+      if (now.status === 'successful') later(sendToMeta)
       return { status: now.status || order.status, code: order.code, unfinished: now.unfinished }
     } catch (error) {
       await report('checking a payment', error)
@@ -236,8 +340,54 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
     const refund = event.event?.startsWith('refund.') && event.payload?.refund?.entity
     const useful = refund ? event.event === 'refund.processed' : Boolean(payment?.order_id)
     const id = req.headers.get('x-razorpay-event-id') || await sha(raw)
-    return { result: await db('shop_webhook', { p_id: id, p_type: String(event.event || ''),
-      p_payment: useful && payment ? paymentOf(payment) : null, p_refund: useful && refund ? refundOf(refund) : null }) }
+    const result = await db('shop_webhook', { p_id: id, p_type: String(event.event || ''),
+      p_payment: useful && payment ? paymentOf(payment) : null, p_refund: useful && refund ? refundOf(refund) : null })
+    later(sendToMeta)
+    return { result }
+  },
+
+  async meta(req) {
+    const b = parse(await read(req, 20000))
+    const settings = await db('shop_settings')
+    await limit(req, 'meta', 240, 600, settings.cron_token)
+    const seen = metaContext(req, b.meta)
+    const events = (Array.isArray(b.events) ? b.events : []).slice(0, 20)
+      .filter((e: any) => UUID.test(e?.id) && !Number.isNaN(Date.parse(e?.at)) && ['PageView', 'ViewContent', 'Search'].includes(e?.name) && (e.name !== 'ViewContent' || UUID.test(e.product)))
+      .map((e: any) => ({ id: e.id, name: e.name, at: e.at, product: e.product, search: String(e.search || ''), pixel: e.pixel === true, url: metaContext(req, { url: e.url })?.url }))
+    if (seen && events.length && UUID.test(b.visitor)) {
+      await db('shop_meta_visit', { p_events: events, p_context: seen, p_visitor: b.visitor, p_test: same(String(b.test || ''), settings.test_code) })
+      later(sendToMeta)
+    }
+    return { ok: true }
+  },
+
+  async 'meta-test'(req) {
+    const who = await fetch(`${DB}/rest/v1/rpc/is_admin`, { method: 'POST', headers: { apikey: DB_KEY, authorization: req.headers.get('authorization') || '', 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) })
+    if (!req.headers.get('authorization') || !who.ok || (await who.json()) !== true) throw new Problem(401, 'Sign in again, then retry.')
+    const settings = await db('shop_settings')
+    await limit(req, 'meta-test', 20, 600, settings.cron_token)
+    const k = await db('shop_meta_keys')
+    const b = parse(await read(req, 500))
+    const own = b.target === 'test'
+    const pixel = own ? k.test_pixel : k.pixel, token = own ? k.test_token : k.token
+    if (!pixel || !token) throw new Problem(400, 'Save the Pixel ID and the access token first.')
+    let answer = await metaCall(`${pixel}?fields=id,name`, token)
+    const name = answer.data?.name || ''
+    // A token made in Events Manager may send events without being allowed to read the Pixel. Only a test event settles that.
+    if (k.test_code) {
+      const read = answer
+      answer = await metaCall(`${pixel}/events`, token, { test_event_code: k.test_code, data: [{ event_name: 'ConnectionTest', event_id: crypto.randomUUID(), event_time: Math.floor(Date.now() / 1000), action_source: 'website', event_source_url: ORIGINS[0],
+        user_data: { client_user_agent: req.headers.get('user-agent') || 'dashboard', client_ip_address: ipOf(req) || undefined, external_id: [await sha('tarana-talks-connection-test')] } }] })
+      if (!answer.ok && !answer.setup && read.setup) answer = read
+    } else if (!answer.ok && answer.setup && !/code (102|190)\)/.test(answer.error || '')) {
+      return { ok: false, unsure: true, message: 'Meta knows this token but does not let it read the Pixel, which is normal. Add a test code in step 3 and test again. That sends one test event and gives a clear answer.' }
+    }
+    if (!own) {
+      await db('shop_set', { p_key: 'meta_checked', p_value: answer.ok ? new Date().toISOString() : '' })
+      await db('shop_set', { p_key: 'meta_problem', p_value: answer.ok ? '' : answer.error })
+      if (answer.ok) await db('shop_set', { p_key: 'meta_ok_at', p_value: new Date().toISOString() })
+    }
+    return { ok: answer.ok, sent: Boolean(k.test_code), name, message: answer.error }
   },
 
   async review(req) {
@@ -302,6 +452,7 @@ const routes: Record<string, (req: Request) => Promise<unknown>> = {
         for (const r of list.items) if (r.status === 'processed') await db('shop_refund', { p: refundOf(r) })
       } catch (error) { if (!/^Error: Razorpay 429/.test(String(error))) await report('checking refunds', error) } // busy: the next run catches up
     }
+    later(async () => { await sendToMeta(); await db('shop_meta_tidy') }) // also picks up what could not be sent earlier
     return { checked: checked.length, abandoned: await db('shop_abandon', { p_checked: checked }) }
   },
 }
@@ -311,7 +462,7 @@ Deno.serve(async (req: Request) => {
   const headers: Record<string, string> = { 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'Origin' }
   if (ORIGINS.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin)) {
     headers['access-control-allow-origin'] = origin
-    headers['access-control-allow-headers'] = 'content-type'
+    headers['access-control-allow-headers'] = 'content-type, authorization'
     headers['access-control-allow-methods'] = 'POST'
     headers['access-control-max-age'] = '86400'
   }
