@@ -88,6 +88,8 @@ create function private.notice_result(r jsonb) returns void language sql set sea
     sent_at = case when (r->>'ok')::boolean then now() end, next_at = now() + interval '30 minutes', error = private.clean(r->>'error', 200)
   where id = (r->>'id')::uuid and status = 'Processing' $$;
 revoke all on function private.notify(), private.compose_notice(private.notices), private.claim_notices(int), private.notice_result(jsonb) from public, anon, authenticated;
+grant all on private.notices to service_role;
+grant execute on function private.compose_notice(private.notices), private.claim_notices(int), private.notice_result(jsonb) to service_role;
 
 -- Customers' emails first, then the owner's, inside the same daily limit.
 do $$
