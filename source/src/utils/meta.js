@@ -2,7 +2,8 @@
  * Every Meta event from the browser starts here. Nothing loads and nothing is sent until the owner has
  * connected Meta in the dashboard, and the visitor has allowed it.
  * Each event goes to the Pixel and to the "shop" function with one shared id, so Meta counts it once.
- * There is no Purchase here on purpose: only the server sends it, after Razorpay has confirmed the payment.
+ * Purchase comes from the server the moment Razorpay confirms the payment. The Pixel repeats it with the same id,
+ * and only after the server has said the order is paid. A Buy click never makes one.
  */
 import { supabaseUrl, supabaseKey } from '../content/repositories/config.js'
 import { isStaff, send, shopEnabled, store, testCode, uuid, visitor } from './shop.js'
@@ -16,6 +17,8 @@ let pixel = ''
 let waiting = []
 let outbox = []
 let timer
+let patience = 0
+let blocked = false
 let click = null // Meta's click id from this visit's address, kept in memory until the visitor allows it
 
 const cookie = (name) => { try { return document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1] || '' } catch { return '' } }
@@ -49,7 +52,7 @@ function loadPixel(id) {
     const fbq = window.fbq = function (...args) { fbq.callMethod ? fbq.callMethod(...args) : fbq.queue.push(args) }
     Object.assign(fbq, { push: fbq, loaded: true, version: '2.0', queue: [] })
     window._fbq ??= fbq
-    const el = Object.assign(document.createElement('script'), { async: true, src: SCRIPT })
+    const el = Object.assign(document.createElement('script'), { async: true, src: SCRIPT, onerror: () => { blocked = true } })
     document.head.append(el)
   }
   window.fbq.disablePushState = true // this file reports each page itself
@@ -81,7 +84,13 @@ function report(e) {
   firePixel(e.name, e.data, e.id)
   outbox.push(e)
   clearTimeout(timer)
-  timer = setTimeout(flush, 1500) // by now Meta's own cookie exists
+  patience = 3
+  timer = setTimeout(whenReady, 1500) // by now Meta's own cookie exists
+}
+/** A slow connection gets a few more seconds, so the server event carries Meta's cookie too. */
+function whenReady() {
+  if (pixel && !blocked && !pixelWorks() && patience-- > 0) { timer = setTimeout(whenReady, 1500); return }
+  flush()
 }
 function flush() {
   clearTimeout(timer)
@@ -131,4 +140,14 @@ export const metaIds = () => (started && allowed() ? { fbp: cookie('_fbp'), fbc:
 /** The server sends these two as well, with the same ids. */
 const bought = (item) => (viewed?.id === (item.classId || item.id) ? viewed.data : {})
 export const metaCheckout = (item, order) => { if (started && allowed()) firePixel('InitiateCheckout', { ...bought(item), value: order.amount / 100, currency: order.currency }, `checkout_${order.order}`) }
+const paid = new Set()
+/** Only for an order the server has confirmed as paid. The server is told, so it never sends a late copy that Meta would count again. */
+export function metaPurchase(item, order) {
+  if (!started || !allowed() || !order?.order || paid.has(order.order)) return
+  paid.add(order.order)
+  const value = order.amount / 100
+  const data = bought(item)
+  firePixel('Purchase', { ...data, ...(data.contents && { contents: data.contents.map((c) => ({ ...c, item_price: value })) }), value, currency: order.currency, order_id: order.code }, `purchase_${order.order}`)
+  if (pixelWorks()) fetch(`${supabaseUrl}/rest/v1/rpc/meta_bought`, { method: 'POST', keepalive: true, headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_order: order.order }) }).catch(() => {})
+}
 export const metaLead = (item, key) => { if (started && allowed()) firePixel('Lead', bought(item), `lead_${key}`) }

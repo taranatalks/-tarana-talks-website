@@ -4,7 +4,7 @@ import Button from './Button.jsx'
 import { adState, chooseAds, onAdState } from '../utils/meta.js'
 
 let show = () => {}
-const useAdState = () => {
+export const useAdState = () => {
   const [state, set] = useState(adState)
   useEffect(() => onAdState(() => set(adState())), [])
   return state

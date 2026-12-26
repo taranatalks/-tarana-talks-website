@@ -144,10 +144,10 @@ export default function Meta() {
       <section className="panel">
         <div className="panel__head"><h2>What was recorded</h2>
           <label className="meta-days"><span className="visually-hidden">Period</span><select value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={1}>Last 24 hours</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option></select></label></div>
-        <p className="panel__text">Sent means Meta received the event. It does not mean Meta linked it to one of your ads. Ads Manager shows that. Test events are not counted here.</p>
+        <p className="panel__text">Sent means Meta received the event. It does not mean Meta linked it to one of your ads. Ads Manager shows that. Test events are not counted here. The Pixel repeats an event with the same ID, so Meta counts it once.</p>
         <div className="table-wrap"><table className="data">
           <thead><tr><th scope="col">Event</th><th scope="col">Recorded</th><th scope="col">Pixel</th><th scope="col">Server, sent</th><th scope="col">Waiting</th><th scope="col">Failed</th><th scope="col">Not allowed</th></tr></thead>
-          <tbody>{names.map((n) => { const c = count(n); return <tr key={n}><th scope="row">{n}<small>{meaning[n]}</small></th><td>{c.total || 0}</td><td>{n === 'Purchase' ? 'Never' : c.browser || 0}</td><td>{c.sent || 0}</td><td>{c.waiting || 0}</td><td>{c.failed || 0}</td><td>{c.skipped || 0}</td></tr> })}</tbody>
+          <tbody>{names.map((n) => { const c = count(n); return <tr key={n}><th scope="row">{n}<small>{meaning[n]}</small></th><td>{c.total || 0}</td><td>{c.browser || 0}</td><td>{c.sent || 0}</td><td>{c.waiting || 0}</td><td>{c.failed || 0}</td><td>{c.skipped || 0}</td></tr> })}</tbody>
         </table></div>
         <h3 className="meta-sub">Purchases</h3>
         <dl className="status-list">

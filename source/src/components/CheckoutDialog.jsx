@@ -9,7 +9,8 @@ import { openPaymentHelp, PaymentHelpLink } from './PaymentHelp.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
 import { checkPayment, deliveryOn, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
-import { metaCheckout, metaIds, metaLead } from '../utils/meta.js'
+import { chooseAds, metaCheckout, metaIds, metaLead, metaPurchase } from '../utils/meta.js'
+import { useAdState } from './AdConsent.jsx'
 import { site } from '../data/site.js'
 
 const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
@@ -27,6 +28,7 @@ export default function CheckoutDialog({ item, onClose }) {
   const [order, setOrder] = useState(null)
   const [details, setDetails] = useState(remembered)
   const [delivery, setDelivery] = useState(null)
+  const ads = useAdState()
   const target = item.classId ? { batch: item.id } : { product: item.id }
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function CheckoutDialog({ item, onClose }) {
     setStep('busy')
     try {
       const { status, unfinished } = await checkPayment(current.order, response)
-      if (status === 'successful') setStep('paid')
+      if (status === 'successful') { metaPurchase(item, current); setStep('paid') }
       else if (response || status === 'pending') setStep('pending')
       else setStep(status === 'failed' ? 'failed' : unfinished ? 'unfinished' : 'closed')
     } catch (e) {
@@ -75,6 +77,7 @@ export default function CheckoutDialog({ item, onClose }) {
     // Changed details mean a new order. The same details keep the same one, so nothing is doubled.
     if (order && JSON.stringify(next) !== JSON.stringify(details)) key.current = newKey()
     setDetails(next)
+    if (form.ads) chooseAds('yes')
     try { sessionStorage.setItem('tt-details', JSON.stringify(next)) } catch { /* private window */ }
     setError('')
     setStep('busy')
@@ -120,6 +123,8 @@ export default function CheckoutDialog({ item, onClose }) {
               <label><span>Phone or WhatsApp number</span><input name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={20} pattern="[0-9+ \(\)\-]{10,20}" title="At least 10 digits" defaultValue={details.phone} /></label>
               <label className="checkout__trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
               <label className="checkout__consent"><input type="checkbox" required defaultChecked={false} /><span>I agree that Tarana Talks may use these details to process this order and contact me about it. See the <Link to="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>
+              {/* The notice at the foot of the page is out of reach while this is open, so the same choice is offered here. */}
+              {ads.on && ads.ask && !ads.choice && <label className="checkout__consent"><input type="checkbox" name="ads" value="yes" /><span>Optional: share this visit and purchase with Meta, to show which of our Facebook and Instagram ads help.</span></label>}
               {error && <p className="checkout__error" role="alert">{error}</p>}
               <button type="submit" className={`btn btn--accent ${busy ? '' : 'btn--buy'}`}>{!busy && <BuyFx />}<span>{busy ? (order ? 'Checking your payment' : 'Opening payment') : `Continue to ${price ? `pay ${price}` : 'payment'}`}</span></button>
               <p className="secure"><Lock size={16} aria-hidden="true" /><span>Secure payment with Razorpay. UPI, cards and net banking.</span></p>

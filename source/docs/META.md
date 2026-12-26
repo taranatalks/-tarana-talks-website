@@ -22,10 +22,14 @@ To replace a token choose Replace. To revoke one, choose Disconnect here and rem
 | Search | 1.5 seconds after typing stops on a listing page | Yes | Yes | random, made in the browser |
 | Lead | Contact details sent, and no online payment was possible | Yes | Yes | `lead_<enquiry id>` |
 | InitiateCheckout | The Razorpay window opens (not the Buy click) | Yes | Yes | `checkout_<order id>` |
-| Purchase | The order becomes paid, confirmed by Razorpay | **Never** | Yes | `purchase_<order id>` |
+| Purchase | The order becomes paid, confirmed by Razorpay | Yes, after the server has confirmed it, if the buyer is still on the page | Yes, always first | `purchase_<order id>` |
 
 AddPaymentInfo is not sent. Razorpay's window does not tell the website reliably when payment details are entered.
 Not sent to Meta: Buy clicks, closed or abandoned checkouts, failed payments, refunds, direct UPI payments confirmed by hand, your own visits while signed in, and everything else in the CRM.
+
+## Permission and purchases
+
+A Purchase is sent only if the buyer allowed ad tracking before paying: in the notice, or with the optional tick in the checkout form. Refused or unanswered purchases are listed as Skipped. In Meta's **Test events**, look for the event under both Browser and Server.
 
 ## How it works
 
@@ -50,4 +54,6 @@ Set on each product under **Meta advertising > Product ID for Meta**: `alankaar-
 - **Few events:** visitors who choose "Do not allow" are not sent. They show under "Not allowed".
 - **Sent, but not in Ads Manager:** sent means Meta received it. Meta decides whether it belongs to an ad.
 
-Database: `supabase/meta.sql`, run once after `reviews.sql`. The Graph API version is one constant, `META`, in `supabase/functions/shop/index.ts`. Meta retires versions after about two years.
+Meta removes copies for 48 hours only. A server event that the Pixel has already reported is therefore never sent later than that.
+
+Database: `supabase/meta.sql`, run once after `reviews.sql`, then `supabase/meta-2.sql`. The Graph API version is one constant, `META`, in `supabase/functions/shop/index.ts`. Meta retires versions after about two years.
