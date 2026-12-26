@@ -86,6 +86,9 @@ function Form({ collection, record, parent }) {
   const submit = async (status) => {
     const clean = tidy(collection, { ...form, ...(status && { status }) })
     const found = validate(collection, clean, content)
+    // The link that buyers receive must never be the free sample.
+    const paid = after?.data?.drive_link?.trim(), file = (v) => v.match(/[-\w]{25,}/)?.[0] || v.replace(/\/$/, '')
+    if (paid && clean.previewLink && file(paid) === file(clean.previewLink)) found.previewLink = 'This is the link buyers receive after paying. Use a separate sample.'
     setErrors(found)
     setProblem('')
     const first = Object.keys(found)[0]

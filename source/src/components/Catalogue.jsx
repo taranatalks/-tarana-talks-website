@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import Button from './Button.jsx'
-import WhatsAppButton from './WhatsAppButton.jsx'
+import PartnerButton from './PartnerButton.jsx'
 import { plural } from '../utils/format.js'
 import { metaSearch } from '../utils/meta.js'
 import { useContent } from '../content/ContentProvider.jsx'
@@ -111,7 +111,7 @@ export default function Catalogue({ items, filters, noun, nounPlural, renderItem
           <p>We add new material as educators join. If you teach this, we would like to hear from you.</p>
           <div className="btn-row">
             <Button variant="outline" onClick={reset}>Show all {nounPlural}</Button>
-            <WhatsAppButton variant="primary">Become a Partner</WhatsAppButton>
+            <PartnerButton variant="primary" />
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import DocumentField from './DocumentField.jsx'
+import SamplePdfField from './SamplePdfField.jsx'
 import ImageField from './ImageField.jsx'
 import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
@@ -40,9 +41,9 @@ function ListField({ field, value = [], onChange }) {
   )
 }
 
-function RowsField({ field, value = [], onChange }) {
+function RowsField({ field, value = [], onChange, error }) {
   return (
-    <fieldset className="repeat">
+    <fieldset className="repeat" data-field={field.key} tabIndex={-1}>
       <legend>{field.label}</legend>
       {field.help && <p className="field__help">{field.help}</p>}
       {value.map((row, i) => (
@@ -57,6 +58,7 @@ function RowsField({ field, value = [], onChange }) {
         </div>
       ))}
       <button type="button" className="add-btn" onClick={() => onChange([...value, { _key: newId() }])}><Plus size={16} aria-hidden="true" />Add {field.item}</button>
+      {error && <p className="field__error">{error}</p>}
     </fieldset>
   )
 }
@@ -120,9 +122,10 @@ export default function Field({ field, record, value, onChange, error, collectio
 
   if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} banner={field.banner && { record, kind: collection === 'courses' ? 'courses' : 'liveClasses' }} />
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
+  if (field.type === 'samplePdf') return <SamplePdfField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'offerState') return <OfferState {...{ record, collection, onChange }} />
   if (field.type === 'list') return <ListField field={field} value={value || []} onChange={onChange} />
-  if (field.type === 'rows') return <RowsField field={field} value={value || []} onChange={onChange} />
+  if (field.type === 'rows') return <RowsField field={field} value={value || []} onChange={onChange} error={error} />
   if (field.type === 'tags') {
     return (
       <div className="field">

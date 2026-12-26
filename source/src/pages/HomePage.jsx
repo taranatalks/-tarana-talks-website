@@ -1,5 +1,6 @@
 import HeroScene from '../components/HeroScene.jsx'
 import Script from '../components/Script.jsx'
+import PartnerButton from '../components/PartnerButton.jsx'
 import Button from '../components/Button.jsx'
 import CategoryCard from '../components/CategoryCard.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
@@ -45,7 +46,7 @@ export default function HomePage() {
             <p className="lead">Discover music courses, learn from passionate instructors and explore resources designed to bring your musical journey to life.</p>
             <div className="btn-row">
               <Button to="/#explore">Explore Learning</Button>
-              <Button to="/become-a-partner" variant="outline">Become a Partner</Button>
+              <PartnerButton variant="outline" icon={null} />
             </div>
           </div>
           <HeroScene />

@@ -58,11 +58,6 @@
 .lessons li { padding-block: 7px; }
 @media (max-width: 640px) { .checklist, .detail-list li { grid-template-columns: 1fr; } }
 
-.pages { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 22px; margin-inline: -4px; }
-.pages figure { flex: 0 0 min(72%, 300px); scroll-snap-align: start; }
-.pages img { border: 1px solid var(--line); border-radius: 3px; box-shadow: var(--shadow-sm); background: #fff; }
-.pages figcaption { margin-top: 12px; font-size: 0.9375rem; color: var(--muted); }
-
 .timeline { display: flex; }
 .timeline li { position: relative; flex: var(--minutes) 1 0; min-width: 116px; padding: 30px 14px 0 0; }
 .timeline li::before { content: ''; position: absolute; left: 0; right: 6px; top: 0; height: 12px; background: var(--primary); border-radius: 2px 2px 8px 2px; }

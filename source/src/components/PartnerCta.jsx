@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import WhatsAppButton from './WhatsAppButton.jsx'
+import PartnerButton from './PartnerButton.jsx'
 import Reveal from './Reveal.jsx'
 import StringDivider from './StringDivider.jsx'
 import PartnerScene from './PartnerScene.jsx'
@@ -17,10 +17,10 @@ export default function PartnerCta({ compact, title, text }) {
             {text || 'Are you a music educator, musician or creator? Bring your expertise to Tarana Talks and connect with learners who share your passion.'}
           </p>
           <div className="btn-row">
-            <WhatsAppButton>Become a Partner</WhatsAppButton>
+            <PartnerButton />
             <Link className="text-link text-link--light" to="/become-a-partner">See how it works</Link>
           </div>
-          <p className="partner__note">It starts with a short chat on WhatsApp. There are no forms to fill in.</p>
+          <p className="partner__note">A few short questions, then we talk on WhatsApp.</p>
         </Reveal>
         <div className="partner__art"><PartnerScene /></div>
       </div>

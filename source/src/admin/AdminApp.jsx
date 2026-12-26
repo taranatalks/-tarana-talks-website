@@ -13,6 +13,7 @@ import DraftPreview from './DraftPreview.jsx'
 import './admin.css'
 
 const Reviews = lazy(() => import('./Reviews.jsx'))
+const Partners = lazy(() => import('./Partners.jsx'))
 const Meta = lazy(() => import('./Meta.jsx'))
 const CrmPage = lazy(() => import('./crm/CrmPage.jsx'))
 const loadBackend = () => import('../content/repositories/supabaseRepository.js')
@@ -73,6 +74,7 @@ export default function AdminApp() {
           <Route index element={<Overview />} />
           <Route path="crm/:tab?" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><CrmPage /></Suspense> : <div className="panel panel--empty"><h1>CRM & Analytics</h1><p>Sales and customer records need the live backend. They are not part of the demo.</p></div>} />
           <Route path="reviews" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><Reviews /></Suspense> : <div className="panel panel--empty"><h1>Reviews</h1><p>Customer reviews need the live backend. They are not part of the demo.</p></div>} />
+          <Route path="partners" element={mode === 'backend' ? <Suspense fallback={<p className="loading" role="status">Loading</p>}><Partners /></Suspense> : <div className="panel panel--empty"><h1>Partner Enquiries</h1><p>Enquiries need the live backend. They are not part of the demo.</p></div>} />
           <Route path="settings" element={<Settings />} />
           <Route path="settings/upi-payment" element={<Editor collection="pages" slug="payment-help" />} />
           <Route path="settings/business-verification" element={<Editor collection="pages" slug="business-verification" />} />

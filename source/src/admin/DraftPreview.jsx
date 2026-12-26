@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ContentOverride } from '../content/ContentProvider.jsx'
 import { resolveContent } from '../content/resolve.js'
@@ -16,6 +16,7 @@ export default function DraftPreview() {
   const { content, status } = useAdmin()
   const collection = byPath(path)
   const site = useMemo(() => ({ ...resolveContent(content, { includeDrafts: true }), status: 'ready' }), [content])
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [id, batchId])
   if (status !== 'ready') return <p className="admin admin-wait" role="status">Loading the preview</p>
   const item = site[collection]?.find((r) => r.id === id)
   const Template = templates[collection]

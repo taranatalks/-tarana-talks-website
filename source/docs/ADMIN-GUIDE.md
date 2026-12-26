@@ -15,6 +15,29 @@ To remove the lock, set `showAdminLink: false` in `src/data/site.js`.
 | Add a new instrument | **Settings**, then **Add category** |
 | Add a teacher | **Instructors**, then **Add instructor** |
 
+## Partner enquiries
+
+Every **Become a Partner** button opens a short form. The answers are saved before WhatsApp is offered, so you have them even if the person never sends the message. Open **Partner Enquiries** in the menu to search, filter, change the status, add notes, open their WhatsApp or download the list as CSV.
+
+- **Continue to WhatsApp** shows whether they pressed that button. It does not prove that a message was sent.
+- The same person sending the form again updates one record, as long as its status is New, Contacted or In Discussion. Earlier answers are kept inside it.
+- Partners are kept apart from customers. **Also a customer** shows the customer ID when the email or number matches.
+- Use **Delete** only when someone asks you to erase their data. Otherwise choose Rejected.
+
+## Free previews
+
+On each eBook, course and live class, open **Free preview**. It appears at the top of the product page.
+
+| Type | What to add |
+| --- | --- |
+| Images | Sample pages, with captions |
+| PDF | Choose a PDF and how many pages are free, up to 20. The PDF never leaves your computer. Only pictures of the free pages are uploaded |
+| Video | A YouTube link, Unlisted, with embedding allowed. Add more free videos if you like |
+| Text | A sample passage |
+| External link | A sample page elsewhere. The link that buyers receive is refused here |
+
+With the switch off, or with nothing added, the page shows no preview at all. A batch with its own intro video shows that one first.
+
 ## Banners for courses and live classes
 
 Upload any horizontal image. The whole image is shown in its own shape, with room around it, so there is nothing to resize first. The preview in the form is exactly what the page shows. Under it you can change:

@@ -155,6 +155,7 @@ Customer's phone          makes photos and video small (about 0.3 MB a photo, at
 | File | Job |
 | --- | --- |
 | `supabase/reviews.sql` | Tables, rules, and what visitors may read |
+| `supabase/partners.sql` | Partner enquiries: table, form checks, dashboard functions. Run once, after `meta-2.sql` |
 | `src/utils/reviewMedia.js` | Makes photos and videos small, in the browser |
 | `src/components/reviews/` | The list and the form |
 | `src/admin/Reviews.jsx` | The dashboard page |

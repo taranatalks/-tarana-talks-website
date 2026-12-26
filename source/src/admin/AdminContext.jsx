@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { syncClock } from '../utils/clock.js'
 import { withTiming } from './offerTiming.js'
 import { mode } from '../content/repositories/config.js'
-import { emptyContent } from '../content/model.js'
+import { emptyContent, imageIds, usage } from '../content/model.js'
 import { useContent } from '../content/ContentProvider.jsx'
 import { schemas } from './schemas.js'
 
@@ -45,11 +45,17 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
     const storeImages = async (record, alt) => {
       const store = async (v) => (v?.pending ? (await repository.uploadImage({ ...v, alt })).id : v)
       const out = { ...record }
-      for (const key of ['coverId', 'photoId', 'markId']) if (key in out) out[key] = await store(out[key])
+      for (const key of ['coverId', 'photoId', 'markId', 'previewThumbId']) if (key in out) out[key] = await store(out[key])
       if (out.previewPages) {
         const pages = []
         for (const p of out.previewPages) pages.push({ ...p, imageId: await store(p.imageId) })
         out.previewPages = pages
+      }
+      if (out.previewPdf?.pending) {
+        const { name, total, pages } = out.previewPdf
+        const pageIds = []
+        for (const p of pages) pageIds.push(await store(p))
+        out.previewPdf = { name, total, pageIds } // the PDF itself is never uploaded
       }
       if (out.certificate?.pending) {
         const { file, name, size, pages } = out.certificate
@@ -79,6 +85,10 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
             for (const m of content.media.filter((x) => before.pageIds?.includes(x.id))) await repository.removeImage(m)
           } catch (error) { console.error(error) }
         }
+        // Free pages that were taken away also leave the internet, unless another product shows them.
+        const kept = new Set(saved.previewPdf?.pageIds)
+        const gone = (stored?.previewPdf?.pageIds || []).filter((id) => !kept.has(id) && usage(content, 'media', id).every((u) => u.id === saved.id) && !imageIds(saved).includes(id))
+        for (const m of content.media.filter((x) => gone.includes(x.id))) try { await repository.removeImage(m) } catch (error) { console.error(error) }
         await after()
         return saved
       },

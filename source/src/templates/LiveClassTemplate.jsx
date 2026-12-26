@@ -2,7 +2,7 @@ import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
 import RelatedItems from './RelatedItems.jsx'
 import Banner from '../components/Banner.jsx'
-import VideoPlayer from '../components/VideoPlayer.jsx'
+import { VideoPreview } from '../components/FreePreview.jsx'
 import { youtubeId } from '../utils/youtube.js'
 import { classLabel } from '../components/LiveClassCard.jsx'
 import { scheduleText, findBySlug } from '../content/resolve.js'
@@ -17,7 +17,9 @@ export default function LiveClassTemplate({ item, batchSlug }) {
   const person = batch?.person || item.person
   // What the visitor pays for: the chosen batch, named so an enquiry is clear.
   const offer = batch ? { ...batch, title: several ? `${item.title}, ${batch.title}` : item.title } : { ...item, price: null, offer: null, paymentUrl: '' }
+  // The chosen batch's own video comes first, then the preview of the class.
   const intro = youtubeId(batch?.introVideoUrl)
+  const video = intro ? { lessons: [{ id: intro, title: 'Meet this batch' }] } : item.preview?.type === 'video' && item.preview
   return (
     <DetailLayout
       item={item}
@@ -28,10 +30,13 @@ export default function LiveClassTemplate({ item, batchSlug }) {
       media={
         <div className="frame">
           <Banner item={batch?.image ? batch : item} kind="liveClasses" alt={item.title} ratio={4 / 3}
-            video={intro && ((image) => <VideoPlayer id={intro} title={`Introduction to ${offer.title}`} label="Meet this batch" note="A short introduction">{image}</VideoPlayer>)} />
+            video={video && ((image) => <VideoPreview key={batch?.id} preview={video} title={offer.title} first="Meet your instructor" small="Free preview" cover={image} />)} />
+          {video?.note && <p className="preview-note">{video.note}</p>}
         </div>
       }
-      look={intro && { label: 'Watch the intro', video: true }}
+      preview={!video && item.preview}
+      noun="class"
+      watch={video && 'Watch free'}
       facts={[
         item.classType && { label: 'Class type', value: item.classType },
         { label: 'Schedule', value: scheduleText(batch) },

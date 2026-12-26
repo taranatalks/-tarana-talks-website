@@ -1,3 +1,4 @@
+import PartnerButton from '../components/PartnerButton.jsx'
 import Button from '../components/Button.jsx'
 import Reveal from '../components/Reveal.jsx'
 import Script from '../components/Script.jsx'
@@ -60,7 +61,7 @@ export default function FounderPage() {
           <Reveal className="container">
             <Paragraphs text={f.closing} />
             <p className="founder-close__sign"><Script>{f.title}</Script></p>
-            <div className="btn-row btn-row--center"><Button to="/#explore">Explore Learning</Button><Button to="/become-a-partner" variant="outline">Become a Partner</Button></div>
+            <div className="btn-row btn-row--center"><Button to="/#explore">Explore Learning</Button><PartnerButton variant="outline" icon={null} /></div>
           </Reveal>
         </section>
       )}

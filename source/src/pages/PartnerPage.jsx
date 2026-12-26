@@ -1,4 +1,4 @@
-import WhatsAppButton from '../components/WhatsAppButton.jsx'
+import PartnerButton from '../components/PartnerButton.jsx'
 import CtaSection from '../components/CtaSection.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import Script from '../components/Script.jsx'
@@ -24,7 +24,7 @@ const more = [
   { title: 'Workshops', text: 'Single sessions on one focused subject.' },
 ]
 const steps = [
-  { title: 'Contact us', text: 'Send a message on WhatsApp and introduce yourself.' },
+  { title: 'Tell us about you', text: 'Answer a few short questions, then continue on WhatsApp.' },
   { title: 'Discuss your offering', text: 'We talk about what you teach, the format, pricing and terms.' },
   { title: 'Complete onboarding', text: 'You share your details and material. We prepare the page.' },
   { title: 'Get your offering published', text: 'You review the page, and it goes live on Tarana Talks.' },
@@ -45,7 +45,7 @@ export default function PartnerPage() {
             <h1>Your Expertise Deserves a Bigger <Script>Stage.</Script></h1>
             <p className="lead">Join Tarana Talks and share your musical knowledge with a growing community of learners.</p>
             <div className="btn-row">
-              <WhatsAppButton>Become a Partner</WhatsAppButton>
+              <PartnerButton />
               <a className="text-link text-link--light" href="#how-it-works" onClick={(e) => {
                 e.preventDefault()
                 document.getElementById('how-it-works').scrollIntoView({ behavior: 'smooth' })
@@ -80,7 +80,7 @@ export default function PartnerPage() {
 
       <section className="section" id="how-it-works">
         <div className="container">
-          <SectionHeading title="How it works" text="No forms and no account to create. It starts with a conversation." />
+          <SectionHeading title="How it works" text="There is no account to create. It starts with a few questions and a conversation." />
           <ol className="steps">{steps.map((s, i) => <li key={s.title}><span>Step {i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
         </div>
       </section>
@@ -96,7 +96,7 @@ export default function PartnerPage() {
       </section>
 
       <CtaSection title="Let's Create Something Musical Together." text="Tell us what you play, what you teach and what you would like to publish." left="keys" right="mic">
-        <WhatsAppButton variant="primary">Connect on WhatsApp</WhatsAppButton>
+        <PartnerButton variant="primary" />
       </CtaSection>
     </>
   )

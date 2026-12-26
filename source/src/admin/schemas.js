@@ -9,6 +9,7 @@
  * tags (removable labels).
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
+import { previewDefault, previewTypeOf } from '../content/preview.js'
 import { offerHours } from './offerTiming.js'
 import { bannerDefaults } from '../utils/banner.js'
 import { allLevels, availability, classTypes, currencies, levels, priceUnits, weekDays } from '../data/taxonomy.js'
@@ -67,6 +68,27 @@ const banner = (label, best) => [
   { key: 'coverX', label: 'Move left or right', type: 'range', min: 0, max: 100, blank: 50, ends: ['Left', 'Right'], when: hasCover },
   { key: 'coverY', label: 'Move up or down', type: 'range', min: 0, max: 100, blank: 50, ends: ['Up', 'Down'], when: hasCover, help: 'With "Fill the frame", these two choose which part stays in view.' },
 ]
+/** One preview for each product. Which fields appear depends on the type. */
+const previewKinds = { images: 'Images (sample pages)', pdf: 'PDF (first pages only)', video: 'Video (YouTube)', text: 'Text', link: 'External link' }
+const previewGroup = (collection, video) => {
+  const first = previewDefault[collection]
+  const on = (r) => r.previewOn !== false
+  const type = (...list) => (r) => on(r) && list.includes(previewTypeOf(r, collection))
+  return { title: 'Free preview', fields: [
+    { key: 'previewOn', label: 'Show a free preview', type: 'switch', blank: true, help: 'It appears at the top of the product page. With nothing added, nothing is shown.' },
+    { key: 'previewType', label: 'Preview type', type: 'select', plain: true, when: on, options: [first, ...Object.keys(previewKinds).filter((k) => k !== first)].map((k) => ({ value: k, label: previewKinds[k] })) },
+    { key: 'previewPages', label: 'Pages visitors can look at', type: 'rows', item: 'page', when: type('images'), fields: [{ key: 'imageId', label: 'Image', type: 'image', ratio: '3 / 4', fit: 'contain' }, { key: 'caption', label: 'Caption', type: 'text' }] },
+    { key: 'previewPdf', label: 'Preview PDF', type: 'samplePdf', when: type('pdf'), help: 'A separate sample file, or the full file with a few free pages. The PDF stays on this computer. Only pictures of the free pages are uploaded, so the rest can never be opened from the website.' },
+    { key: 'previewVideoUrl', label: video.label, type: 'youtube', when: type('video'), placeholder: 'https://youtu.be/...', help: `${video.help} On YouTube, set Visibility to Unlisted and keep Allow embedding on.` },
+    { key: 'previewVideoTitle', label: 'Its title', type: 'text', when: type('video'), placeholder: video.title, help: 'Optional.' },
+    { key: 'previewLessons', label: 'More free videos', type: 'rows', item: 'video', when: type('video'), help: 'Optional. Visitors choose between them. Add only videos that may be watched free.', fields: [{ key: 'title', label: 'Title', type: 'text' }, { key: 'url', label: 'YouTube link', type: 'youtube', placeholder: 'https://youtu.be/...' }] },
+    { key: 'previewText', label: 'Sample text', type: 'textarea', rows: 9, when: type('text'), help: 'Leave an empty line between paragraphs. Paste only the part that may be read free.' },
+    { key: 'previewLink', label: 'Web address of the sample', type: 'url', when: type('link'), help: 'It opens in a new tab. Check that it shows only the free sample.' },
+    { key: 'previewLinkLabel', label: 'Words on the button', type: 'text', when: type('link'), placeholder: 'Open the free sample' },
+    { key: 'previewNote', label: 'Preview description', type: 'textarea', rows: 2, when: on, help: 'Optional. Leave empty for the standard line.' },
+    { key: 'previewThumbId', label: 'Preview thumbnail', type: 'image', ratio: '16 / 9', when: type('video', 'text', 'link'), best: '1280 x 720 px. Optional: a video uses the product cover when empty' },
+  ] }
+}
 /** Kept the same for good, so Meta sees one product even if its page address changes. */
 const metaGroup = { title: 'Meta advertising', side: true, fields: [{ key: 'metaId', label: 'Product ID for Meta', type: 'text', help: 'Sent with every Meta event about this product. Do not change it once your ads run. Leave empty to use the page address.' }] }
 const samples = { title: 'Hidden until you confirm', side: true, when: (r) => r.placeholders?.length > 0, fields: [{ key: 'placeholders', label: 'Example details', type: 'tags', help: 'These were written as examples, so visitors do not see them. Check each one, then remove its label here to show it on the page.' }] }
@@ -79,6 +101,7 @@ export const schemas = {
       { title: 'Basics', fields: [...basics('eBook title'), ...relations('Author', allLevels)] },
       { title: 'Price and purchase', fields: pricing },
       offer,
+      previewGroup('ebooks', { label: 'YouTube link', title: 'For example, A look at this eBook', help: 'A short video about the eBook.' }),
       { title: 'About this eBook', fields: [
         { key: 'includes', label: "What's included", type: 'list', item: 'line', help: 'Shown beside the price.' },
         { key: 'outcomes', label: 'What readers will learn', type: 'list', item: 'outcome' },
@@ -87,7 +110,6 @@ export const schemas = {
         notFor,
         facts, faqs,
       ] },
-      { title: 'Preview images', fields: [{ key: 'previewPages', label: 'Pages visitors can look at', type: 'rows', item: 'page', fields: [{ key: 'imageId', label: 'Image', type: 'image', ratio: '3 / 4' }, { key: 'caption', label: 'Caption', type: 'text' }] }] },
       { title: 'Cover image', side: true, fields: [
         { key: 'coverId', label: 'Cover', type: 'image', ratio: '3 / 4', best: '1200 x 1600 px, upright' },
         { key: 'coverStyle', label: 'How the cover is shown', type: 'select', plain: true, options: [{ value: 'book', label: 'As a 3D book' }, { value: 'flat', label: 'Exactly as uploaded' }] },
@@ -104,7 +126,7 @@ export const schemas = {
       { title: 'Basics', fields: [...basics('Course title'), ...relations('Instructor', levels), { key: 'duration', label: 'Course duration', type: 'text', width: 'half', placeholder: 'For example, 8 hours of video' }] },
       { title: 'Price and purchase', fields: pricing },
       offer,
-      { title: 'First free lecture', fields: [{ key: 'previewVideoUrl', label: 'YouTube link of the first lecture', type: 'youtube', placeholder: 'https://youtu.be/...', help: 'It plays at the top of the course page. On YouTube, set Visibility to Unlisted and keep Allow embedding on. Leave empty to show the cover only.' }] },
+      previewGroup('courses', { label: 'YouTube link of the first free lecture', title: 'For example, Lesson 1: Choosing a flute', help: 'It plays at the top of the course page.' }),
       { title: 'Curriculum', fields: [{ key: 'curriculum', label: 'Modules', type: 'rows', item: 'module', fields: [{ key: 'title', label: 'Module title', type: 'text' }, { key: 'lessons', label: 'Lessons', type: 'list', item: 'lesson' }] }] },
       { title: 'About this course', fields: [
         { key: 'introduction', label: 'Course introduction', type: 'textarea', rows: 5, help: 'Optional. Leave an empty line between paragraphs.' },
@@ -126,6 +148,7 @@ export const schemas = {
     blank: { ...bannerDefaults, classType: 'Group', level: 'Beginner' },
     groups: [
       { title: 'Basics', fields: [...basics('Class title'), { key: 'classType', label: 'Class type', type: 'select', options: classTypes, width: 'half' }, ...relations('Instructor', allLevels)] },
+      previewGroup('liveClasses', { label: 'YouTube link of the instructor introduction or a sample class', title: 'For example, Meet Prateek', help: 'It plays at the top of the page. A batch with its own intro video shows that one instead.' }),
       { title: 'About this class', fields: [
         { key: 'outcomes', label: 'What learners will achieve', type: 'list', item: 'outcome' },
         { key: 'structure', label: 'Class structure', type: 'rows', item: 'part', fields: [{ key: 'title', label: 'Part', type: 'text', width: 'half' }, { key: 'minutes', label: 'Minutes', type: 'number', width: 'half' }, { key: 'detail', label: 'Description', type: 'text' }] },

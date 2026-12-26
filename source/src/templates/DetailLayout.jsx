@@ -6,6 +6,7 @@ import PurchaseButton from '../components/PurchaseButton.jsx'
 import Button from '../components/Button.jsx'
 import Stars from '../components/Stars.jsx'
 import Reviews from '../components/reviews/Reviews.jsx'
+import FreePreview from '../components/FreePreview.jsx'
 import { playVideo } from '../components/VideoPlayer.jsx'
 import { FaqAccordion } from '../components/Accordion.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
@@ -49,14 +50,16 @@ const Secure = () => <p className="secure"><Lock size={16} aria-hidden="true" />
  * tags      short labels above the title
  * byline    line under the title
  * media     video, cover, thumbnail or image
- * look      { label, video } or { label, to }: the second button, for people who are not ready to buy
+ * preview   the free preview, shown right under the price. Leave it out when the video is already in `media`
+ * noun      what the product is called in a sentence
+ * watch     label of a second button that starts the video in `media`
  * buy       { label, title, includes, enquire, promise }
  * facts     [{ label, value }]
  * offer     what the price and purchase buttons refer to, when it differs from the item (a batch)
  * children  the main column
  * related   section shown after the FAQs
  */
-export default function DetailLayout({ item, parent, tags, byline, media, look, buy, facts, children, related, offer = item }) {
+export default function DetailLayout({ item, parent, tags, byline, media, preview, noun, watch, buy, facts, children, related, offer = item }) {
   const reviews = useReviews(item.id)
   const payable = offer.price != null && !buy.enquire
   const button = (rest) => <PurchaseButton item={offer} enquire={buy.enquire} {...rest}>{buy.label}</PurchaseButton>
@@ -75,13 +78,14 @@ export default function DetailLayout({ item, parent, tags, byline, media, look, 
             </div>
             <div className="detail-hero__media">{media}</div>
             <div className="detail-hero__copy">
-              <p className="lead">{item.longDescription || item.description}</p>
+              <p className="lead">{item.description || item.longDescription}</p>
               <div className="detail-hero__buy" data-buy>
                 <Price item={offer} large />
                 {payable && buy.promise && <p className="detail-hero__promise">{buy.promise}</p>}
                 <div className="btn-row">
                   {button()}
-                  {look && (look.video ? <Button className="detail-hero__watch" variant="outline" icon={Play} onClick={playVideo}>{look.label}</Button> : <a className="btn btn--outline" href={look.to}><BookOpen size={18} aria-hidden="true" /><span>{look.label}</span></a>)}
+                  {watch && <Button className="detail-hero__watch" variant="outline" icon={Play} onClick={playVideo}>{watch}</Button>}
+                  {preview && <a className="btn btn--outline" href="#preview"><BookOpen size={18} aria-hidden="true" /><span>Free preview</span></a>}
                 </div>
                 {payable && <Secure />}
               </div>
@@ -89,6 +93,8 @@ export default function DetailLayout({ item, parent, tags, byline, media, look, 
           </div>
         </div>
       </section>
+
+      {preview && <FreePreview key={item.id} item={item} preview={preview} noun={noun} buy={button({ size: 'sm' })} />}
 
       {facts?.length > 0 && (
         <div className="container">

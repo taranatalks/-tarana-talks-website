@@ -1,3 +1,4 @@
+import { previewDefault, previewOf, previewTypeOf } from '../content/preview.js'
 import { isWebLink } from '../content/model.js'
 import { youtubeId } from '../utils/youtube.js'
 import { offerHours } from './offerTiming.js'
@@ -9,12 +10,14 @@ const whole = (v, least) => v !== '' && v !== null && Number.isInteger(Number(v)
 export function validate(collection, record, content) {
   const errors = {}
   for (const f of fieldsOf(collection, record)) {
+    if (f.when && !f.when(record)) continue // not on screen, so it cannot be put right
     const v = record[f.key]
     const empty = v === undefined || v === null || v === '' || (typeof v === 'string' && !v.trim())
     if (f.required && empty) errors[f.key] = `Add ${f.type === 'slug' ? 'a URL slug' : `the ${f.label.startsWith('eBook') ? f.label : f.label.toLowerCase()}`}.`
     if (empty) continue
     if (f.type === 'url' && !isWebLink(v)) errors[f.key] = 'Enter a full web address that starts with https://'
     if (f.type === 'youtube' && !youtubeId(v)) errors[f.key] = 'Paste the link of one YouTube video, for example https://youtu.be/ and its code.'
+    if (f.key === 'previewLessons' && v.some((l) => !youtubeId(l.url))) errors[f.key] = 'Each video needs a YouTube link, for example https://youtu.be/ and its code.'
     if ((f.type === 'money' || f.type === 'number') && !(Number(v) >= (f.min ?? 0))) errors[f.key] = `Enter a number that is ${f.min ?? 0} or more.`
     if (f.type === 'slug') {
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) errors[f.key] = 'Use lowercase letters, numbers and single hyphens only.'
@@ -50,7 +53,7 @@ export function suggestions(collection, r, content) {
   if (['ebooks', 'courses', 'batches'].includes(collection)) {
     if (r.price === null || r.price === undefined || r.price === '') list.push('Add a price')
   }
-  if (collection === 'courses' && !r.previewVideoUrl) list.push('Add the YouTube link of the first free lecture')
+  if (previewDefault[collection] && r.previewOn !== false && !previewOf(r, collection, Boolean)) list.push({ images: 'Add free preview pages', pdf: 'Choose the preview PDF', video: collection === 'courses' ? 'Add the YouTube link of the first free lecture' : 'Add an instructor video, or switch the free preview off', text: 'Add the sample text', link: 'Add the link of the sample' }[previewTypeOf(r, collection)])
   if (collection === 'batches' && !r.introVideoUrl) list.push('Add the YouTube link of the intro video')
   if (collection === 'liveClasses' && r.id && !content.batches.some((b) => b.classId === r.id && b.status === 'published')) list.push('Publish at least one batch')
   if (r.offerOn && !r.offerLoop && r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now()) list.push('This offer has ended. Press Start it again, or switch it off')

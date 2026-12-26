@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
+import PartnerHost from './PartnerHost.jsx'
 import PaymentHelp from './PaymentHelp.jsx'
 import AdConsent from './AdConsent.jsx'
 import { rememberSource } from '../utils/shop.js'
@@ -55,6 +56,7 @@ export default function Layout() {
       <main id="main" tabIndex={-1}><Outlet /></main>
       <Footer />
       <PaymentHelp />
+      <PartnerHost />
       <AdConsent />
     </>
   )

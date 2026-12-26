@@ -3,7 +3,6 @@ import { Check, X } from 'lucide-react'
 import { CheckList, DetailList, DetailSection, PersonSection } from './parts.jsx'
 import Accordion from '../../components/Accordion.jsx'
 import Price from '../../components/Price.jsx'
-import { asset } from '../../utils/links.js'
 import { plural } from '../../utils/format.js'
 import { weekDays, availability, notFor, steps } from '../../data/taxonomy.js'
 import { scheduleText } from '../../content/resolve.js'
@@ -17,6 +16,11 @@ import { layouts } from '../layouts.js'
 const has = (list) => Array.isArray(list) && list.length > 0
 const paragraphs = (text) => text.split(/\n{2,}/).map((p) => <p key={p}>{p}</p>)
 
+const nouns = { ebooks: 'eBook', courses: 'course', liveClasses: 'class' }
+/** The full description. The short one is at the top of the page. */
+const About = ({ item }) => item.longDescription && item.description && item.longDescription !== item.description
+  ? <DetailSection title={`About this ${nouns[item.type]}`}><div className="copy">{paragraphs(item.longDescription)}</div></DetailSection> : null
+
 const Introduction = ({ item }) => item.introduction
   ? <DetailSection title="Introduction"><div className="copy">{paragraphs(item.introduction)}</div></DetailSection> : null
 
@@ -28,19 +32,6 @@ const Contents = ({ item }) => has(item.contents) ? (
     <ol className="contents">
       {item.contents.map((c, i) => <li key={i}><h3>{c.title}</h3><p>{c.detail}</p></li>)}
     </ol>
-  </DetailSection>
-) : null
-
-const Preview = ({ item }) => has(item.previewPages) ? (
-  <DetailSection title="Look inside" id="preview" text={"A few pages from the eBook."}>
-    <div className="pages" tabIndex={0} role="group" aria-label="Preview pages, scroll sideways">
-      {item.previewPages.map((p, i) => (
-        <figure key={i}>
-          <img src={asset(p.image)} alt={`Preview page${p.caption ? `: ${p.caption}` : ` ${i + 1}`}`} loading="lazy" />
-          {p.caption && <figcaption>{p.caption}</figcaption>}
-        </figure>
-      ))}
-    </div>
   </DetailSection>
 ) : null
 
@@ -80,7 +71,7 @@ const Steps = ({ item, batch }) => {
   if (item.type === 'liveClasses' ? !batch || ['full', 'waitlist'].includes(batch.availability) : item.price == null) return null
   return (
     <DetailSection title="How it works">
-      <ol className="steps">{steps[item.type].map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.detail}</p></li>)}</ol>
+      <ol className="howto">{steps[item.type].map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.detail}</p></li>)}</ol>
     </DetailSection>
   )
 }
@@ -159,7 +150,7 @@ const BatchInfo = ({ item, batch }) => {
 }
 
 export const sections = {
-  introduction: Introduction, outcomes: Outcomes, contents: Contents, preview: Preview, curriculum: Curriculum,
+  about: About, introduction: Introduction, outcomes: Outcomes, contents: Contents, curriculum: Curriculum,
   requirements: Requirements, fit: Fit, steps: Steps, benefits: Benefits, author: Author, instructor: Instructor,
   batches: Batches, structure: Structure, schedule: Schedule, batchInfo: BatchInfo,
 }

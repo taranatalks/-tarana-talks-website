@@ -10,8 +10,8 @@ export const playVideo = () => window.dispatchEvent(new Event(openEvent))
  * An unlisted YouTube video behind your own cover. Nothing is loaded from YouTube until
  * someone presses play, so the page opens fast and visitors are not tracked before that.
  */
-export default function VideoPlayer({ id, title, label, note, children }) {
-  const [playing, setPlaying] = useState(false)
+export default function VideoPlayer({ id, title, label, note, start = false, children }) {
+  const [playing, setPlaying] = useState(start)
   const box = useRef(null)
   useEffect(() => {
     const start = () => {
@@ -22,7 +22,6 @@ export default function VideoPlayer({ id, title, label, note, children }) {
     window.addEventListener(openEvent, start)
     return () => window.removeEventListener(openEvent, start)
   }, [])
-  useEffect(() => setPlaying(false), [id])
   // The words sit below the picture, because many covers have words of their own.
   const words = <span className="video__label"><strong>{label}</strong>{note && <small>{note}</small>}</span>
   return (

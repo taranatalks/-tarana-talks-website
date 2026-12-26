@@ -3,6 +3,7 @@
  * Listings, product pages, featured sections, filters and related items all read this result.
  */
 import { now } from '../utils/time.js'
+import { previewOf } from './preview.js'
 
 const byId = (list) => new Map(list.map((r) => [r.id, r]))
 const newest = (a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')
@@ -93,11 +94,11 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
     category: categoryMap.get(r.categoryId)?.name || '',
     person: people.get(r.instructorId) || null,
     ...cover(r.coverId),
+    preview: previewOf(r, type, image),
   })
   const ebooks = live(raw.ebooks).map(common('ebooks')).map((r) => ({
     ...r,
     ...priceNow(r),
-    previewPages: (r.previewPages || []).map((p) => ({ ...p, image: image(p.imageId) })).filter((p) => p.image),
   }))
   const courses = live(raw.courses).map(common('courses')).map((r) => ({ ...r, ...priceNow(r) }))
   const liveClasses = live(raw.liveClasses).map(common('liveClasses')).map((r) => {

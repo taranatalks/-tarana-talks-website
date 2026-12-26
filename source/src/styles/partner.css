@@ -1,0 +1,71 @@
+/* Partner enquiry window */
+.partner-form { width: min(600px, calc(100vw - 32px)); max-height: min(calc(var(--room, 100dvh) - 32px), 860px); border-radius: 8px 8px 48px 8px; overscroll-behavior: contain; }
+.partner-form::backdrop { background: rgb(42 31 61 / 0.5); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+.partner-form[open]::backdrop { animation: partner-fade 0.3s ease; }
+@keyframes partner-fade { from { opacity: 0; } }
+.partner-form h2 { margin-top: 18px; padding: 0; font-size: 1.625rem; line-height: 1.2; }
+.partner-form h2:focus { outline: 0; }
+.partner-form__count { margin: 0 48px 12px 0 !important; font-size: 0.9375rem; font-weight: 500; }
+.partner-form__bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.partner-form__bar i { height: 4px; border-radius: 2px; background: var(--secondary); transition: background 0.3s; }
+.partner-form__bar .is-on { background: var(--accent); }
+.partner-form__fields { display: grid; gap: 20px; margin-top: 22px; animation: partner-step 0.35s var(--ease); }
+@keyframes partner-step { from { opacity: 0; transform: translateX(14px); } }
+.partner-form__field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.partner-form__field > :is(label, legend) { display: block; margin-bottom: 7px; padding: 0; font-weight: 600; font-size: 1rem; }
+.partner-form .partner-form__hint { margin: -4px 0 10px; font-size: 0.9375rem; }
+.partner-form :is(input:not([type='radio'], [type='checkbox']), select) { width: 100%; min-height: 50px; padding: 0 14px; border: 1.5px solid #b9b0c8; border-radius: var(--radius); background-color: #fff; font-size: 1rem; color: var(--ink); }
+.partner-form :is(input, select):focus-visible { outline-offset: 0; border-color: var(--primary); }
+.partner-form :is(input, select)[aria-invalid] { border-color: #a3263a; }
+.partner-form__phone { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+/* Only the code is shown. The list itself has the country names. */
+.partner-form__code { position: relative; display: flex; align-items: center; min-height: 50px; padding-left: 14px; border: 1.5px solid #b9b0c8; border-radius: var(--radius); background: #fff; }
+.partner-form__code::after { content: ''; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; border: solid var(--primary); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); }
+.partner-form .partner-form__code select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.partner-form__code:focus-within { outline: 3px solid var(--accent); border-color: var(--primary); }
+.partner-form__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.partner-form__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.partner-form__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 9px 14px; border: 1.5px solid #c9c1d6; border-radius: 4px 4px 16px 4px; background: #fff; font-size: 0.9688rem; font-weight: 500; line-height: 1.3; color: var(--primary); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick svg { flex: none; opacity: 0; color: var(--accent); transition: opacity 0.2s; }
+.pick:hover { border-color: var(--primary); }
+.pick:has(:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pick:has(:checked) svg { opacity: 1; }
+.pick:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pick:has([aria-invalid]) { border-color: #a3263a; }
+.pick--chip { justify-content: flex-start; min-height: 44px; padding: 6px 15px; border-radius: 4px 4px 13px 4px; }
+.pick--chip svg { display: none; }
+.pick--chip:has(:checked) svg { display: block; }
+.partner-form__more { display: grid; gap: 20px; animation: partner-more 0.35s var(--ease); }
+.partner-form__field.partner-form__more { display: block; }
+@keyframes partner-more { from { opacity: 0; transform: translateY(-8px); } }
+.partner-form .partner-form__error { margin: 7px 0 0; font-size: 0.9375rem; font-weight: 500; line-height: 1.4; color: #a3263a; }
+.partner-form .partner-form__error--big { margin-top: 18px; padding: 11px 14px; border-radius: var(--radius); background: #fbe6ea; color: #7d1a2b; }
+.partner-form__error--big a { font-weight: 600; text-decoration: underline; }
+.partner-form__do { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
+.partner-form__do .btn--accent { min-width: 148px; }
+.partner-form .partner-form__small { margin: 16px 0 0; font-size: 0.9063rem; line-height: 1.45; }
+.partner-form__small a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.partner-form__done { color: var(--primary); }
+.partner-form__done ~ p { margin: 12px 0 0; }
+.partner-form__done ~ p strong { color: var(--primary); }
+.partner-form__done ~ .btn-row { margin-top: 24px; }
+.partner-form__trap { position: absolute; left: -9999px; }
+@media (max-width: 560px) {
+  .partner-form { width: calc(100vw - 20px); max-width: none; max-height: calc(var(--room, 100dvh) - 20px); }
+  .partner-form .dialog__inner { padding: 22px 18px 24px; }
+  .partner-form h2 { font-size: 1.4375rem; }
+  .partner-form__options { grid-template-columns: 1fr; gap: 8px; }
+  .partner-form__options .pick { min-height: 48px; }
+  .partner-form__do { margin-top: 22px; }
+  .partner-form__do .btn { flex: 1; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .partner-form, .partner-form::backdrop, .partner-form * { animation: none !important; } }
+/* On a phone the buttons stay in view while the questions scroll behind them, also above the keyboard. */
+@media (max-width: 560px) {
+  .partner-form { border-radius: 8px 8px 28px 8px; }
+  .partner-form__do { position: sticky; bottom: 0; z-index: 2; margin-inline: -18px; padding: 12px 18px; background: #fff; border-top: 1px solid var(--line); }
+  .partner-form .dialog__inner:has(.partner-form__do) { padding-bottom: 8px; }
+  .partner-form .partner-form__do + .partner-form__small { margin: 4px 0 12px; }
+}
