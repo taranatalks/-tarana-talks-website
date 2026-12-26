@@ -56,7 +56,7 @@ begin
       if o.status = 'refunded' or o.paid_at is null or coalesce((select mail_status from public.deliveries where order_id = o.id), e.mail_status) not in ('Failed', 'Not Eligible') then return null; end if;
       subj := 'Action needed: ' || o.code || ' was paid but not delivered'; head := 'A paid order was not delivered';
     end if;
-    body := case when why is not null then private.m_text('Reason', why) || private.m_text('What to do', 'Open the dashboard, then CRM & Analytics and Deliveries & Students. Correct the problem there and send the email again.') else '' end
+    body := case when why is not null then private.m_text('Reason', why) || private.m_text('What to do', 'Open this order in the dashboard under CRM & Analytics, Transactions. Correct the problem, then send the email again.') else '' end
       || private.m_box('Details', private.m_row('Customer', o.customer_name) || private.m_row('Phone', o.customer_phone) || private.m_row('Email', o.customer_email) || private.m_row('Product', o.product_title) || private.m_row('Batch', e.batch_title) || private.m_row('Student ID', e.student_id)
         || private.m_row('Amount paid', private.cash(o.amount_paid, o.currency)) || private.m_row('Order ID', o.code) || private.m_row('Paid on', to_char(o.paid_at at time zone 'Asia/Kolkata', 'FMDD FMMonth YYYY, FMHH12:MI AM')));
     plain := concat_ws(E'\n', why, o.customer_name, o.customer_phone, o.customer_email, o.product_title, e.student_id, o.code);
