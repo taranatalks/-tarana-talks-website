@@ -27,6 +27,7 @@ export default function Footer() {
           </div>
           <Column title="Explore">
             {navigation.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
+            <li><Link to="/about">About Us</Link></li>
             {pages?.founder && <li><Link to="/founder">Our Founder</Link></li>}
           </Column>
           <Column title="Start learning">
@@ -38,6 +39,7 @@ export default function Footer() {
             <li><a href={whatsappLink(enquiryMessage('your courses and classes'))} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
             {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
             {phone && <li><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></li>}
+            <li><Link to="/contact">Contact us</Link></li>
             {location && <li>{location}</li>}
             <li><button type="button" onClick={openPaymentHelp}>Payment help</button></li>
           </Column>
@@ -49,7 +51,7 @@ export default function Footer() {
             {/* Convenience only. The dashboard is protected by the server, not by being hard to find. */}
             {site.showAdminLink && <Link className="footer__staff" to="/admin" rel="nofollow" aria-label="Staff sign in"><Lock size={13} aria-hidden="true" /></Link>}
           </p>
-          <p><AdChoicesLink /><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link></p>
+          <p><AdChoicesLink /><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link><Link to="/refund-policy">Refunds &amp; Cancellation</Link><Link to="/delivery-policy">Delivery Policy</Link></p>
         </div>
       </div>
     </footer>

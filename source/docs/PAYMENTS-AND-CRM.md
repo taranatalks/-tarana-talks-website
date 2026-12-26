@@ -132,6 +132,8 @@ Run `supabase/fulfilment.sql` once, after `crm.sql`.
 
 ### Sending from contact@taranatalks.com
 
+The owner gets an email at contact@taranatalks.com for each partner enquiry, each new class student, and each paid order whose email failed or could not be sent. The address is `notice_email` in `private.settings`. Leave its value empty to stop these emails. They go out after customers' emails, inside the same daily limit.
+
 Emails come from the Gmail account that owns the Sheet, named Tarana Talks. To send from contact@ itself, use an email service (such as Resend or Brevo) and add the SPF and DKIM records it gives you at your domain host. Changing only the From name does not authenticate the domain.
 
 ## Customer reviews
@@ -156,6 +158,7 @@ Customer's phone          makes photos and video small (about 0.3 MB a photo, at
 | --- | --- |
 | `supabase/reviews.sql` | Tables, rules, and what visitors may read |
 | `supabase/partners.sql` | Partner enquiries: table, form checks, dashboard functions. Run once, after `meta-2.sql` |
+| `supabase/notices.sql` | Emails to the owner: partner enquiries, new students, paid orders that were not delivered. Run once, after `partners.sql` |
 | `src/utils/reviewMedia.js` | Makes photos and videos small, in the browser |
 | `src/components/reviews/` | The list and the form |
 | `src/admin/Reviews.jsx` | The dashboard page |

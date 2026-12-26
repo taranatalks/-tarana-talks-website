@@ -11,6 +11,10 @@ const fixedPages = {
   '/live-classes': { title: 'Live music classes', description: 'Learn music live online in group classes, individual lessons and workshops.' },
   '/become-a-partner': { title: 'Become a partner', description: 'Join Tarana Talks and share your musical knowledge through eBooks, courses, live classes and workshops.' },
   '/founder': { title: 'Our founder', description: 'Meet the founder of Tarana Talks, and read why it began and what it stands for.' },
+  '/about': { title: 'About us', description: 'What Tarana Talks offers, who runs it and how to reach us.' },
+  '/contact': { title: 'Contact us', description: 'Reach Tarana Talks by email, phone or WhatsApp about a product, an order or a class.' },
+  '/refund-policy': { title: 'Refund and cancellation policy', description: 'When Tarana Talks refunds eBooks, recorded courses and live classes, and how to ask.' },
+  '/delivery-policy': { title: 'Delivery policy', description: 'How and when your eBooks, courses and class details reach you.' },
   '/privacy-policy': { title: 'Privacy policy', description: 'How Tarana Talks handles personal information.' },
   '/terms': { title: 'Terms and conditions', description: 'The terms for using Tarana Talks.' },
 }
@@ -35,6 +39,9 @@ export function pagesFor(content) {
   return pages
 }
 
+/** The host adds a slash to every page address, so the address we name has one too. */
+export const slash = (path) => (path === '/' ? path : `${path}/`)
+
 export function metaFor(path, pages) {
   const clean = path.replace(/\/+$/, '') || '/'
   if (clean === '/admin' || clean.startsWith('/admin/')) return { title: `Dashboard | ${site.name}`, description: '', image: '', url: '', found: false }
@@ -44,7 +51,7 @@ export function metaFor(path, pages) {
     title: clean === '/' ? page.title : `${page.title} | ${site.name}`,
     description: page.description,
     image: /^https?:/.test(image) ? image : site.url + image,
-    url: site.url ? site.url + (page.canonical || clean) : '',
+    url: site.url ? site.url + slash(page.canonical || clean) : '',
     found: clean in pages,
   }
 }

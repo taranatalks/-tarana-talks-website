@@ -141,3 +141,6 @@ An instructor or category that is still in use cannot be deleted until its items
 
 Until the backend is connected, `npm run dev` offers a demo dashboard. It has no password, and
 everything you change stays in that one browser. **Do not enter real work in it.**
+
+## Policy pages
+The refund, delivery, privacy and terms pages are in `src/pages/LegalPage.jsx`. Contact details come from `src/data/site.js`. Fill in `contact.location` there to show a business address in the footer and on the contact page.

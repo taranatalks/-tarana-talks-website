@@ -7,6 +7,8 @@ import LiveClassesPage from './pages/LiveClassesPage.jsx'
 import PartnerPage from './pages/PartnerPage.jsx'
 import FounderPage from './pages/FounderPage.jsx'
 import LegalPage from './pages/LegalPage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
+import ContactPage from './pages/ContactPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import { EbookPage, CoursePage, LiveClassPage, InstructorPage } from './pages/DetailPages.jsx'
 
@@ -28,6 +30,10 @@ export const routes = [
       { path: '/instructors/:slug', element: <InstructorPage /> },
       { path: '/become-a-partner', element: <PartnerPage /> },
       { path: '/founder', element: <FounderPage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '/contact', element: <ContactPage /> },
+      { path: '/refund-policy', element: <LegalPage type="refund" /> },
+      { path: '/delivery-policy', element: <LegalPage type="delivery" /> },
       { path: '/privacy-policy', element: <LegalPage type="privacy" /> },
       { path: '/terms', element: <LegalPage type="terms" /> },
       { path: '*', element: <NotFoundPage /> },
