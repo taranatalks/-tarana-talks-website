@@ -144,7 +144,7 @@ export default function CheckoutDialog({ item, onClose }) {
             <CircleCheck className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
             <h2 id="checkout-title">Payment received</h2>
             <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. {delivery === 'digital' ? 'Your access link is on its way to' : delivery === 'class' ? 'Your Student ID and class details are on their way to' : 'We will send the next steps to'} <strong>{details.email}</strong>.</p>
-            {delivery && <p>It usually arrives within 10 minutes. If you do not see it, look in your spam folder or message us.</p>}
+            {delivery && <p>It usually arrives within 10 minutes. <strong>If it is not in your inbox, look in your Spam folder.</strong> Still not there? Message us and we will send it again.</p>}
             <div className="btn-row"><Button onClick={close}>Done</Button>{help}</div>
           </>
         )}
