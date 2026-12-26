@@ -1,3 +1,4 @@
+import { pic } from '../utils/images.js'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Play, X } from 'lucide-react'
 import Button from './Button.jsx'
@@ -53,6 +54,7 @@ function Pages({ pages, title, noun, buy }) {
   const step = () => { const [a, b] = track.current.children; return b ? b.offsetLeft - a.offsetLeft : a.offsetWidth }
   const look = () => {
     const el = track.current
+    if (!el) return // a last scroll or resize notice can arrive as the page closes
     setAt(Math.min(pages.length - 1, Math.round(el.scrollLeft / step())))
     setEnds({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 })
   }
@@ -64,7 +66,7 @@ function Pages({ pages, title, noun, buy }) {
         {pages.map((p, i) => (
           <li key={i}>
             <button type="button" className="pageview__page" onClick={() => setOpen(i)} aria-label={`Open ${pageName(p, i)} at full size`}>
-              <img src={asset(p.image)} alt="" loading={i < 2 ? 'eager' : 'lazy'} /><span className="pageview__open" aria-hidden="true"><Expand size={16} /></span>
+              <img {...pic(p.image, '(max-width: 720px) 62vw, 300px')} alt="" loading={i < 2 ? 'eager' : 'lazy'} /><span className="pageview__open" aria-hidden="true"><Expand size={16} /></span>
             </button>
             {p.caption && <p>{p.caption}</p>}
           </li>

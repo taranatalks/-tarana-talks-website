@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { late } from '../utils/late.jsx'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { mode } from '../content/repositories/config.js'
 import { AdminProvider } from './AdminContext.jsx'
@@ -12,10 +13,10 @@ import Settings from './Settings.jsx'
 import DraftPreview from './DraftPreview.jsx'
 import './admin.css'
 
-const Reviews = lazy(() => import('./Reviews.jsx'))
-const Partners = lazy(() => import('./Partners.jsx'))
-const Meta = lazy(() => import('./Meta.jsx'))
-const CrmPage = lazy(() => import('./crm/CrmPage.jsx'))
+const Reviews = late(() => import('./Reviews.jsx'))
+const Partners = late(() => import('./Partners.jsx'))
+const Meta = late(() => import('./Meta.jsx'))
+const CrmPage = late(() => import('./crm/CrmPage.jsx'))
 const loadBackend = () => import('../content/repositories/supabaseRepository.js')
 const loadDemo = () => import('../content/repositories/demoRepository.js')
 

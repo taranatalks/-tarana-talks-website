@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { late } from './utils/late.jsx'
+import { Suspense } from 'react'
 import Layout from './components/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
 import EbooksPage from './pages/EbooksPage.jsx'
@@ -13,7 +14,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import { EbookPage, CoursePage, LiveClassPage, InstructorPage } from './pages/DetailPages.jsx'
 
 // Downloaded only when /admin is opened, so visitors never load it.
-const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
+const AdminApp = late(() => import('./admin/AdminApp.jsx'))
 
 export const routes = [
   {

@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { late } from '../../utils/late.jsx'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Play, X } from 'lucide-react'
 import Button from '../Button.jsx'
 import Stars from '../Stars.jsx'
 import { drivePhoto, driveVideo } from '../../utils/reviews.js'
 import { plural } from '../../utils/format.js'
 
-const ReviewForm = lazy(() => import('./ReviewForm.jsx'))
+const ReviewForm = late(() => import('./ReviewForm.jsx'))
 const STEP = 6
 const day = (at) => new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(at))
 

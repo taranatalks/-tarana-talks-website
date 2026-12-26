@@ -1,5 +1,5 @@
+import { pic } from '../utils/images.js'
 import { useEffect, useRef, useState } from 'react'
-import { asset } from '../utils/links.js'
 import { useLive, useParallax } from '../hooks/useMotion.js'
 import layers from '../data/partnerScene.json'
 
@@ -24,7 +24,7 @@ export default function PartnerScene({ eager }) {
       <svg className="pscene__orbit" viewBox="0 0 100 40" aria-hidden="true"><ellipse cx="50" cy="20" rx="49" ry="19" /></svg>
       {layers.map((l, i) => (
         <div key={l.name} className={`pscene__layer pscene__layer--${l.name}`} style={{ left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%`, '--depth': l.depth, '--i': i, '--fx': l.fx, '--fy': l.fy }}>
-          <img src={asset(`/assets/scene/partner-${l.name}.webp`)} alt="" width={l.pw} height={l.ph} loading={eager ? 'eager' : 'lazy'} />
+          <img {...pic(`/assets/scene/partner-${l.name}.webp`, `(max-width: 900px) ${Math.ceil(l.w)}vw, ${Math.ceil(l.w * 6)}px`)} alt="" width={l.pw} height={l.ph} loading={eager ? 'eager' : 'lazy'} />
         </div>
       ))}
     </div>

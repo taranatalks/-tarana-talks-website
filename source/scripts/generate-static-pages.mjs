@@ -1,15 +1,16 @@
 /**
- * Runs after `vite build`. Writes one HTML file per page with its own title, description
- * and social preview, so shared links and search engines see the right details, and
+ * Runs after `vite build`. Writes one finished HTML file per page: the page itself, so it shows before any
+ * script has loaded, and its own title, description and social preview, so shared links and search engines see the right details, and
  * direct links work on any static host. Also writes robots.txt, and sitemap.xml once site.url is set.
  *
  * With a backend connected it reads the published products from there. A product added
  * later still opens (through 404.html), and gets its own file at the next build.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { loadEnv } from 'vite'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { build, loadEnv } from 'vite'
+import { makeCopies } from './make-images.mjs'
 import { pagesFor, metaFor, slash } from '../src/utils/seo.js'
 import { resolveContent } from '../src/content/resolve.js'
 import { fetchPublished } from '../src/content/repositories/publicApi.js'
@@ -18,7 +19,8 @@ import { site } from '../src/data/site.js'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const env = loadEnv('production', root, 'VITE_')
 const url = (env.VITE_SUPABASE_URL || '').replace(/\/+$/, '')
-const raw = url && env.VITE_SUPABASE_PUBLISHABLE_KEY
+// CONTENT_FILE: a saved copy of the catalogue, to build without a connection while developing.
+const raw = process.env.CONTENT_FILE ? JSON.parse(await readFile(process.env.CONTENT_FILE, 'utf8')) : url && env.VITE_SUPABASE_PUBLISHABLE_KEY
   ? await fetchPublished(url, env.VITE_SUPABASE_PUBLISHABLE_KEY)
   : JSON.parse(await readFile(new URL('../src/content/seed.json', import.meta.url), 'utf8'))
 const content = resolveContent(raw)
@@ -27,8 +29,25 @@ const routes = Object.keys(pages)
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 // Visitors see the catalogue at once from this copy, then the live one replaces it.
-const copy = JSON.stringify({ ...raw, media: raw.media.map(({ id, url, alt }) => ({ id, url, alt })) }).replace(/</g, '\\u003c')
-const template = (await readFile(join(dist, 'index.html'), 'utf8')).replace('<div id="root"></div>', () => `<div id="root"></div>\n    <script id="tt-content" type="application/json">${copy}</script>`)
+const trimmed = { ...raw, media: raw.media.map(({ id, url, alt, width, height }) => ({ id, url, alt, width, height })) }
+const copies = await makeCopies(dist, raw.media)
+const builtAt = Date.now()
+const copy = JSON.stringify({ builtAt, content: trimmed, copies }).replace(/</g, '\\u003c')
+const template = (await readFile(join(dist, 'index.html'), 'utf8')).replace('</body>', () => `  <script id="tt-content" type="application/json">${copy}</script>\n  </body>`)
+
+// A tap on a button before the script has arrived is kept, and carried out the moment the page is live.
+const tap = `<script>addEventListener('click',function(e){if(document.documentElement.classList.contains('is-ready'))return;var b=e.target.closest&&e.target.closest('#root button');if(b){window.ttTap=b;b.setAttribute('aria-busy','true')}},true)</script>`
+
+// The same code that runs in the browser, built once more to draw the pages here.
+const ssr = join(root, 'node_modules/.pages')
+await build({ root, logLevel: 'error', build: { ssr: 'src/entry-server.jsx', outDir: ssr, emptyOutDir: true, copyPublicDir: false } })
+const { draw } = await import(pathToFileURL(join(ssr, 'entry-server.js')))
+await rm(ssr, { recursive: true, force: true })
+// The small files every first screen needs. The stylesheet would only ask for them later.
+const files = await readdir(join(dist, 'assets'))
+const font = (name) => files.find((f) => f.startsWith(`${name}-`) && f.endsWith('.woff2'))
+// The stylesheet goes first, then what can be seen, and the script after that.
+const early = [font('inter')].filter(Boolean).map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin />`).concat('<link rel="preload" as="image" type="image/webp" href="/assets/texture/sand-light-small.webp" media="(max-width: 760px)" />').join('\n    ')
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /** Facts for search engines. Prices are left out, because offers change between two builds. */
@@ -59,7 +78,7 @@ function html(path) {
   if (m.found && m.url) page = page.replace('</head>', `  <link rel="canonical" href="${m.url}" />\n    <meta property="og:url" content="${m.url}" />\n  </head>`)
   const known = m.found && site.url && facts(path, m)
   if (known) page = page.replace('</head>', () => `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': known }).replace(/</g, '\\u003c')}</script>\n  </head>`)
-  if (path === '/') page = page.replace('</head>', '  <link rel="preload" as="image" type="image/webp" href="/assets/scene/v2-ring.webp" />\n  </head>')
+  if (m.found) page = page.replace(/(<script type="module")( [^>]*><\/script>)\s*(<link rel="stylesheet"[^>]*>)/, (_, a, b, css) => `${css}\n    ${early}\n    ${a} fetchpriority="low"${b}`).replace('<div id="root"></div>', () => `${tap}\n    <div id="root">${draw(path, trimmed, copies, builtAt)}</div>`)
   if (!m.found) page = page.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
   return page
 }

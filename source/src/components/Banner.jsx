@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import CoverImage from './CoverImage.jsx'
-import { asset } from '../utils/links.js'
+import { pic } from '../utils/images.js'
 import { bannerOf } from '../utils/banner.js'
 import { useLive, useParallax } from '../hooks/useMotion.js'
 
@@ -51,7 +51,7 @@ export default function Banner({ item, kind = 'courses', alt = '', ratio = 1.6, 
   const stage = fit === 'cover' || !item.image ? ratio : Math.min(2.2, Math.max(1.3, shape))
   const width = scale * Math.min(1, shape / stage)
   const picture = !item.image ? <CoverImage item={item} ratio={shape} />
-    : <img src={asset(item.image)} alt={alt} loading="eager" fetchPriority="high" style={{ objectFit: fit, objectPosition: `${x}% ${y}%` }}
+    : <img {...pic(item.image, '(max-width: 900px) 94vw, 720px')} alt={alt} loading="eager" fetchPriority="high" style={{ objectFit: fit, objectPosition: `${x}% ${y}%` }}
         onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (!own && w && h) setSeen({ src: item.image, shape: w / h }) }} />
   const behind = (
     <div className="banner__behind" aria-hidden="true">
@@ -59,7 +59,7 @@ export default function Banner({ item, kind = 'courses', alt = '', ratio = 1.6, 
       {kind === 'courses' ? <Staff /> : <Rings />}
       {bits[kind].map((b, i) => (
         <span key={b.art} className={`banner__bit ${b.extra ? 'banner__bit--extra' : ''}`} style={{ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, '--turn': `${b.turn}deg`, '--fx': `${b.from[0]}%`, '--fy': `${b.from[1]}%`, '--i': i, '--depth': 9 - i * 2 }}>
-          <img src={asset(`/assets/scene/${b.art}.webp`)} alt="" loading="lazy" decoding="async" />
+          <img {...pic(`/assets/scene/${b.art}.webp`, `${Math.ceil(b.width)}vw`)} alt="" loading="lazy" decoding="async" />
         </span>
       ))}
     </div>

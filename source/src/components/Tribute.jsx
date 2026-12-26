@@ -1,5 +1,5 @@
+import { pic } from '../utils/images.js'
 import Reveal from './Reveal.jsx'
-import { asset } from '../utils/links.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
 /** A quiet page of the listing given to a maestro. Text and photograph come from the dashboard. */
@@ -9,7 +9,7 @@ export default function Tribute() {
   return (
     <section className="tribute" aria-labelledby="tribute-name">
       <div className={`tribute__art ${t.photo ? 'tribute__art--photo' : ''}`}>
-        <img src={asset(t.photo || '/assets/scene/sitar.webp')} alt={t.photo ? `${t.title}, in black and white` : ''} loading="lazy" />
+        <img {...pic(t.photo || '/assets/scene/sitar.webp', '(max-width: 900px) 90vw, 520px')} alt={t.photo ? `${t.title}, in black and white` : ''} loading="lazy" />
       </div>
       <div className="container">
         <Reveal as="figure" className="tribute__copy">

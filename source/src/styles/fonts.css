@@ -1,0 +1,9 @@
+/* Inter and Windsong (both SIL Open Font License), cut to what the site uses. Letters outside a cut come from the full files,
+   which are downloaded only when such a letter is on the page. The rupee sign has a tiny file of its own. */
+@font-face { font-family: 'Inter Variable'; font-display: swap; font-weight: 100 900; src: url('../fonts/inter.woff2') format('woff2-variations'); unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212, U+2191, U+2193; }
+@font-face { font-family: 'Inter Variable'; font-display: swap; font-weight: 100 900; src: url('../fonts/inter-rupee.woff2') format('woff2-variations'); unicode-range: U+20B9; }
+@font-face { font-family: 'Inter Variable'; font-display: swap; font-weight: 100 900; src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20B8, U+20BA-20C4, U+2113; }
+@font-face { font-family: 'Windsong'; font-display: swap; font-weight: 500; src: url('../fonts/windsong-brand.woff2') format('woff2'); unicode-range: U+0020, U+002E, U+0053, U+004A, U+004D, U+0050, U+0061-0062, U+0063, U+0065, U+0067-0069, U+006B, U+006E-006F, U+0072-0075, U+0079; }
+@font-face { font-family: 'Windsong'; font-display: swap; font-weight: 500; src: url('@fontsource/windsong/files/windsong-latin-500-normal.woff2') format('woff2'); unicode-range: U+0021-002D, U+002F-0049, U+004B-004C, U+004E-004F, U+0051-0052, U+0054-0060, U+0064, U+0066, U+006A, U+006C-006D, U+0070-0071, U+0076-0078, U+007A-007E, U+00A0-00FF, U+2019; }
+/* Shown until Inter arrives. It takes the same room, so the text does not move. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Roboto'), local('Helvetica'); ascent-override: 90.2%; descent-override: 22.5%; line-gap-override: 0%; size-adjust: 107.1%; }

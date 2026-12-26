@@ -1,3 +1,4 @@
+import { pic } from '../utils/images.js'
 import PartnerButton from '../components/PartnerButton.jsx'
 import Button from '../components/Button.jsx'
 import Reveal from '../components/Reveal.jsx'
@@ -24,7 +25,7 @@ export default function FounderPage() {
           </div>
           <div className="founder-hero__media">
             {f.photo
-              ? <img src={asset(f.photo)} alt={f.title} />
+              ? <img {...pic(f.photo, '(max-width: 900px) 92vw, 520px')} fetchPriority="high" alt={f.title} />
               : <img className="founder-hero__art" src={asset('/assets/scene/v2-note.webp')} alt="" />}
           </div>
         </div>

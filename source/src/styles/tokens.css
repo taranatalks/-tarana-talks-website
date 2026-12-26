@@ -22,7 +22,7 @@
   --line-dark: #6a5a85;
 
   /* Type */
-  --font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font: 'Inter Variable', 'Inter Fallback', 'Inter', system-ui, sans-serif;
   --font-script: 'WindSong', cursive;
   --text-sm: 0.875rem;
   --text-base: 1.0625rem;

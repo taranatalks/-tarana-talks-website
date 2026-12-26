@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react'
 import { BusinessFooter } from './BusinessTrust.jsx'
 import { openPaymentHelp } from './PaymentHelp.jsx'
 import { site, navigation } from '../data/site.js'
+import { now } from '../utils/time.js'
 import { AdChoicesLink } from './AdConsent.jsx'
 import { useContent } from '../content/ContentProvider.jsx'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
@@ -21,7 +22,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer__top">
           <div className="footer__brand">
-            <Logo variant="vertical" tone="white" height={120} />
+            <Logo variant="vertical" tone="white" height={120} lazy />
             <p>Music eBooks, courses and live classes, made by people who teach and play.</p>
             <BusinessFooter />
           </div>
@@ -47,7 +48,7 @@ export default function Footer() {
         </div>
         <div className="footer__bottom">
           <p>
-            © {new Date().getFullYear()} {site.name}. All rights reserved.
+            © {new Date(now()).getFullYear()} {site.name}. All rights reserved.
             {/* Convenience only. The dashboard is protected by the server, not by being hard to find. */}
             {site.showAdminLink && <Link className="footer__staff" to="/admin" rel="nofollow" aria-label="Staff sign in"><Lock size={13} aria-hidden="true" /></Link>}
           </p>

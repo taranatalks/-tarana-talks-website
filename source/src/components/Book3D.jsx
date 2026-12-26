@@ -22,7 +22,7 @@ export default function Book3D({ book, size = 'md', eager, tilt = 'left' }) {
     ref.current.style.setProperty('--rx', `${((0.5 - (e.clientY - box.top) / box.height) * 12).toFixed(1)}deg`)
   }
   const rest = () => { ref.current?.style.removeProperty('--ry'); ref.current?.style.removeProperty('--rx') }
-  const cover = <CoverImage className="book__cover" item={book} alt={`Cover of ${book.title}`} ratio="3 / 4" eager={eager} />
+  const cover = <CoverImage className="book__cover" item={book} alt={`Cover of ${book.title}`} ratio="3 / 4" eager={eager} sizes={size === 'lg' ? '(max-width: 900px) 62vw, 380px' : '(max-width: 720px) 45vw, 240px'} />
   return (
     <div className={`stage3d stage3d--${size}`} ref={ref} onPointerMove={turn} onPointerLeave={rest} onPointerCancel={rest} style={{ '--spine': book.spineColor || '#33264a' }}>
       <span className="stage3d__glow" aria-hidden="true" />

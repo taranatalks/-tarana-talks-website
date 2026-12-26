@@ -2,7 +2,7 @@
 .detail-hero { background: linear-gradient(180deg, var(--secondary), #e4ddee); overflow: clip; }
 .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 18px; font-size: 0.9375rem; color: var(--muted); }
 .breadcrumb li + li::before { content: '/'; margin-right: 10px; color: #a79db6; }
-.breadcrumb a { font-weight: 500; color: var(--primary); }
+.breadcrumb a { display: inline-block; margin: -12px -8px; padding: 12px 8px; font-weight: 500; color: var(--primary); }
 .breadcrumb a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .detail-hero__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: 20px clamp(3rem, 6vw, 5.5rem); }
 .detail-hero__by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

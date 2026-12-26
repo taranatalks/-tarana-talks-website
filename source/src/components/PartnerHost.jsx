@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { late } from '../utils/late.jsx'
+import { Suspense, useEffect, useState } from 'react'
 import { onPartnerForm } from '../utils/partner.js'
 
-const PartnerForm = lazy(() => import('./PartnerForm.jsx'))
+const PartnerForm = late(() => import('./PartnerForm.jsx'))
 /** Sits once in the page frame. The form is downloaded only when someone asks for it. */
 export default function PartnerHost() {
   const [open, setOpen] = useState(false)

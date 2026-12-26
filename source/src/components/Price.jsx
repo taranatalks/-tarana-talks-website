@@ -29,7 +29,7 @@ export function Countdown({ until, small, repeats }) {
 export default function Price({ item, large, bar }) {
   const { offer } = item
   return (
-    <div className={`price ${large ? 'price--large' : ''} ${offer ? 'price--offer' : ''}`}>
+    <div className={`price ${item.offerOn && !item.offerLoop ? 'price--timed' : ''} ${large ? 'price--large' : ''} ${offer ? 'price--offer' : ''}`}>
       {offer && !bar && <p className="price__label">{offer.label}</p>}
       <p className="price__line">
         {item.priceFrom && item.price != null && <span>From</span>}

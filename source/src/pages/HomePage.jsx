@@ -3,6 +3,7 @@ import Achievement from '../components/Achievement.jsx'
 import Script from '../components/Script.jsx'
 import PartnerButton from '../components/PartnerButton.jsx'
 import Button from '../components/Button.jsx'
+import ExploreButton from '../components/ExploreButton.jsx'
 import CategoryCard from '../components/CategoryCard.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -14,7 +15,7 @@ import BusinessTrust from '../components/BusinessTrust.jsx'
 import CtaSection from '../components/CtaSection.jsx'
 import StringDivider from '../components/StringDivider.jsx'
 import Reveal from '../components/Reveal.jsx'
-import { asset } from '../utils/links.js'
+import { pic } from '../utils/images.js'
 import { achievement, numberOk } from '../data/achievement.js'
 import { testimonials } from '../data/testimonials.js'
 import { featured } from '../content/resolve.js'
@@ -48,7 +49,7 @@ export default function HomePage() {
             <h1>Where <Script>Music</Script> <br />Meets Learning.</h1>
             <p className="lead">Discover music courses, learn from passionate instructors and explore resources designed to bring your musical journey to life.</p>
             <div className="btn-row">
-              <Button to="/#explore">Explore Learning</Button>
+              <ExploreButton to="/#explore">Explore Learning</ExploreButton>
               <PartnerButton variant="outline" icon={null} />
             </div>
           </div>
@@ -108,7 +109,7 @@ export default function HomePage() {
         <div className="container why__row">
           <div className="why__intro">
             <h2>Why Tarana Talks?</h2>
-            <img src={asset('/assets/scene/hero-guitar.webp')} alt="" loading="lazy" className="why__art" />
+            <img {...pic('/assets/scene/hero-guitar.webp', '(max-width: 900px) 200px, 325px')} alt="" loading="lazy" className="why__art" />
           </div>
           <ul className="why__list">
             {reasons.map((r) => <li key={r.title}><h3>{r.title}</h3><p>{r.text}</p></li>)}

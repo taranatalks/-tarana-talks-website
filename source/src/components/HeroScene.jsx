@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { asset } from '../utils/links.js'
+import { pic } from '../utils/images.js'
 import { useLive, useParallax } from '../hooks/useMotion.js'
 import layers from '../data/heroScene.json'
 
@@ -87,7 +87,7 @@ export default function HeroScene() {
   )
   const layer = (l, i) => (
     <div key={l.name} className={`scene__layer scene__layer--${l.name}`} style={{ left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%`, '--depth': l.depth, '--i': i }}>
-      <img src={asset(`/assets/scene/v2-${l.name}.webp`)} alt="" width={l.pw} height={l.ph} fetchPriority={i < 2 ? 'high' : 'auto'} />
+      <img {...pic(`/assets/scene/v2-${l.name}.webp`, `(max-width: 1040px) ${Math.ceil(l.w * 0.86)}vw, ${Math.ceil(l.w * 6.2)}px`)} alt="" width={l.pw} height={l.ph} fetchPriority={i < 2 ? 'high' : 'auto'} />
     </div>
   )
   return (

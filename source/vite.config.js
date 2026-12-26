@@ -6,4 +6,5 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [react()],
+  build: { assetsInlineLimit: 5000 }, // the small paper texture sits in the stylesheet, so it never arrives late
 })

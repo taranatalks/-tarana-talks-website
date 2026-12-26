@@ -81,3 +81,13 @@ A section with no content leaves itself out, so older products keep working.
 - `pages` holds one record each for `founder`, `payment-help` and `tribute`.
 - `content/resolve.js` hides details still marked as examples, and works out the current price.
 - The build puts a copy of the published catalogue in each page, so the first screen does not wait for the database.
+
+## Speed: how a page reaches a phone
+
+- **Finished pages.** After `vite build`, `scripts/generate-static-pages.mjs` draws every published page to HTML (through `src/entry-server.jsx`) with the catalogue of that moment inside it. The page can be read before any script arrives; React then takes it over (`src/main.jsx`). A product added later opens through `404.html` until the next build.
+- **Always the present price.** Once the page has settled it asks the database for the current catalogue, in one request (`supabase/catalogue.sql`). Prices with an end time stay hidden for the moment until the real clock is known. The amount charged is always worked out by the server.
+- **Pictures.** `scripts/make-images.mjs` makes smaller copies at build time, and `pic()` in `src/utils/images.js` lets the phone choose. Uploads need no special size.
+- **Early taps.** A button tapped before the script has arrived is remembered and pressed as soon as the page is live.
+- **Fonts** in `src/fonts` are cut to the letters the site uses. Any other letter comes from the full font, which loads only when it is needed.
+- Anything drawn on the server must not depend on the visitor (time, screen size, storage) in its first render. Use `now()` from `src/utils/time.js`, never `Date.now()`, in what a page shows.
+- Leaving the editor with unsaved work is guarded by `src/admin/useLeaveGuard.js`.

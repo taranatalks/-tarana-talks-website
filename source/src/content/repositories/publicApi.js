@@ -8,7 +8,19 @@ import { fromRow } from './rows.js'
 
 const PAGE = 1000
 
+/** Everything in one request (supabase/catalogue.sql). Null when the database does not have it. */
+async function together(url, key) {
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/catalogue`, { headers: { apikey: key } })
+    const all = res.ok && await res.json()
+    if (!all || !collectionNames.every((n) => Array.isArray(all[collections[n].table]))) return null
+    return Object.fromEntries(collectionNames.map((n) => [n, all[collections[n].table].map((r) => fromRow(n, r, url))]))
+  } catch { return null }
+}
+
 export async function fetchPublished(url, key) {
+  const all = await together(url, key)
+  if (all) return { ...emptyContent(), ...all }
   const load = async (name) => {
     const rows = []
     for (let offset = 0; ; offset += PAGE) {

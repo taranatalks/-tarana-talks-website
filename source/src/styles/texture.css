@@ -2,7 +2,8 @@
    Two materials: paper, and the figures sand forms on a vibrating drumhead (render/sand.py).
    Three small images serve the whole site. Nothing here runs a script, and the only movement is
    a slow turn tied to scrolling, which the browser does on the graphics chip. */
-:root { --paper: url('/assets/texture/paper.webp'); --sand-light: url('/assets/texture/sand-light.webp'); --sand-dark: url('/assets/texture/sand-dark.webp'); }
+:root { --paper: url('../textures/paper.webp'); --sand-light: url('/assets/texture/sand-light.webp'); --sand-dark: url('/assets/texture/sand-dark.webp'); }
+@media (max-width: 760px) { :root { --sand-light: url('/assets/texture/sand-light-small.webp'); --sand-dark: url('/assets/texture/sand-dark-small.webp'); } }
 
 body, .section--tint, .section--soft, .hero, .page-hero, .detail-hero, .founder-hero, .cta, .profile { background-image: var(--paper); background-size: 180px; }
 .hero { background: var(--paper) 0 0 / 180px, radial-gradient(75% 60% at 74% 46%, #fbf9fe, transparent 72%), linear-gradient(180deg, #ece7f4, #dcd3ea); }

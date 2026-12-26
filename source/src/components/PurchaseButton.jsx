@@ -1,11 +1,12 @@
-import { lazy, Suspense, useState } from 'react'
+import { late } from '../utils/late.jsx'
+import { Suspense, useState } from 'react'
 import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { isWebLink } from '../content/model.js'
 import { shopEnabled, track } from '../utils/shop.js'
 
-const CheckoutDialog = lazy(() => import('./CheckoutDialog.jsx'))
+const CheckoutDialog = late(() => import('./CheckoutDialog.jsx'))
 
 /**
  * Opens the checkout. `enquire` opens WhatsApp instead, for full batches and classes without one.

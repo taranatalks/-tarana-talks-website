@@ -66,10 +66,17 @@ function keepClick() {
   setCookie('_fbc', `fb.1.${click.at}.${click.id}`, 90)
 }
 
+/** Meta's browser id, in Meta's own format. Its script keeps the one it finds, so both reports carry the same id even when that script is slow or blocked. */
+function keepBrowser() {
+  if (cookie('_fbp')) return
+  setCookie('_fbp', `fb.1.${Date.now()}.${crypto.getRandomValues(new Uint32Array(1))[0]}${Math.floor(Math.random() * 1e8)}`, 90)
+}
+
 function begin() {
   if (!allowed()) return
   started = true
   keepClick()
+  keepBrowser()
   loadPixel(testing() ? config.test_pixel : config.browser ? config.pixel : '')
   // Only the page being looked at when permission was given. Earlier pages were seen without it.
   const list = waiting.filter((e) => e.url === location.origin + location.pathname)

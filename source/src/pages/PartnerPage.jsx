@@ -1,10 +1,10 @@
+import { pic } from '../utils/images.js'
 import PartnerButton from '../components/PartnerButton.jsx'
 import CtaSection from '../components/CtaSection.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import Script from '../components/Script.jsx'
 import PartnerScene from '../components/PartnerScene.jsx'
 import Reveal from '../components/Reveal.jsx'
-import { asset } from '../utils/links.js'
 
 const who = [
   ['Music instructors', 'You teach regularly, in person or online.'],
@@ -69,7 +69,7 @@ export default function PartnerPage() {
           <Reveal className="offers">
             {offers.map((o) => (
               <div className="offer" key={o.title}>
-                <img src={asset(o.image)} alt="" width="1100" height="900" loading="lazy" />
+                <img {...pic(o.image, '(max-width: 720px) 60vw, 380px')} alt="" width="1100" height="900" loading="lazy" />
                 <h3>{o.title}</h3><p>{o.text}</p>
               </div>
             ))}
@@ -89,7 +89,7 @@ export default function PartnerPage() {
         <div className="container why__row">
           <div className="why__intro">
             <h2>Why Tarana Talks?</h2>
-            <img src={asset('/assets/scene/hero-guitar.webp')} alt="" loading="lazy" className="why__art" />
+            <img {...pic('/assets/scene/hero-guitar.webp', '(max-width: 900px) 200px, 325px')} alt="" loading="lazy" className="why__art" />
           </div>
           <ul className="why__list">{why.map((r) => <li key={r.title}><h3>{r.title}</h3><p>{r.text}</p></li>)}</ul>
         </div>

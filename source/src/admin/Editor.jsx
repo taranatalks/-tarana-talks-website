@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router-dom'
+import { late } from '../utils/late.jsx'
+import { useLeaveGuard } from './useLeaveGuard.js'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, Eye, Trash2 } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Field from './Fields.jsx'
@@ -12,8 +14,8 @@ import { suggestions, tidy, validate } from './validate.js'
 import { blankFulfilment, kinds, tidyFulfilment } from './fulfilment.js'
 import { slugify } from '../content/model.js'
 
-const Fulfilment = lazy(() => import('./Fulfilment.jsx'))
-const ProductAdSpend = lazy(() => import('./crm/ProductAdSpend.jsx'))
+const Fulfilment = late(() => import('./Fulfilment.jsx'))
+const ProductAdSpend = late(() => import('./crm/ProductAdSpend.jsx'))
 
 /** Fields that stay hidden from visitors while their example label is on the record. */
 const hiddenBy = { previewPages: 'preview pages', contents: 'contents', curriculum: 'curriculum', structure: 'batch details', bio: 'biography', days: 'schedule' }
@@ -55,13 +57,7 @@ function Form({ collection, record, parent }) {
     import('./crm/api.js').then(({ crm }) => crm.settings(record.id)).then((s) => setAfter(s || blankFulfilment(collection))).catch((e) => setProblem(`The delivery settings could not be loaded. ${e.message}`))
   }, []) // eslint-disable-line
 
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (e) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  const guard = useLeaveGuard(dirty, leaving)
 
   const set = (key, value) => {
     setDirty(true)
@@ -189,8 +185,8 @@ function Form({ collection, record, parent }) {
         </div>
       </div>
       {deleting && <DeleteDialog {...deleting} onClose={() => setDeleting(null)} onDeleted={() => { if (deleting.record.id === record?.id) { leaving.current = true; navigate(listPath, { replace: true }) } }} />}
-      {blocker.state === 'blocked' && (
-        <ConfirmDialog title="Leave without saving?" confirm="Leave" onConfirm={() => blocker.proceed()} onClose={() => blocker.state === 'blocked' && blocker.reset()}>
+      {guard.asking && (
+        <ConfirmDialog title="Leave without saving?" confirm="Leave" onConfirm={guard.leave} onClose={guard.stay}>
           <p>Your changes to {record ? nameOf(collection, form) : `this ${schema.one}`} will be lost.</p>
         </ConfirmDialog>
       )}

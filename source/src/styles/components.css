@@ -293,7 +293,7 @@
 .page-status h1 { font-size: var(--text-h2); }
 .page-status p { margin: 12px 0 24px; }
 .footer__bottom > p:first-child { display: flex; align-items: center; gap: 4px; }
-.footer__staff { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-block: -8px; vertical-align: middle; color: #7d6f95; }
+.footer__staff { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; margin-block: -12px; vertical-align: middle; color: #7d6f95; }
 
 /* ---------- Checkout ---------- */
 .checkout fieldset { display: grid; gap: 14px; }
@@ -425,3 +425,23 @@ button.footer__udyam:hover span { text-decoration: underline; text-decoration-co
 .ad-consent .btn-row > * { flex: 1; }
 .footer__choices { margin-right: 26px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 @media (max-width: 560px) { .ad-consent { padding: 12px 14px; font-size: 0.875rem; line-height: 1.4; } .ad-consent .btn-row { margin-top: 9px; } .ad-consent .btn { min-height: 40px; } }
+
+/* Until the page is live the countdown stands still, and a price that depends on the hour may be old. Both wait, in their place. */
+html:not(.is-ready) :is(.countdown__time, .price--timed) { visibility: hidden; }
+
+/* ---------- The first button on the homepage ---------- */
+.btn--explore { position: relative; isolation: isolate; gap: 11px; transition: transform 0.35s var(--ease), box-shadow 0.35s ease, background-color 0.2s ease; }
+.btn__note { flex: none; margin-block: -4px; fill: var(--accent); overflow: visible; }
+.btn__arrow { flex: none; }
+.btn__sweep { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: hidden; }
+.btn__sweep::before { content: ''; position: absolute; inset: -40% auto -40% 0; width: 34%; background: linear-gradient(90deg, transparent, rgb(240 206 122 / 0.42), transparent); transform: translateX(-140%) skewX(-18deg); }
+@media (hover: hover) { .btn--explore:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -12px rgb(70 53 97 / 0.65), 0 0 0 1px rgb(219 173 67 / 0.55), 0 6px 26px -6px rgb(219 173 67 / 0.5); } }
+.btn--explore:active { transform: translateY(0) scale(0.98); transition-duration: 0.08s; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero:has(.scene.is-live) .btn__note { animation: explore-note 3.4s ease-in-out infinite alternate; }
+  .hero:has(.scene.is-live) .btn__sweep::before { animation: explore-sweep 7.5s ease-in-out 1.6s infinite; }
+  .hero:has(.scene.is-live) .btn__arrow { animation: explore-arrow 7.5s ease-in-out 1.6s infinite; }
+}
+@keyframes explore-note { from { transform: translateY(1.5px) rotate(-7deg); } to { transform: translateY(-3px) rotate(8deg); } }
+@keyframes explore-sweep { 0% { transform: translateX(-140%) skewX(-18deg); } 17%, 100% { transform: translateX(420%) skewX(-18deg); } }
+@keyframes explore-arrow { 0%, 9%, 21%, 100% { transform: none; } 15% { transform: translateY(4px); } }

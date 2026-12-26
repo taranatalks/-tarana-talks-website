@@ -1,3 +1,4 @@
+import { pic } from '../utils/images.js'
 import { useEffect, useRef } from 'react'
 import { asset } from '../utils/links.js'
 import { useLive, useParallax } from '../hooks/useMotion.js'
@@ -126,7 +127,7 @@ export default function Achievement({ number, title, text, stats = [] }) {
       })}
     </div>
   )
-  const note = (n) => <span key={n.at} className={`feat__note feat__note--${n.at}`}><img src={asset(`/assets/achievement/${n.name}.webp`)} width={n.w} height={n.h} alt="" loading="lazy" /></span>
+  const note = (n) => <span key={n.at} className={`feat__note feat__note--${n.at}`}><img {...pic(`/assets/achievement/${n.name}.webp`, '(max-width: 760px) 46px, 82px')} width={n.w} height={n.h} alt="" loading="lazy" /></span>
 
   return (
     <section className="feat" ref={ref} aria-labelledby="feat-title" style={{ '--em': width.toFixed(3) }}>
