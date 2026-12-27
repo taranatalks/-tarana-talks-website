@@ -29,7 +29,7 @@ Not sent to Meta: Buy clicks, closed or abandoned checkouts, failed payments, re
 
 ## Permission and purchases
 
-A Purchase is sent only if the buyer allowed ad tracking before paying: in the notice, or with the optional tick in the checkout form. Refused or unanswered purchases are listed as Skipped. In Meta's **Test events**, look for the event under both Browser and Server.
+**Settings, Meta, Visitor choice** decides what visitors see. With **Show a notice**, one line at the foot of the page says that visits are shared with Meta. It asks nothing, tracking is on, and the cross only closes the line. Visitors can refuse under **Ad choices**. With **Ask first**, nothing is sent before the visitor allows it, in the question or with the optional tick in the checkout form. Purchases of people who refused, or were asked and did not answer, are listed as Skipped. In Meta's **Test events**, look for the event under both Browser and Server.
 
 ## How it works
 

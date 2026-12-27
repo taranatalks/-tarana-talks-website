@@ -192,7 +192,7 @@ export default function Meta() {
           <Switch on={here} disabled={Boolean(busy)} onChange={(on) => run('here', async () => { setTestCode(on ? (await crm.setup()).test_code : ''); setHere(on) })}>Use this browser as the test visitor, with Razorpay in test mode</Switch>
         </div>
         <ol className="meta-how">
-          <li>Turn on both switches, then open <a href="/ebooks/" target="_blank" rel="noopener">the website</a>. Choose Allow in the small notice.</li>
+          <li>Turn on both switches, then open <a href="/ebooks/" target="_blank" rel="noopener">the website</a>. If it asks about ads, choose Allow.</li>
           <li>Open a product, choose Buy, and pay with Netbanking in Razorpay's test window.</li>
           <li>Watch Test events in Events Manager, and choose Test events in the delivery log above.</li>
           <li>Turn both switches off when you have finished.</li>
