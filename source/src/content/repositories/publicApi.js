@@ -13,8 +13,8 @@ async function together(url, key) {
   try {
     const res = await fetch(`${url}/rest/v1/rpc/catalogue`, { headers: { apikey: key } })
     const all = res.ok && await res.json()
-    if (!all || !collectionNames.every((n) => Array.isArray(all[collections[n].table]))) return null
-    return Object.fromEntries(collectionNames.map((n) => [n, all[collections[n].table].map((r) => fromRow(n, r, url))]))
+    if (!all || !collectionNames.every((n) => n === 'combos' || Array.isArray(all[collections[n].table]))) return null
+    return Object.fromEntries(collectionNames.map((n) => [n, (all[collections[n].table] || []).map((r) => fromRow(n, r, url))]))
   } catch { return null }
 }
 

@@ -59,6 +59,10 @@ A section with no content leaves itself out, so older products keep working.
 - Image links inside eBook previews are checked by the dashboard, not by the database.
 - The WhatsApp number, social links and legal text are still in the code (`src/data/site.js`, `src/pages/LegalPage.jsx`).
 
+## Combo offers
+
+A combo (`combos`) stores product ids and a price, nothing about the products. `src/content/combos.js` works out the saving and whether it can be sold; the server does the same at checkout. A purchase is one order, with a fixed copy of its products in `order_items`.
+
 ## Product pages
 
 - `templates/DetailLayout.jsx` holds the order every product shares: title, video or cover, price, facts, sections, reviews, questions, related items.

@@ -28,8 +28,8 @@ export function ConfirmDialog({ title, children, confirm, onConfirm, onClose, bl
   )
 }
 
-export const StatusBadge = ({ status }) => (
-  <span className={`badge badge--${status}`}>{status === 'published' ? 'Published' : 'Draft'}</span>
+export const StatusBadge = ({ status, words }) => (
+  <span className={`badge badge--${status}`}>{status === 'published' ? words?.on || 'Published' : words?.off || 'Draft'}</span>
 )
 
 export function PageHeader({ title, text, children }) {

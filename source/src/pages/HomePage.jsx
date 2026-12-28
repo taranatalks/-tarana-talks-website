@@ -8,6 +8,7 @@ import CategoryCard from '../components/CategoryCard.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import CourseCard from '../components/CourseCard.jsx'
+import ComboCard from '../components/ComboCard.jsx'
 import LiveClassCard from '../components/LiveClassCard.jsx'
 import TestimonialCard from '../components/TestimonialCard.jsx'
 import PartnerCta from '../components/PartnerCta.jsx'
@@ -40,6 +41,7 @@ export default function HomePage() {
   const ebooks = featured(content.ebooks).slice(0, 4)
   const courses = featured(content.courses).slice(0, 4)
   const liveClasses = featured(content.liveClasses).slice(0, 2)
+  const combos = content.combos.slice(0, 3)
   const proud = { ...achievement, ...content.pages?.achievement }
   return (
     <>
@@ -88,6 +90,18 @@ export default function HomePage() {
               action={<Button to="/courses" variant="outline">See all courses</Button>} />
             <Reveal className={`cards cards--${courses.length === 1 ? 'one' : 'pair'}`}>
               {courses.map((i) => <CourseCard key={i.id} item={i} />)}
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {combos.length > 0 && (
+        <section className="section section--tint" id="combos">
+          <div className="container">
+            <SectionHeading title="Combo Offers" text="Several products together, for less than buying them one by one."
+              action={<Button to="/combos" variant="outline">See all combo offers</Button>} />
+            <Reveal className={`cards cards--${combos.length === 1 ? 'one' : combos.length === 2 ? 'pair' : 'grid'}`}>
+              {combos.map((i) => <ComboCard key={i.id} item={i} />)}
             </Reveal>
           </div>
         </section>

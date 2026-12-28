@@ -4,14 +4,15 @@ import { Menu, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import Button from './Button.jsx'
 import Script from './Script.jsx'
-import { navigation } from '../data/site.js'
+import { navigationFor } from '../data/site.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { key } = useLocation()
-  const founder = useContent().pages?.founder
+  const content = useContent()
+  const founder = content.pages?.founder
 
   useEffect(() => setOpen(false), [key])
   useEffect(() => {
@@ -34,7 +35,7 @@ export default function Navbar() {
     }
   }, [open])
 
-  const links = navigation.map((n) => (
+  const links = navigationFor(content).map((n) => (
     <li key={n.to}><NavLink to={n.to} end={n.to === '/'}>{n.label}</NavLink></li>
   ))
 

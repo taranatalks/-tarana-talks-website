@@ -36,6 +36,8 @@ export const site = {
   showAdminLink: true,
 }
 
+/** "Combo Offers" joins the menu by itself while at least one is on sale. */
+export const navigationFor = (content) => navigation.flatMap((n) => (n.to === '/courses' && content.combos?.length ? [n, { to: '/combos', label: 'Combo Offers' }] : [n]))
 export const navigation = [
   { label: 'Home', to: '/' },
   { label: 'eBooks', to: '/ebooks' },

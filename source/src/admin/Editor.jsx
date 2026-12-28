@@ -6,6 +6,7 @@ import { ChevronLeft, Eye, Trash2 } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Field from './Fields.jsx'
 import DeleteDialog from './DeleteDialog.jsx'
+import { ComboDelivery } from './ComboFields.jsx'
 import { BatchList } from './ItemList.jsx'
 import { ConfirmDialog, StatusBadge } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
@@ -111,7 +112,7 @@ function Form({ collection, record, parent }) {
       setForm(saved)
       setDirty(false)
       const live = saved.status === 'published'
-      notify(!schema.publishable ? `${setting || nameOf(collection, saved)} ${setting === 'UPI Payment Settings' ? 'are' : 'is'} saved` : live ? `${saved.title} is saved and on the website` : `${saved.title} is saved as a draft`)
+      notify(!schema.publishable ? `${setting || nameOf(collection, saved)} ${setting === 'UPI Payment Settings' ? 'are' : 'is'} saved` : live ? `${saved.title} ${schema.words?.live || 'is saved and on the website'}` : `${saved.title} ${schema.words?.draft || 'is saved as a draft'}`)
       if (!record) {
         leaving.current = true
         navigate(parent ? `${listPath}/batches/${saved.id}` : `${listPath}/${saved.id}`, { replace: true })
@@ -137,6 +138,7 @@ function Form({ collection, record, parent }) {
   const main = schema.groups.filter((g) => !g.side)
   const cut = main.findIndex((g) => /^(Offer|Profile)/.test(g.title)) + 1 || main.length
   const live = form.status === 'published'
+  const words = schema.words || {}
   const tips = suggestions(collection, form, content)
   if (after && ['ebooks', 'courses'].includes(collection) && !(after.enabled && after.data.drive_link?.trim())) tips.push(after.data.drive_link?.trim() ? 'Switch on delivery, or buyers get no email' : 'Add the Google Drive link and switch on delivery')
   const previewTo = record && schema.publishable && (parent ? `/admin/preview/live-classes/${parent.id}/${record.id}` : `/admin/preview/${schema.path}/${record.id}`)
@@ -145,13 +147,14 @@ function Form({ collection, record, parent }) {
     <form className="editor" noValidate onSubmit={(e) => { e.preventDefault(); submit() }}>
       <div className="editor__head">
         <Link to={listPath} className="back"><ChevronLeft size={18} aria-hidden="true" />{parent ? parent.title : setting ? 'Settings' : schema.label}</Link>
-        <h1>{setting || (record ? nameOf(collection, form) : `Add ${/^[aeiou]/i.test(schema.one) ? 'an' : 'a'} ${schema.one}`)}</h1>
+        <h1>{setting || (record ? nameOf(collection, form) : schema.addLabel || `Add ${/^[aeiou]/i.test(schema.one) ? 'an' : 'a'} ${schema.one}`)}</h1>
       </div>
       <div className="editor__body">
         <div className="editor__main">
           {main.slice(0, cut).map(drawGroup)}
           {after && <Suspense fallback={null}><Fulfilment collection={collection} record={record} value={after} onChange={(v) => { setAfter(v); setAfterDirty(true); setDirty(true) }} /></Suspense>}
           {main.slice(cut).map(drawGroup)}
+          {collection === 'combos' && <ComboDelivery record={record} productIds={form.productIds || []} />}
           {collection === 'liveClasses' && (
             <section className="panel">
               <h2>Batches</h2>
@@ -159,19 +162,19 @@ function Form({ collection, record, parent }) {
               {record ? <BatchList parent={record} onDelete={(r) => setDeleting({ collection: 'batches', record: r })} /> : <p className="field__help">Save this class first, then add its batches here.</p>}
             </section>
           )}
-          {record && mode === 'backend' && ['ebooks', 'courses', 'liveClasses'].includes(collection) && <Suspense fallback={null}><ProductAdSpend product={record} /></Suspense>}
+          {record && mode === 'backend' && ['ebooks', 'courses', 'liveClasses', 'combos'].includes(collection) && <Suspense fallback={null}><ProductAdSpend product={record} /></Suspense>}
         </div>
         <div className="editor__side">
           <section className="panel panel--save">
-            {schema.publishable && <div className="save-status"><h2>Status</h2><StatusBadge status={form.status} /></div>}
+            {schema.publishable && <div className="save-status"><h2>Status</h2><StatusBadge status={form.status} words={schema.words} /></div>}
             {schema.featurable && <button type="button" className="switch" role="switch" aria-checked={!!form.featured} onClick={() => set('featured', !form.featured)}><i aria-hidden="true" /><span>Featured on the homepage</span></button>}
             {problem && <p className="field__error" role="alert">{problem}</p>}
             <div className="save-buttons">
               {!schema.publishable && <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving' : 'Save'}</button>}
-              {schema.publishable && live && <><button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving' : 'Save changes'}</button><Button variant="outline" disabled={busy} onClick={() => submit('draft')}>Unpublish</Button></>}
-              {schema.publishable && !live && <><Button variant="accent" disabled={busy} onClick={() => submit('published')}>{busy ? 'Saving' : 'Publish'}</Button><button type="submit" className="btn btn--outline" disabled={busy}>Save draft</button></>}
+              {schema.publishable && live && <><button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving' : 'Save changes'}</button><Button variant="outline" disabled={busy} onClick={() => submit('draft')}>{words.turnOff || 'Unpublish'}</Button></>}
+              {schema.publishable && !live && <><Button variant="accent" disabled={busy} onClick={() => submit('published')}>{busy ? 'Saving' : words.turnOn || 'Publish'}</Button><button type="submit" className="btn btn--outline" disabled={busy}>{words.saveOff || 'Save draft'}</button></>}
             </div>
-            <p className="field__help" aria-live="polite">{dirty ? 'You have unsaved changes.' : record ? 'All changes are saved.' : 'Only the title and slug are required.'}</p>
+            <p className="field__help" aria-live="polite">{dirty ? 'You have unsaved changes.' : record ? 'All changes are saved.' : collection === 'combos' ? 'Choose the products and the price, then activate it.' : 'Only the title and slug are required.'}</p>
             {record && (
               <div className="save-links">
                 {previewTo && <Link to={previewTo} className="link-btn"><Eye size={16} aria-hidden="true" />Preview page</Link>}

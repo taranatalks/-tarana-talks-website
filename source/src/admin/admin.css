@@ -259,3 +259,31 @@
 .range output { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .range input { display: block; width: 100%; height: 32px; accent-color: var(--primary); cursor: pointer; }
 .sample-count { display: block; max-width: 260px; margin-bottom: 14px; }
+
+/* Combo offers */
+.picker__group h3 { margin: 16px 0 8px; font-size: 1rem; }
+.picker ul { display: grid; gap: 8px; }
+.picker label { display: grid; grid-template-columns: auto 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px 8px 12px; border: 1px solid var(--line); border-radius: 4px 4px 14px 4px; background: #fff; cursor: pointer; }
+.picker label.is-on { border-color: var(--primary); background: var(--secondary); }
+.picker input { width: 20px; height: 20px; accent-color: var(--primary); }
+.picker__thumb { display: block; height: 44px; border-radius: 3px; overflow: hidden; background: var(--lilac); }
+.picker__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.picker__name { font-weight: 500; overflow-wrap: anywhere; }
+.picker__name small { display: block; color: #9a2f2f; font-weight: 400; }
+.picker .link-btn { margin-top: 10px; }
+.picker__order { margin-top: 16px; }
+.picker__order li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.combo-box { grid-column: 1 / -1; padding: 16px 18px; border: 1px solid var(--line); border-radius: 4px 4px 18px 4px; background: var(--soft); }
+.combo-box.is-good { border-color: #b9d8c0; background: #f1f8f2; }
+.combo-box.is-bad { border-color: #e3b7b7; background: #fcf3f3; }
+.combo-box table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.combo-box th, .combo-box td { padding: 6px 0; text-align: left; font-weight: 400; }
+.combo-box td { text-align: right; white-space: nowrap; padding-left: 12px; }
+.combo-box__total :is(th, td) { border-top: 1px solid var(--line); font-weight: 600; }
+.combo-box__save :is(th, td) { font-weight: 600; color: #22633a; }
+.combo-links { display: grid; gap: 8px; }
+.combo-links li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; }
+.combo-links li > span { grid-column: 2; font-size: 0.9375rem; color: var(--muted); }
+.combo-links svg { color: #22633a; } .combo-links svg.is-bad { color: #9a2f2f; }
+.item__name .combo-off { color: #9a2f2f; font-weight: 500; }
+.txn-items { display: block; color: var(--muted); }

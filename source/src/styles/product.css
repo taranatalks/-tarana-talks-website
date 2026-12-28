@@ -167,3 +167,45 @@
 .review-form__two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .review-form .btn:disabled { opacity: 0.65; }
 @media (max-width: 480px) { .review-form__two { grid-template-columns: 1fr; } }
+
+/* ---------- Combo offers ---------- */
+.card--combo .card__media { position: relative; }
+.card__flag { position: absolute; z-index: 1; left: 14px; bottom: 14px; padding: 5px 12px; border-radius: 3px 3px 12px 3px; background: var(--accent); color: var(--primary-ink); font-size: 0.875rem; font-weight: 600; }
+.card--combo .card__foot { align-items: flex-end; }
+.card--combo .card__foot .btn-row { margin-top: 0; }
+.combo-includes__title { margin-top: 18px; font-size: 0.9375rem; font-weight: 600; color: var(--primary); }
+.combo-includes { display: grid; gap: 7px; margin-top: 8px; font-size: 0.9688rem; }
+.combo-includes li { display: flex; gap: 9px; align-items: flex-start; }
+.combo-includes svg { flex: none; margin-top: 4px; color: #a87d1c; }
+.combo-fan { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; padding: 5% 6%; background: linear-gradient(180deg, #e2dbed, #d4c9e4); }
+.combo-fan img { flex: 0 1 auto; min-width: 0; height: auto; object-fit: cover; border-radius: 4px; box-shadow: 0 14px 26px -10px rgb(42 31 61 / 0.55); }
+.combo-fan__ebooks { width: 27%; aspect-ratio: 3 / 4; }
+.combo-fan__courses { width: 40%; aspect-ratio: 16 / 10; }
+.combo-fan img + img { margin-left: 3%; }
+.combo-fan--3 .combo-fan__ebooks, .combo-fan--4 .combo-fan__ebooks { width: 21%; }
+.combo-fan--3 .combo-fan__courses, .combo-fan--4 .combo-fan__courses { width: 31%; }
+.combo-fan--3 img + img, .combo-fan--4 img + img { margin-left: -2.5%; }
+.combo-fan img:nth-child(odd) { transform: rotate(-2.5deg); }
+.combo-fan img:nth-child(even) { transform: rotate(2deg) translateY(3%); }
+.frame > .combo-fan { width: 100%; border-radius: var(--flag-lg); box-shadow: var(--shadow-lg); }
+.combo-list { display: grid; gap: 22px; }
+.combo-list li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.combo-list li:last-child { padding-bottom: 0; border: 0; }
+.combo-list__cover { width: 100%; aspect-ratio: 16 / 10; border-radius: 4px 4px 16px 4px; overflow: hidden; }
+.combo-list__cover--ebooks { width: 112px; aspect-ratio: 3 / 4; margin-inline: auto; object-fit: cover; }
+.combo-list h3 { font-size: 1.25rem; }
+.combo-list__kind { margin: 2px 0 8px; color: var(--muted); font-size: 0.9375rem; }
+.combo-list__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 8px; }
+.combo-sum { width: 100%; max-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.combo-sum th, .combo-sum td { padding: 11px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.combo-sum td { text-align: right; white-space: nowrap; padding-left: 16px; }
+.combo-sum__total :is(th, td) { font-weight: 600; }
+.combo-sum__price :is(th, td) { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+.combo-sum__save :is(th, td) { border: 0; font-weight: 600; color: #7a5a10; }
+.combo-closed { display: grid; gap: 4px; margin: 10px 0 22px; }
+.combo-closed a { display: inline-block; padding: 8px 0; }
+.owned { display: grid; gap: 8px; margin: 10px 0 18px; }
+.owned li { display: flex; gap: 9px; align-items: center; justify-content: flex-start; font-weight: 500; }
+.owned svg { flex: none; color: var(--primary); }
+.owned--rest li { justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 560px) { .combo-list li { grid-template-columns: 92px minmax(0, 1fr); gap: 16px; } .combo-list__cover--ebooks { width: 76px; } .card--combo .card__foot .btn-row, .card--combo .card__foot .btn-row .btn { width: 100%; } }

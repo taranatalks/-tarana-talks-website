@@ -88,6 +88,9 @@ export function track(type, product) {
 /** 'digital', 'class' or null: only whether an email will come, for the message after payment. */
 export const deliveryOn = (id) => fetch(`${supabaseUrl}/rest/v1/rpc/delivery_on`, { method: 'POST', headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_id: id }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
 
+/** Ids of the products in a combo that this person already has. The server answers only when email and phone both match a past order. */
+export const comboOwned = (combo, email, phone) => fetch(`${supabaseUrl}/rest/v1/rpc/combo_owned`, { method: 'POST', headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_combo: combo, p_email: email, p_phone: phone, p_test: testCode() || null }), signal: AbortSignal.timeout?.(6000) }).then((r) => (r.ok ? r.json() : [])).catch(() => [])
+
 export const newKey = uuid
 /** `meta` holds Meta's own identifiers, and only when the visitor allowed ad tracking. */
 export const startCheckout = (key, target, details, meta) =>

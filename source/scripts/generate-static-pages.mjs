@@ -14,15 +14,16 @@ import { makeCopies } from './make-images.mjs'
 import { pagesFor, metaFor, slash } from '../src/utils/seo.js'
 import { resolveContent } from '../src/content/resolve.js'
 import { fetchPublished } from '../src/content/repositories/publicApi.js'
+import { emptyContent } from '../src/content/model.js'
 import { site } from '../src/data/site.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const env = loadEnv('production', root, 'VITE_')
 const url = (env.VITE_SUPABASE_URL || '').replace(/\/+$/, '')
 // CONTENT_FILE: a saved copy of the catalogue, to build without a connection while developing.
-const raw = process.env.CONTENT_FILE ? JSON.parse(await readFile(process.env.CONTENT_FILE, 'utf8')) : url && env.VITE_SUPABASE_PUBLISHABLE_KEY
+const raw = { ...emptyContent(), ...(process.env.CONTENT_FILE ? JSON.parse(await readFile(process.env.CONTENT_FILE, 'utf8')) : url && env.VITE_SUPABASE_PUBLISHABLE_KEY
   ? await fetchPublished(url, env.VITE_SUPABASE_PUBLISHABLE_KEY)
-  : JSON.parse(await readFile(new URL('../src/content/seed.json', import.meta.url), 'utf8'))
+  : JSON.parse(await readFile(new URL('../src/content/seed.json', import.meta.url), 'utf8'))) }
 const content = resolveContent(raw)
 const pages = pagesFor(content)
 const routes = Object.keys(pages)
@@ -55,14 +56,14 @@ function facts(path, m) {
   const org = { '@type': 'Organization', '@id': `${site.url}/#organization`, name: site.name, url: `${site.url}/`, logo: `${site.url}/apple-touch-icon.png`, email: site.contact.email, telephone: site.contact.phone.replace(/\s/g, '') }
   if (path === '/') return [org, { '@type': 'WebSite', name: site.name, url: `${site.url}/`, publisher: { '@id': org['@id'] } }]
   const [, base, slug, batch] = path.split('/')
-  const lists = { ebooks: ['Music eBooks', content.ebooks], courses: ['Online music courses', content.courses], 'live-classes': ['Live music classes', content.liveClasses] }
+  const lists = { ebooks: ['Music eBooks', content.ebooks], courses: ['Online music courses', content.courses], 'live-classes': ['Live music classes', content.liveClasses], combos: ['Combo offers', content.combos] }
   const item = !batch && lists[base]?.[1].find((i) => i.slug === slug)
   if (!item) return null
   const crumbs = [['Home', '/'], [lists[base][0], `/${base}`], [item.title, path]]
   const about = { name: item.title, description: m.description, url: m.url, image: m.image }
   return [
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: site.url + slash(to) })) },
-    base === 'ebooks' ? { '@type': 'Book', bookFormat: 'https://schema.org/EBook', publisher: org, ...about } : { '@type': 'Course', provider: org, ...about },
+    ...(base === 'combos' ? [] : [base === 'ebooks' ? { '@type': 'Book', bookFormat: 'https://schema.org/EBook', publisher: org, ...about } : { '@type': 'Course', provider: org, ...about }]),
   ]
 }
 
@@ -83,7 +84,8 @@ function html(path) {
   return page
 }
 
-for (const route of [...routes, '/admin']) {
+// The combo list always has its address, so the menu link works in the hour the first combo is switched on.
+for (const route of new Set([...routes, '/combos', '/admin'])) {
   const folder = join(dist, route)
   await mkdir(folder, { recursive: true })
   await writeFile(join(folder, 'index.html'), html(route))

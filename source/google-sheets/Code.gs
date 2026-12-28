@@ -15,7 +15,7 @@ const ZONE = 'Asia/Kolkata'
 const VERSION = 4
 const FIRST = 3 // data starts on row 3: row 1 says what the tab is, row 2 has the headings
 
-const TYPE_NAMES = { ebooks: 'eBook', courses: 'Course', liveClasses: 'Live Class' }
+const TYPE_NAMES = { ebooks: 'eBook', courses: 'Course', liveClasses: 'Live Class', combos: 'Combo' }
 const ORDER_STATUS = { initiated: 'Initiated', pending: 'Pending', successful: 'Successful', failed: 'Failed', abandoned: 'Abandoned', refunded: 'Refunded', partially_refunded: 'Partially Refunded', rejected: 'Rejected' }
 const DIRECT_STATUS = ['Pending Verification', 'Verified', 'Rejected']
 const REVIEW_STATUS = ['Pending', 'Approved', 'Hidden', 'Deleted']

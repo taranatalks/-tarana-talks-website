@@ -22,12 +22,14 @@ const fixedPages = {
 /** All pages for the given catalogue (see content/resolve.js), keyed by address. */
 export function pagesFor(content) {
   const pages = { ...fixedPages }
+  if (content.combos?.length) pages['/combos'] = { title: 'Combo offers', description: 'Music eBooks and courses put together for one lower price. One payment, and every link comes in one email.' }
   const add = (base, list) => list.forEach((i) => {
     pages[`${base}/${i.slug}`] = { title: i.title, description: i.description || site.description, image: i.image }
   })
   add('/ebooks', content.ebooks)
   add('/courses', content.courses)
   add('/live-classes', content.liveClasses)
+  add('/combos', content.combos || [])
   content.liveClasses.forEach((c) => c.batches.length > 1 && c.batches.forEach((b) => {
     pages[`/live-classes/${c.slug}/${b.slug}`] = { title: `${c.title}, ${b.title}`, description: c.description || site.description, image: b.image || c.image, canonical: `/live-classes/${c.slug}` }
   }))

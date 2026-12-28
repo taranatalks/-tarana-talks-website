@@ -5,6 +5,7 @@ import CourseTemplate from '../templates/CourseTemplate.jsx'
 import LiveClassTemplate from '../templates/LiveClassTemplate.jsx'
 import InstructorTemplate from '../templates/InstructorTemplate.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
+import ComboTemplate, { ComboClosed } from '../templates/ComboTemplate.jsx'
 import Button from '../components/Button.jsx'
 import { useContent } from '../content/ContentProvider.jsx'
 import { track } from '../utils/shop.js'
@@ -30,10 +31,13 @@ const fromSlug = (collection, Template, prop = 'item') =>
         </div>
       )
     }
+    const closed = collection === 'combos' && findBySlug(content.combosOff, slug)
+    if (closed) return <ComboClosed item={closed} />
     return <NotFoundPage />
   }
 
 export const EbookPage = fromSlug('ebooks', EbookTemplate)
 export const CoursePage = fromSlug('courses', CourseTemplate)
 export const LiveClassPage = fromSlug('liveClasses', LiveClassTemplate)
+export const ComboPage = fromSlug('combos', ComboTemplate)
 export const InstructorPage = fromSlug('instructors', InstructorTemplate, 'person')

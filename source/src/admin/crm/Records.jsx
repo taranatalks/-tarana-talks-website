@@ -22,7 +22,7 @@ function ProductSelect({ batches }) {
   const { content } = useAdmin()
   return (
     <select name="product" required defaultValue=""><option value="" disabled>Choose a product</option>
-      {[['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes']].map(([t, label]) => content[t].length > 0 && <optgroup key={t} label={label}>{content[t].flatMap((p) => { const own = t === 'liveClasses' && batches ? content.batches.filter((b) => b.classId === p.id) : []; return own.length ? own.map((b) => <option key={b.id} value={b.id}>{p.title}: {b.title}</option>) : <option key={p.id} value={p.id}>{p.title}</option> })}</optgroup>)}
+      {[['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes'], ['combos', 'Combo offers']].map(([t, label]) => content[t].length > 0 && <optgroup key={t} label={label}>{content[t].flatMap((p) => { const own = t === 'liveClasses' && batches ? content.batches.filter((b) => b.classId === p.id) : []; return own.length ? own.map((b) => <option key={b.id} value={b.id}>{p.title}: {b.title}</option>) : <option key={p.id} value={p.id}>{p.title}</option> })}</optgroup>)}
     </select>
   )
 }

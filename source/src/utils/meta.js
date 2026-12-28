@@ -145,7 +145,7 @@ export function metaView(collection, item) {
 /** Sent with the checkout, so the server can use them when the payment is confirmed. Undefined without permission. */
 export const metaIds = () => (started && allowed() ? { fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.origin + location.pathname, pixel: pixelWorks() } : undefined)
 /** The server sends these two as well, with the same ids. */
-const bought = (item) => (viewed?.id === (item.classId || item.id) ? viewed.data : {})
+const bought = (item) => (viewed?.id === (item.classId || item.id) ? viewed.data : item.type === 'combos' ? about('combos', item) : {}) // a combo can be bought from its card
 export const metaCheckout = (item, order) => { if (started && allowed()) firePixel('InitiateCheckout', { ...bought(item), value: order.amount / 100, currency: order.currency }, `checkout_${order.order}`) }
 const paid = new Set()
 /** Only for an order the server has confirmed as paid. The server is told, so it never sends a late copy that Meta would count again. */

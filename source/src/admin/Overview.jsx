@@ -7,11 +7,11 @@ import { schemas } from './schemas.js'
 import { suggestions } from './validate.js'
 import { plural } from '../utils/format.js'
 
-const types = ['ebooks', 'courses', 'liveClasses']
+const types = ['ebooks', 'courses', 'liveClasses', 'combos']
 
 export default function Overview() {
   const { content } = useAdmin()
-  const todo = ['ebooks', 'courses', 'liveClasses', 'batches'].flatMap((type) => content[type].map((r) => {
+  const todo = ['ebooks', 'courses', 'liveClasses', 'batches', 'combos'].flatMap((type) => content[type].map((r) => {
     const parent = type === 'batches' && content.liveClasses.find((c) => c.id === r.classId)
     return {
       id: r.id,
@@ -32,8 +32,8 @@ export default function Overview() {
           return (
             <section className="panel tally" key={type}>
               <h2><Link to={`/admin/${s.path}`}>{s.label}</Link></h2>
-              <p className="tally__count"><strong>{live}</strong> published</p>
-              <p>{plural(list.length - live, 'draft')}{type === 'liveClasses' && `, ${plural(content.batches.length, 'batch', 'batches')}`}</p>
+              <p className="tally__count"><strong>{live}</strong> {s.words ? 'active' : 'published'}</p>
+              <p>{s.words ? `${list.length - live} inactive` : plural(list.length - live, 'draft')}{type === 'liveClasses' && `, ${plural(content.batches.length, 'batch', 'batches')}`}</p>
               <Button to={`/admin/${s.path}/new`} variant="outline" size="sm" icon={Plus}>Add {s.one}</Button>
             </section>
           )

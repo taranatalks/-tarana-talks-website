@@ -143,6 +143,31 @@ export const schemas = {
       samples,
     ],
   },
+  combos: {
+    label: 'Combo Offers', one: 'combo offer', path: 'combos', publishable: true, ratio: '16 / 10', addLabel: 'Create New Combo Offer', noCategory: true,
+    words: { on: 'Active', off: 'Inactive', turnOn: 'Activate', turnOff: 'Deactivate', saveOff: 'Save as inactive', live: 'is saved and on sale', draft: 'is saved, but not on sale', stopped: 'is no longer on sale', started: 'is active' },
+    blank: { currency: 'INR', productIds: [], ...bannerDefaults, coverScale: 92 },
+    groups: [
+      { title: 'Combo offer', fields: [
+        { key: 'title', label: 'Combo offer name', type: 'text', required: true, placeholder: 'For example, The Complete Flute Learning Bundle' },
+        { key: 'slug', label: 'Page address', type: 'slug', from: 'title', required: true, help: 'Made from the name. Keep it the same once you share the link or advertise it.' },
+        { key: 'description', label: 'Short description', type: 'textarea', rows: 2, max: 160, help: 'Shown on the card and at the top of the page.' },
+      ] },
+      { title: 'Products and price', fields: [
+        { key: 'productIds', label: 'Select products', type: 'products', help: 'Tick two or more. Any mix of eBooks and courses. Live classes are sold by themselves, because each has its own places, dates and Student ID.' },
+        { key: 'price', label: 'Combo selling price', type: 'money', min: 1, required: true, width: 'half' },
+        { key: 'comboSum', type: 'comboSum' },
+      ] },
+      { title: 'Dates (optional)', fields: [
+        { key: 'startsAt', label: 'Offer starts', type: 'datetime', width: 'half', help: 'India time. Leave empty to start as soon as it is active.' },
+        { key: 'endsAt', label: 'Offer ends', type: 'datetime', width: 'half', help: 'India time. Leave empty for no end.' },
+        { key: 'showTimer', label: 'Show a countdown to the end', type: 'switch', blank: true, when: (r) => Boolean(r.endsAt) },
+      ] },
+      { title: 'More about it (optional)', fields: [{ key: 'longDescription', label: 'Longer description', type: 'textarea', rows: 5, help: 'Shown on the combo page. Leave an empty line between paragraphs. Each product already brings its own description.' }] },
+      { title: 'Cover image', side: true, fields: [...banner('Combo cover', '1600 x 1000 px, horizontal. Without one, the product covers are shown together'), ] },
+      metaGroup,
+    ],
+  },
   liveClasses: {
     label: 'Live Classes', one: 'live class', path: 'live-classes', publishable: true, featurable: true, ratio: '4 / 3',
     blank: { ...bannerDefaults, classType: 'Group', level: 'Beginner' },

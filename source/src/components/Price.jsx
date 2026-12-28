@@ -29,14 +29,14 @@ export function Countdown({ until, small, repeats }) {
 export default function Price({ item, large, bar }) {
   const { offer } = item
   return (
-    <div className={`price ${item.offerOn && !item.offerLoop ? 'price--timed' : ''} ${large ? 'price--large' : ''} ${offer ? 'price--offer' : ''}`}>
+    <div className={`price ${(item.offerOn && !item.offerLoop) || (item.type === 'combos' && item.endsAt) ? 'price--timed' : ''} ${large ? 'price--large' : ''} ${offer ? 'price--offer' : ''}`}>
       {offer && !bar && <p className="price__label">{offer.label}</p>}
       <p className="price__line">
         {item.priceFrom && item.price != null && <span>From</span>}
         {offer && <span className="price__was"><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s></span>}
         <strong className={item.price == null ? 'price__pending' : undefined}>{offer && <span className="visually-hidden">Offer price </span>}{item.price == null ? 'Price to be announced' : formatPrice(item.price, item.currency)}</strong>
         {item.price != null && item.priceUnit && <span>{unitLabel(item.priceUnit)}</span>}
-        {offer?.percent > 0 && <span className="price__save">{large ? `You save ${offer.percent}%` : `${offer.percent}% off`}</span>}
+        {item.saved > 0 ? <span className="price__save">You save {formatPrice(item.saved, item.currency)}{offer?.percent > 0 && ` (${offer.percent}%)`}</span> : offer?.percent > 0 && <span className="price__save">{large ? `You save ${offer.percent}%` : `${offer.percent}% off`}</span>}
       </p>
       {offer?.timer && <Countdown until={offer.until} small={!large} repeats={offer.repeats} />}
       {large && offer?.note && <p className="price__note">{offer.note}</p>}

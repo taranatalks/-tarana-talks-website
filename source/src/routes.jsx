@@ -5,13 +5,14 @@ import HomePage from './pages/HomePage.jsx'
 import EbooksPage from './pages/EbooksPage.jsx'
 import CoursesPage from './pages/CoursesPage.jsx'
 import LiveClassesPage from './pages/LiveClassesPage.jsx'
+import CombosPage from './pages/CombosPage.jsx'
 import PartnerPage from './pages/PartnerPage.jsx'
 import FounderPage from './pages/FounderPage.jsx'
 import LegalPage from './pages/LegalPage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-import { EbookPage, CoursePage, LiveClassPage, InstructorPage } from './pages/DetailPages.jsx'
+import { EbookPage, CoursePage, LiveClassPage, ComboPage, InstructorPage } from './pages/DetailPages.jsx'
 
 // Downloaded only when /admin is opened, so visitors never load it.
 const AdminApp = late(() => import('./admin/AdminApp.jsx'))
@@ -28,6 +29,8 @@ export const routes = [
       { path: '/live-classes', element: <LiveClassesPage /> },
       { path: '/live-classes/:slug', element: <LiveClassPage /> },
       { path: '/live-classes/:slug/:batch', element: <LiveClassPage /> },
+      { path: '/combos', element: <CombosPage /> },
+      { path: '/combos/:slug', element: <ComboPage /> },
       { path: '/instructors/:slug', element: <InstructorPage /> },
       { path: '/become-a-partner', element: <PartnerPage /> },
       { path: '/founder', element: <FounderPage /> },

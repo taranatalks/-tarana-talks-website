@@ -26,6 +26,8 @@ export const crm = {
   settings: async (id) => check(await client.from('fulfilment_settings').select('*').eq('id', id).maybeSingle()),
   saveSettings: async (id, v) => check(await client.from('fulfilment_settings').upsert({ id, ...v }).select().single()),
   previewEmail: (kind, id, data) => rpc('crm_email_preview', { p_kind: kind, p_id: id, p_data: data }),
+  /** Why each combo cannot be sold right now, or null. */
+  combos: () => rpc('crm_combos'),
   fulfilment: (id) => rpc('crm_fulfilment', { p_order: id }),
   sendEmail: (id, email, batch) => rpc('crm_send_email', { p_order: id, p_email: email, p_batch: batch || null }),
   students: (test, batch, search, limit) => rpc('crm_students', { p_test: test, p_batch: batch || null, p_search: search || null, p_limit: limit }),

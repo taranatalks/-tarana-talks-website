@@ -4,6 +4,7 @@
  */
 import { now } from '../utils/time.js'
 import { previewOf } from './preview.js'
+import { comboState } from './combos.js'
 
 const byId = (list) => new Map(list.map((r) => [r.id, r]))
 const newest = (a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')
@@ -55,7 +56,7 @@ export function priceNow(r, at = now()) {
 /** Rounded down, so the saving is never overstated. */
 export const percentOff = (price, offerPrice) => Math.floor(((price - offerPrice) / price) * 100 + 1e-9)
 /** The next moment an offer starts or ends, so the page can change exactly then. */
-export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => { const { start, end } = offerRound(r, at); return r.offerOn ? [start, end] : [] }).filter((t) => t > at))
+export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => { const { start, end } = offerRound(r, at); return r.offerOn ? [start, end] : [] }).concat((raw.combos || []).flatMap((c) => [c.startsAt, c.endsAt].filter(Boolean).map((t) => Date.parse(t)))).filter((t) => t > at))
 
 /**
  * Details still marked as sample in the dashboard were written as examples, so visitors
@@ -115,8 +116,17 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
     return { ...r, batches, price: cheapest?.price ?? null, originalPrice: cheapest?.originalPrice ?? null, offer: cheapest?.offer ?? null, currency: cheapest?.currency, priceUnit: cheapest?.priceUnit, priceFrom: new Set(batches.map((b) => b.price)).size > 1,
       placeholders: [...new Set([...(r.placeholders || []), ...(cheapest?.placeholders || [])])] }
   })
+  // Everything sold in a combo is a product of its own, drafts included, so the dashboard can say what is missing.
+  const goods = byId([...raw.ebooks.map(common('ebooks')), ...raw.courses.map(common('courses'))].map((r) => ({ ...r, ...priceNow(r) })))
+  const everyCombo = live(raw.combos || []).map((c) => {
+    const s = comboState(c, goods)
+    return { ...c, type: 'combos', ...cover(c.coverId), items: s.items.filter((i) => includeDrafts || i.status === 'published'), price: s.price, originalPrice: s.original, saved: s.saved, problem: s.problem,
+      offer: s.problem && !(s.saved > 0) ? null : { label: 'Combo offer', percent: s.percent, until: c.endsAt || null, timer: Boolean(c.endsAt) && c.showTimer !== false, repeats: false, note: '' } }
+  })
+  const combos = everyCombo.filter((c) => includeDrafts || !c.problem)
+  const combosOff = everyCombo.filter((c) => !includeDrafts && c.problem)
   const pages = Object.fromEntries((raw.pages || []).map((p) => [p.slug, { ...p, photo: image(p.photoId), mark: image(p.markId), certificate: p.certificate && { ...p.certificate, pages: (p.certificate.pageIds || []).map(image).filter(Boolean) } }]))
-  return { ebooks, courses, liveClasses, instructors, categories, pages }
+  return { ebooks, courses, liveClasses, combos, combosOff, instructors, categories, pages }
 }
 
 export const categoriesFor = (content, type) => content.categories.filter((c) => !c.appliesTo?.length || c.appliesTo.includes(type)).map((c) => c.name)

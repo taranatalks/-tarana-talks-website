@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import DocumentField from './DocumentField.jsx'
 import SamplePdfField from './SamplePdfField.jsx'
 import ImageField from './ImageField.jsx'
+import { ComboSum, ProductPicker } from './ComboFields.jsx'
 import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
 import { useAdmin } from './AdminContext.jsx'
@@ -120,9 +121,11 @@ export default function Field({ field, record, value, onChange, error, collectio
   const describedBy = [error && `${id}-e`, field.help && `${id}-h`].filter(Boolean).join(' ') || undefined
   const base = { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy, 'data-field': field.key }
 
-  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} banner={field.banner && { record, kind: collection === 'courses' ? 'courses' : 'liveClasses' }} />
+  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} banner={field.banner && { record, kind: ['courses', 'combos'].includes(collection) ? 'courses' : 'liveClasses' }} />
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'samplePdf') return <SamplePdfField field={field} value={value} onChange={onChange} error={error} />
+  if (field.type === 'products') return <ProductPicker field={field} value={value || []} onChange={onChange} error={error} />
+  if (field.type === 'comboSum') return <ComboSum record={record} />
   if (field.type === 'offerState') return <OfferState {...{ record, collection, onChange }} />
   if (field.type === 'list') return <ListField field={field} value={value || []} onChange={onChange} />
   if (field.type === 'rows') return <RowsField field={field} value={value || []} onChange={onChange} error={error} />
@@ -176,7 +179,9 @@ export default function Field({ field, record, value, onChange, error, collectio
 
   const set = (e) => onChange(e.target.value)
   let control
-  if (field.type === 'textarea') control = <textarea {...base} rows={field.rows || 3} value={value ?? ''} onChange={set} />
+  // Shown and typed in India time, stored as an exact moment.
+  if (field.type === 'datetime') control = <input {...base} type="datetime-local" value={value ? new Date(Date.parse(value) + 19800000).toISOString().slice(0, 16) : ''} onChange={(e) => onChange(e.target.value ? new Date(`${e.target.value}:00+05:30`).toISOString() : null)} />
+  if (control) { /* made above */ } else if (field.type === 'textarea') control = <textarea {...base} rows={field.rows || 3} value={value ?? ''} onChange={set} />
   else if (field.type === 'select' || field.type === 'relation') {
     const options = field.type === 'relation'
       ? content[field.to].filter((r) => field.to !== 'categories' || r.id === value || !r.appliesTo?.length || r.appliesTo.includes(collection)).sort((a, b) => a.name.localeCompare(b.name)).map((r) => ({ value: r.id, label: r.name }))

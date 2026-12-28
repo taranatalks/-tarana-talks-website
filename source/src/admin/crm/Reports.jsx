@@ -131,6 +131,32 @@ export function FunnelView({ report: r }) {
   )
 }
 
+/** Combos as sales of their own, and what they moved. One combo is one purchase here and everywhere else. */
+function ComboView({ report: r }) {
+  const c = r.combos
+  if (!c) return null
+  const list = r.products.filter((p) => p.type === 'combos')
+  if (!list.length && !c.purchases) return <section className="panel"><h2>Combo performance</h2><p className="panel__text">Your combo sales appear here. <Link to="/admin/combos">Create a combo offer</Link>.</p></section>
+  const best = list.filter((p) => p.purchases > 0).sort((a, b) => b.purchases - a.purchases || b.gross - a.gross)[0]
+  const moved = r.products.filter((p) => p.combo_units > 0).sort((a, b) => b.combo_units - a.combo_units)
+  const rate = ratio(c.checkouts_paid, c.checkouts)
+  return (
+    <section className="panel">
+      <h2>Combo performance</h2>
+      <p className="panel__text">Each combo counts as one purchase and one payment. The products inside it are counted as units only, so no revenue is counted twice.</p>
+      <dl className="tiles tiles--three">
+        <Tile label="Combo purchases" value={count(c.purchases)} note={`${count(r.purchases - c.purchases)} individual purchases`} strong />
+        <Tile label="Combo revenue" value={money(c.revenue)} note={c.refunds > 0 ? `before ${money(c.refunds)} refunds` : `${money(r.gross - c.revenue)} from individual purchases`} strong />
+        <Tile label="Total revenue" value={money(r.gross)} note="combos and individual together" />
+        <Tile label="Best-selling combo" value={best ? best.title : 'No sales yet'} note={best && `${best.purchases} sold, ${money(best.gross)}`} />
+        <Tile label="Customers saved" value={money(c.savings)} note="against buying one by one" />
+        <Tile label="Combo conversion" value={c.checkouts ? percent(rate) : 'No checkouts yet'} note={c.checkouts ? `${c.checkouts_paid} paid of ${c.checkouts} opened${c.checkouts < 20 ? '. Too few to rely on' : ''}` : null} />
+      </dl>
+      {moved.length > 0 && <Bars title="Products bought through combos" note={`${count(c.units)} units in ${count(c.purchases)} combo purchases.`} data={moved.map((p) => ({ label: p.title, value: p.combo_units }))} format={count} />}
+    </section>
+  )
+}
+
 export function ProductsView({ report: r, test }) {
   const best = (type) => r.products.filter((p) => p.type === type && p.purchases > 0).sort((a, b) => b.purchases - a.purchases || b.gross - a.gross)[0]
   return (
@@ -138,13 +164,14 @@ export function ProductsView({ report: r, test }) {
       <dl className="tiles tiles--three">
         {[['ebooks', 'Best-selling eBook'], ['courses', 'Best-selling course'], ['liveClasses', 'Best-performing live class']].map(([type, label]) => { const p = best(type); return <Tile key={type} label={label} value={p ? p.title : 'No sales yet'} note={p && `${p.purchases} sold, ${money(p.gross)}`} /> })}
       </dl>
+      <ComboView report={r} />
       <section className="panel">
         <h2>Product performance</h2>
-        <p className="panel__text">Conversion is the share of visitors to the product page who bought it online in this period.</p>
+        <p className="panel__text"><strong>Units sold</strong> is a product's own purchases plus the ones inside combos. Conversion is the share of visitors to the product page who bought it online in this period.</p>
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Product performance, scroll sideways">
-          <table className="data"><thead><tr><th>Product</th><th>Views</th><th>Purchase clicks</th><th>Checkouts</th><th>Purchases</th><th>Failed</th><th>Abandoned</th><th>Revenue</th><th>Refunds</th><th>Conversion</th></tr></thead>
+          <table className="data"><thead><tr><th>Product</th><th>Views</th><th>Purchase clicks</th><th>Checkouts</th><th>Purchases</th><th>Through combos</th><th>Units sold</th><th>Failed</th><th>Abandoned</th><th>Revenue</th><th>Refunds</th><th>Conversion</th></tr></thead>
             <tbody>{r.products.map((p) => (
-              <tr key={p.id}><th scope="row">{p.title}<small>{productTypes[p.type]}</small></th><td>{count(p.views)}</td><td>{count(p.clicks)}</td><td>{count(p.checkouts)}</td><td>{count(p.purchases)}</td><td>{count(p.failed)}</td><td>{count(p.abandoned)}</td><td>{money(p.gross)}</td><td>{money(p.refunds)}</td><td>{percent(ratio(p.buyers, p.visitors))}<small>{p.buyers} of {p.visitors}</small></td></tr>))}
+              <tr key={p.id}><th scope="row">{p.title}<small>{productTypes[p.type]}</small></th><td>{count(p.views)}</td><td>{count(p.clicks)}</td><td>{count(p.checkouts)}</td><td>{count(p.purchases)}</td><td>{p.type === 'combos' ? '' : count(p.combo_units)}</td><td>{p.type === 'combos' ? '' : count(p.purchases + (p.combo_units || 0))}</td><td>{count(p.failed)}</td><td>{count(p.abandoned)}</td><td>{money(p.gross)}</td><td>{money(p.refunds)}</td><td>{percent(ratio(p.buyers, p.visitors))}<small>{p.buyers} of {p.visitors}</small></td></tr>))}
             </tbody></table>
         </div>
       </section>

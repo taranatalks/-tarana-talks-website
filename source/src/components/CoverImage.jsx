@@ -15,7 +15,7 @@ export default function CoverImage({ item, src = item?.image, alt = '', ratio, e
       </span>
     )
   }
-  const banner = item && ['courses', 'liveClasses'].includes(item.type) || item?.classId ? bannerOf(item) : null
+  const banner = item && ['courses', 'liveClasses', 'combos'].includes(item.type) || item?.classId ? bannerOf(item) : null
   if (banner?.fit === 'contain') {
     return (
       <span className={`cover cover--whole ${className}`} style={{ aspectRatio: ratio }}>

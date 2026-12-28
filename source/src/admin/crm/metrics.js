@@ -62,7 +62,7 @@ export function figures(r) {
   }
 }
 
-export const productTypes = { ebooks: 'eBooks', courses: 'Courses', liveClasses: 'Live classes' }
+export const productTypes = { ebooks: 'eBooks', courses: 'Courses', liveClasses: 'Live classes', combos: 'Combo offers' }
 export const statusNames = { successful: 'Successful', pending: 'Pending', initiated: 'Started', failed: 'Failed', abandoned: 'Abandoned', refunded: 'Refunded', partially_refunded: 'Partly refunded', rejected: 'Rejected' }
 export const methodNames = { upi: 'UPI by Razorpay', upi_direct: 'Direct UPI or Google Pay', card: 'Card', netbanking: 'Net banking', wallet: 'Wallet', emi: 'EMI', paylater: 'Pay later', other: 'Other' }
 export const stages = ['Product page visit', 'Purchase button click', 'Details submitted', 'Checkout opened', 'Payment attempted', 'Successful purchase']

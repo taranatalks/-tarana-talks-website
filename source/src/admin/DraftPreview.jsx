@@ -7,8 +7,9 @@ import { byPath } from './schemas.js'
 import EbookTemplate from '../templates/EbookTemplate.jsx'
 import CourseTemplate from '../templates/CourseTemplate.jsx'
 import LiveClassTemplate from '../templates/LiveClassTemplate.jsx'
+import ComboTemplate from '../templates/ComboTemplate.jsx'
 
-const templates = { ebooks: EbookTemplate, courses: CourseTemplate, liveClasses: LiveClassTemplate }
+const templates = { ebooks: EbookTemplate, courses: CourseTemplate, liveClasses: LiveClassTemplate, combos: ComboTemplate }
 
 /** The real public template, filled with the saved draft. Only visible inside the dashboard. */
 export default function DraftPreview() {

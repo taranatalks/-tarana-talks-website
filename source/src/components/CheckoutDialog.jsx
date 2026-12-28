@@ -8,16 +8,43 @@ import { Countdown } from './Price.jsx'
 import { openPaymentHelp, PaymentHelpLink } from './PaymentHelp.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { formatPrice, unitLabel } from '../utils/format.js'
-import { checkPayment, deliveryOn, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
+import { checkPayment, comboOwned, deliveryOn, isStaff, loadRazorpay, newKey, reportProgress, startCheckout, testCode } from '../utils/shop.js'
 import { chooseAds, metaCheckout, metaIds, metaLead, metaPurchase } from '../utils/meta.js'
 import { useAdState } from './AdConsent.jsx'
 import { site } from '../data/site.js'
+import { productTypes } from '../content/model.js'
 
 const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
 
+/** Nobody should pay twice by accident. It says what the person already has and what each way would cost, and leaves the choice to them. */
+function Owned({ item, owned, price, onPay, onBack }) {
+  const money = (n) => formatPrice(n, item.currency)
+  const have = item.items.filter((i) => owned.includes(i.id))
+  const rest = item.items.filter((i) => !owned.includes(i.id))
+  const cost = rest.reduce((n, i) => n + i.price, 0)
+  return (
+    <>
+      <h2 id="checkout-title">{rest.length ? 'You already have part of this combo' : 'You already have everything in this combo'}</h2>
+      <p>With this email and phone number you have bought:</p>
+      <ul className="owned">{have.map((i) => <li key={i.id}><CircleCheck size={18} aria-hidden="true" />{i.title}</li>)}</ul>
+      {rest.length > 0 ? (
+        <>
+          <p>{cost < item.price ? <><strong>Buying only what you do not have costs less:</strong> {money(cost)} instead of {price}.</> : <>The rest by {rest.length === 1 ? 'itself' : 'themselves'} would cost {money(cost)}. The full combo is {price}{cost > item.price && ', which is still less'}.</>}</p>
+          <ul className="owned owned--rest">{rest.map((i) => <li key={i.id}><Link className="text-link" to={`${productTypes[i.type].base}/${i.slug}`}>{i.title}</Link> <strong>{money(i.price)}</strong></li>)}</ul>
+        </>
+      ) : <p>There is no need to pay again. If you cannot find your links, message us and we will send them again.</p>}
+      <div className="btn-row">
+        {rest.length > 0 && <Button variant={cost < item.price ? 'outline' : 'accent'} onClick={onPay}>Buy the full combo, {price}</Button>}
+        <WhatsAppButton message={`Hello Tarana Talks! I already have ${have.map((i) => i.title).join(' and ')}, and I am looking at the ${item.title}.`} variant={rest.length ? 'outline' : 'primary'}>Ask us on WhatsApp</WhatsAppButton>
+      </div>
+      <button type="button" className="checkout__help" onClick={onBack}>Change my details</button>
+    </>
+  )
+}
+
 /**
  * Purchase flow: details, then Razorpay, then a result the server has confirmed.
- * step: form | busy | price | failed | closed | unfinished | paid | pending | saved
+ * step: form | busy | owned | price | failed | closed | unfinished | paid | pending | saved
  */
 export default function CheckoutDialog({ item, onClose }) {
   const ref = useRef(null)
@@ -28,6 +55,7 @@ export default function CheckoutDialog({ item, onClose }) {
   const [order, setOrder] = useState(null)
   const [details, setDetails] = useState(remembered)
   const [delivery, setDelivery] = useState(null)
+  const [owned, setOwned] = useState([])
   const ads = useAdState()
   const target = item.classId ? { batch: item.id } : { product: item.id }
 
@@ -81,8 +109,17 @@ export default function CheckoutDialog({ item, onClose }) {
     try { sessionStorage.setItem('tt-details', JSON.stringify(next)) } catch { /* private window */ }
     setError('')
     setStep('busy')
+    if (item.type === 'combos') {
+      const had = await comboOwned(item.id, next.email, next.phone)
+      if (!alive.current) return
+      if (had.length) { setOwned(had); return setStep('owned') }
+    }
+    await begin(next, form.website)
+  }
+  const begin = async (next, website = '') => {
+    setStep('busy')
     try {
-      const result = await startCheckout(key.current, target, { ...next, website: form.website }, metaIds())
+      const result = await startCheckout(key.current, target, { ...next, website }, metaIds())
       if (result.status === 'saved') { metaLead(item, key.current); return setStep('saved') }
       if (result.status === 'successful') return setStep('paid')
       setOrder(result)
@@ -119,7 +156,7 @@ export default function CheckoutDialog({ item, onClose }) {
             <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small repeats={item.offer.repeats} />}</span>}</p>
             <fieldset disabled={busy}>
               <label><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={details.name} /></label>
-              <label><span>Email</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={details.email} aria-describedby="checkout-email" /><small id="checkout-email">{item.classId ? 'Your joining details are sent here.' : 'Your link is sent here. Please check the spelling.'}</small></label>
+              <label><span>Email</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={details.email} aria-describedby="checkout-email" /><small id="checkout-email">{item.classId ? 'Your joining details are sent here.' : item.type === 'combos' ? 'All your links are sent here. Please check the spelling.' : 'Your link is sent here. Please check the spelling.'}</small></label>
               <label><span>Phone or WhatsApp number</span><input name="phone" type="tel" autoComplete="tel" required minLength={10} maxLength={20} pattern="[0-9+ \(\)\-]{10,20}" title="At least 10 digits" defaultValue={details.phone} /></label>
               <label className="checkout__trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
               <label className="checkout__consent"><input type="checkbox" required defaultChecked={false} /><span>I agree that Tarana Talks may use these details to process this order and contact me about it. See the <Link to="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>
@@ -132,6 +169,7 @@ export default function CheckoutDialog({ item, onClose }) {
             {!busy && <button type="button" className="checkout__help" onClick={openPaymentHelp}>Having payment issues?</button>}
           </form>
         )}
+        {step === 'owned' && <Owned item={item} owned={owned} price={price} onPay={() => begin(details)} onBack={() => setStep('form')} />}
         {step === 'price' && (
           <>
             <h2 id="checkout-title">The price has changed</h2>
@@ -143,7 +181,7 @@ export default function CheckoutDialog({ item, onClose }) {
           <>
             <CircleCheck className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
             <h2 id="checkout-title">Payment received</h2>
-            <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. {delivery === 'digital' ? 'Your access link is on its way to' : delivery === 'class' ? 'Your Student ID and class details are on their way to' : 'We will send the next steps to'} <strong>{details.email}</strong>.</p>
+            <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. {delivery === 'digital' ? item.type === 'combos' ? `One email with the links to ${item.items.length === 2 ? 'both' : `all ${item.items.length}`} products is on its way to` : 'Your access link is on its way to' : delivery === 'class' ? 'Your Student ID and class details are on their way to' : 'We will send the next steps to'} <strong>{details.email}</strong>.</p>
             {delivery && <p>It usually arrives within 10 minutes. <strong>If it is not in your inbox, look in your Spam folder.</strong> Still not there? Message us and we will send it again.</p>}
             <div className="btn-row"><Button onClick={close}>Done</Button>{help}</div>
           </>

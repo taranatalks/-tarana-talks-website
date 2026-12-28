@@ -5,6 +5,7 @@
  *   categories ─┐
  *   instructors ┼─< ebooks / courses / liveClasses ─< batches (liveClasses only)
  *   media ──────┘
+ *   combos ──< ebooks / courses (by id, in the order shown)
  *
  * Records refer to each other by id, so nothing is typed twice.
  * `fields` marks the columns the database stores on their own. Everything else a product
@@ -25,6 +26,7 @@ export const collections = {
     fields: ['id', 'classId', 'slug', 'title', 'status', 'instructorId', 'coverId', 'days', 'startTime', 'timezone', 'duration',
       'startDate', 'capacity', 'availability', ...priced, 'priceUnit', 'createdAt', 'updatedAt'],
   },
+  combos: { table: 'combos', fields: ['id', 'slug', 'title', 'status', 'description', 'coverId', 'productIds', 'price', 'currency', 'startsAt', 'endsAt', 'createdAt', 'updatedAt'] },
   // One record each: founder, payment-help and tribute.
   pages: { table: 'pages', fields: ['id', 'slug', 'title', 'photoId', 'createdAt', 'updatedAt'] },
   media: { table: 'media', fields: ['id', 'path', 'originalPath', 'url', 'name', 'alt', 'width', 'height', 'createdAt', 'updatedAt'] },
@@ -38,6 +40,7 @@ export const productTypes = {
   ebooks: { base: '/ebooks', noun: 'eBook', plural: 'eBooks' },
   courses: { base: '/courses', noun: 'course', plural: 'courses' },
   liveClasses: { base: '/live-classes', noun: 'live class', plural: 'live classes' },
+  combos: { base: '/combos', noun: 'combo offer', plural: 'combo offers' },
 }
 
 export const slugify = (text = '') =>
@@ -59,7 +62,8 @@ export function usage(content, collection, id) {
   if (collection === 'categories') return products.flatMap((t) => content[t].filter((r) => r.categoryId === id).map(label(t)))
   if (collection === 'instructors') return [...products, 'batches'].flatMap((t) => content[t].filter((r) => r.instructorId === id).map(label(t)))
   if (collection === 'liveClasses') return content.batches.filter((b) => b.classId === id).map(label('batches'))
-  if (collection === 'media') return [...products, 'batches', 'instructors', 'pages'].flatMap((t) => content[t].filter((r) => imageIds(r).includes(id)).map(label(t)))
+  if (['ebooks', 'courses'].includes(collection)) return (content.combos || []).filter((c) => c.productIds?.includes(id)).map(label('combos'))
+  if (collection === 'media') return [...products, 'combos', 'batches', 'instructors', 'pages'].flatMap((t) => content[t].filter((r) => imageIds(r).includes(id)).map(label(t)))
   return []
 }
 

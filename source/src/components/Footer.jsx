@@ -3,7 +3,7 @@ import Logo from './Logo.jsx'
 import { Lock } from 'lucide-react'
 import { BusinessFooter } from './BusinessTrust.jsx'
 import { openPaymentHelp } from './PaymentHelp.jsx'
-import { site, navigation } from '../data/site.js'
+import { site, navigationFor } from '../data/site.js'
 import { now } from '../utils/time.js'
 import { AdChoicesLink } from './AdConsent.jsx'
 import { useContent } from '../content/ContentProvider.jsx'
@@ -14,7 +14,8 @@ function Column({ title, children }) {
 }
 
 export default function Footer() {
-  const { ebooks, courses, liveClasses, pages } = useContent()
+  const content = useContent()
+  const { ebooks, courses, liveClasses, pages } = content
   const social = site.social.filter((s) => s.url)
   const { email, phone, location } = site.contact
   return (
@@ -27,7 +28,7 @@ export default function Footer() {
             <BusinessFooter />
           </div>
           <Column title="Explore">
-            {navigation.map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
+            {navigationFor(content).map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
             <li><Link to="/about">About Us</Link></li>
             {pages?.founder && <li><Link to="/founder">Our Founder</Link></li>}
           </Column>

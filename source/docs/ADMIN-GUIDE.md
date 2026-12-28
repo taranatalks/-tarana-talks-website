@@ -79,6 +79,25 @@ Each batch is published separately and can have its own instructor, level and im
 When a class has more than one published batch, visitors choose between them on its page.
 Full batches and waiting lists send visitors to WhatsApp instead of the checkout.
 
+## Combo offers
+
+**Combo Offers** in the menu sells several products together for one price.
+
+1. Press **Create New Combo Offer** and type the name and a short description.
+2. Tick two or more products. Today's prices appear by themselves.
+3. Type the combo price. The saving and the discount appear below it. The price must be lower than the products cost one by one.
+4. Upload a cover, 1600 x 1000 px. Without one, the product covers are shown together.
+5. Dates are optional. Leave them empty to sell from now on, with no end.
+6. Press **Activate**. It is on sale at once, on the homepage, in the menu and on its own page.
+
+- **Links.** You never enter links for a combo. The email takes each product's own Google Drive link, as it is at that moment. **What buyers receive** shows whether every product has one. A combo with a missing link is not sold.
+- **Prices.** If a product's price or offer changes, the saving on the combo changes too. If the combo stops being cheaper, it goes off sale and the list says why.
+- **Changes.** Editing, switching off or deleting a combo never changes past purchases or anyone's access.
+- **Deleting.** Deactivate it first. A product inside a combo cannot be deleted until you take it out of the combo.
+- **Someone who already has a product.** After they type the email and phone number they bought with, the checkout tells them what they have and what the rest costs. It never lowers a price by itself.
+- **Live classes** cannot be part of a combo, because each has its own places, dates and Student IDs.
+- **Figures.** CRM & Analytics, then Products, has **Combo performance**. A combo is one purchase there. The products inside count as units, not as revenue.
+
 ## Prices and offers
 
 Open an eBook, a course, or a batch of a live class.

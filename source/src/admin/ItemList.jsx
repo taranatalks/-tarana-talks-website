@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Copy, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
 import Button from '../components/Button.jsx'
@@ -9,6 +9,8 @@ import { byPath, nameOf, schemas } from './schemas.js'
 import { formatPrice, plural, unitLabel } from '../utils/format.js'
 import { priceNow, resolveContent, scheduleText, zoneName } from '../content/resolve.js'
 import { usage } from '../content/model.js'
+import { comboState } from '../content/combos.js'
+import { comboGoods } from './comboGoods.js'
 import { asset } from '../utils/links.js'
 
 const PAGE = 25
@@ -19,14 +21,15 @@ export function PublishSwitch({ collection, record }) {
   const [busy, setBusy] = useState(false)
   const on = record.status === 'published'
   const name = nameOf(collection, record)
+  const w = schemas[collection].words || { on: 'Published', off: 'Draft', stopped: 'is no longer on the website', started: 'is published' }
   return (
-    <button type="button" className="switch" role="switch" aria-checked={on} aria-label={`${name} is published`} disabled={busy}
+    <button type="button" className="switch" role="switch" aria-checked={on} aria-label={`${name}: ${w.on}`} disabled={busy}
       onClick={async () => {
         setBusy(true)
-        await change(collection, record, { status: on ? 'draft' : 'published' }, on ? `${name} is no longer on the website` : `${name} is published`)
+        await change(collection, record, { status: on ? 'draft' : 'published' }, on ? `${name} ${w.stopped}` : `${name} ${w.started}`)
         setBusy(false)
       }}>
-      <i aria-hidden="true" /><span>{on ? 'Published' : 'Draft'}</span>
+      <i aria-hidden="true" /><span>{on ? w.on : w.off}</span>
     </button>
   )
 }
@@ -68,6 +71,21 @@ export function BatchList({ parent, onDelete }) {
   )
 }
 
+/** What is in a combo, what it costs, and why it is not on sale when it should be. */
+function ComboLine({ combo, gap }) {
+  const { content } = useAdmin()
+  const found = comboState(combo, comboGoods(content))
+  const s = { ...found, problem: found.problem || gap } // the server also knows about missing links
+  const money = (n) => formatPrice(n, combo.currency)
+  return (
+    <>
+      <span>{s.items.map((i) => i.title).join(' + ') || 'No products yet'}</span>
+      {s.saved > 0 && <span><s>{money(s.original)}</s> <strong>{money(s.price)}</strong>, saves {money(s.saved)}</span>}
+      {combo.status === 'published' && (s.problem ? <span className="combo-off">Not on sale: {s.problem}</span> : combo.endsAt && <span>Ends {new Date(combo.endsAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}</span>)}
+    </>
+  )
+}
+
 export default function ItemList() {
   const { path } = useParams()
   const collection = byPath(path)
@@ -76,7 +94,9 @@ export default function ItemList() {
 }
 
 function List({ collection }) {
-  const { content, change } = useAdmin()
+  const { content, change, mode } = useAdmin()
+  const [gaps, setGaps] = useState({})
+  useEffect(() => { if (collection === 'combos' && mode === 'backend') import('./crm/api.js').then(({ crm }) => crm.combos()).then((g) => setGaps(g || {})).catch(() => {}) }, [collection, mode, content.combos])
   const schema = schemas[collection]
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('')
@@ -93,7 +113,7 @@ function List({ collection }) {
     const text = [nameOf(collection, r), r.slug, r.role, resolved.get(r.id)?.person?.name, resolved.get(r.id)?.category].join(' ').toLowerCase()
     return text.includes(query.trim().toLowerCase()) && (!status || r.status === status) && (!category || r.categoryId === category)
   })
-  const add = <Button to={`/admin/${schema.path}/new`} icon={Plus}>Add {schema.one}</Button>
+  const add = <Button to={`/admin/${schema.path}/new`} icon={Plus}>{schema.addLabel || `Add ${schema.one}`}</Button>
 
   return (
     <>
@@ -103,8 +123,8 @@ function List({ collection }) {
           <label className="search"><Search size={18} aria-hidden="true" /><span className="visually-hidden">Search</span><input type="search" placeholder="Search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE) }} /></label>
           {schema.publishable && (
             <>
-              <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Any status</option><option value="published">Published</option><option value="draft">Draft</option></select>
-              <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{content.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+              <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Any status</option><option value="published">{schema.words?.on || 'Published'}</option><option value="draft">{schema.words?.off || 'Draft'}</option></select>
+              {!schema.noCategory && <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{content.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
             </>
           )}
         </div>
@@ -118,10 +138,10 @@ function List({ collection }) {
           return (
             <li key={r.id} className="item">
               <div className="item__row">
-                {schema.ratio && <Thumb media={media.get(r.coverId || r.photoId)} ratio={schema.ratio} />}
+                {schema.ratio && <Thumb media={media.get(r.coverId || r.photoId || (r.productIds && comboState(r, comboGoods(content)).items[0]?.coverId))} ratio={schema.ratio} />}
                 <div className="item__name">
                   <Link to={edit}>{nameOf(collection, r)}</Link>
-                  <span>{schema.publishable ? [view?.category || 'No category', r.classType, r.level, view?.person?.name].filter(Boolean).join(', ') : collection === 'instructors' ? [r.role, plural(used, 'item')].filter(Boolean).join(', ') : `Used by ${plural(used, 'item')}`}</span>
+                  {collection === 'combos' ? <ComboLine combo={r} gap={gaps[r.id]} /> : <span>{schema.publishable ? [view?.category || 'No category', r.classType, r.level, view?.person?.name].filter(Boolean).join(', ') : collection === 'instructors' ? [r.role, plural(used, 'item')].filter(Boolean).join(', ') : `Used by ${plural(used, 'item')}`}</span>}
                 </div>
                 {schema.priced && <span className="item__price">{r.price == null ? 'No price' : formatPrice(r.price, r.currency)}</span>}
                 {schema.featurable && (

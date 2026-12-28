@@ -37,7 +37,7 @@ export function AdSpendForm({ entry, product, onSaved, onClose }) {
   const gst = full ? value - base : gstOf(value)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const lists = [['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes']]
+  const lists = [['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes'], ['combos', 'Combo offers']]
   const save = async () => {
     const fields = [...box.current.querySelectorAll('[name]')]
     const wrong = fields.find((el) => !el.checkValidity())

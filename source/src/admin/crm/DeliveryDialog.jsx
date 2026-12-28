@@ -47,6 +47,7 @@ export default function DeliveryDialog({ order, onClose }) {
               {record?.last_attempt && <tr><th scope="row">Last attempt</th><td>{when(record.last_attempt)}</td></tr>}
               {record?.error && <tr><th scope="row">Reason</th><td>{record.error}</td></tr>}
             </tbody></table>
+            {d.items?.length > 0 && <><h3>Products in this combo</h3><ul className="records">{d.items.map((i) => <li key={i.id}><div><strong>{i.title}</strong><span>{!i.links.length ? 'No working link. Add it on this product.' : i.sent ? `Sent ${when(i.sent)}` : 'Link ready, not sent yet'}</span>{i.links.map((l) => <span key={l.url}>{l.url}</span>)}</div>{i.links.length > 0 ? <Button size="sm" variant="outline" onClick={() => copy(i.links.map((l) => l.url).join('\n'))}>{copied === i.links.map((l) => l.url).join('\n') ? 'Copied' : 'Copy link'}</Button> : <span className="badge badge--bad">Missing</span>}</li>)}</ul></>}
             {d.links.length > 0 && <ul className="records">{d.links.map((l) => <li key={l.url}><div><strong>{l.label}</strong><span>{l.url}</span></div><Button size="sm" variant="outline" onClick={() => copy(l.url)}>{copied === l.url ? 'Copied' : 'Copy link'}</Button></li>)}</ul>}
             {d.order.paid && (
               <form className="crm-form" onSubmit={send}>

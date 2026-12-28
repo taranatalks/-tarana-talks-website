@@ -4,6 +4,8 @@ import { isWebLink } from '../content/model.js'
 import { youtubeId } from '../utils/youtube.js'
 import { offerHours } from './offerTiming.js'
 import { fieldsOf } from './schemas.js'
+import { comboState } from '../content/combos.js'
+import { comboGoods } from './comboGoods.js'
 
 const whole = (v, least) => v !== '' && v !== null && Number.isInteger(Number(v)) && Number(v) >= least && Number(v) <= 720
 
@@ -31,6 +33,13 @@ export function validate(collection, record, content) {
     else if (Number(record.offerPrice) >= Number(record.price)) errors.offerPrice = 'The offer price must be lower than the original price.'
     if (!whole(offerHours(record), 0)) errors.offerHours = 'Type the hours as a whole number, from 1 to 720.'
   }
+  if (collection === 'combos') {
+    const s = comboState(record, comboGoods(content))
+    if (s.items.length < (record.productIds || []).length) errors.productIds = 'One of these products was deleted. Untick it.'
+    else if (s.items.length < 2) errors.productIds = 'Choose at least two products.'
+    if (!errors.price && !errors.productIds && s.original != null && !(s.saved > 0)) errors.price = `The combo price must be lower than ₹${s.original.toLocaleString('en-IN')}, what the products cost one by one.`
+    if (record.startsAt && record.endsAt && Date.parse(record.endsAt) <= Date.parse(record.startsAt)) errors.endsAt = 'The end must be after the start.'
+  }
   if (collection === 'pages') {
     if (!record.title?.trim()) errors.title = 'This cannot be empty.'
     if (record.slug === 'achievement' && !numberOk(record.number)) errors.number = 'Use figures, commas and a plus sign only, for example 1,000+.'
@@ -47,6 +56,13 @@ export function validate(collection, record, content) {
 /** Things worth finishing. They never block saving or publishing. */
 export function suggestions(collection, r, content) {
   const list = []
+  if (collection === 'combos') {
+    const { problem } = comboState(r, comboGoods(content))
+    if (problem && r.status === 'published') list.push(`Not on sale: ${problem.replace(/\.$/, '')}`)
+    if (!r.coverId) list.push('Add a cover image')
+    if (!r.description) list.push('Add a short description')
+    return list
+  }
   if (['ebooks', 'courses', 'liveClasses'].includes(collection)) {
     if (!r.coverId) list.push('Add a cover image')
     if (!r.description) list.push('Add a short description')

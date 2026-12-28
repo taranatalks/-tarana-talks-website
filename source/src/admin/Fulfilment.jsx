@@ -36,7 +36,7 @@ export default function Fulfilment({ collection, record, value, onChange }) {
   )
 }
 
-function EmailPreview({ collection, id, value, onClose }) {
+export function EmailPreview({ collection, id, value, onClose }) {
   const ref = useRef(null)
   const [mail, setMail] = useState(null)
   const [error, setError] = useState('')
@@ -47,7 +47,7 @@ function EmailPreview({ collection, id, value, onClose }) {
         <button type="button" className="dialog__close" onClick={() => ref.current.close()} aria-label="Close"><X size={20} /></button>
         <h2 id="mail-title">Email preview</h2>
         {error && <p className="field__error" role="alert">{error}</p>}
-        {mail ? <><p>Subject: <strong>{mail.subject}</strong><br />Sample customer and order. {collection === 'batches' && 'The schedule and price are the ones you last saved.'}</p><iframe title="Email" sandbox="" srcDoc={mail.html} /></> : !error && <p role="status">Loading</p>}
+        {mail ? <><p>Subject: <strong>{mail.subject}</strong><br />Sample customer and order. {collection === 'combos' && 'The products and price are the ones you last saved.'}{collection === 'batches' && 'The schedule and price are the ones you last saved.'}</p><iframe title="Email" sandbox="" srcDoc={mail.html} /></> : !error && <p role="status">Loading</p>}
       </div>
     </dialog>
   )

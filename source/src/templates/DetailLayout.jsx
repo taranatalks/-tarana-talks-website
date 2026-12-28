@@ -60,7 +60,7 @@ const Secure = () => <p className="secure"><Lock size={16} aria-hidden="true" />
  * related   section shown after the FAQs
  */
 export default function DetailLayout({ item, parent, tags, byline, media, preview, noun, watch, buy, facts, children, related, offer = item }) {
-  const reviews = useReviews(item.id)
+  const reviews = useReviews(item.type === 'combos' ? null : item.id) // each product in a combo has its own reviews
   const payable = offer.price != null && !buy.enquire
   const button = (rest) => <PurchaseButton item={offer} enquire={buy.enquire} {...rest}>{buy.label}</PurchaseButton>
   return (
@@ -119,7 +119,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
         </aside>
       </div>
 
-      <Reviews item={item} data={reviews} />
+      {item.type !== 'combos' && <Reviews item={item} data={reviews} />}
 
       {item.faqs?.length > 0 && (
         <section className="section section--tint">
