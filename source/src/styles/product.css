@@ -215,7 +215,7 @@
 @media (max-width: 900px) { .detail-hero .c3--open { width: calc(100% + var(--gutter)); margin-inline: calc(var(--gutter) / -2); } }
 @media (min-width: 901px) { .detail-hero .c3--open { width: 114%; margin-inline: -7%; } }
 .cards--one .card--combo .card__media { display: grid; align-items: center; background: linear-gradient(180deg, #e9e3f2, #cdbfe0); }
-.cards--one .card--combo .c3 { background: none; }
+.cards--one .card--combo .c3 { background: none; overflow: visible; } /* the card itself cuts the glow */
 .combo-list { display: grid; gap: 22px; }
 .combo-list li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .combo-list li:last-child { padding-bottom: 0; border: 0; }
