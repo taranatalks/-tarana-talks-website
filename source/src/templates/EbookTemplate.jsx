@@ -1,6 +1,6 @@
 import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
-import RelatedItems from './RelatedItems.jsx'
+import RelatedProduct from './RelatedProduct.jsx'
 import Book3D from '../components/Book3D.jsx'
 
 /** Master template for every eBook. Section order is in layouts.js. */
@@ -18,7 +18,7 @@ export default function EbookTemplate({ item }) {
       preview={item.preview}
       noun="eBook"
       buy={{ label: 'Buy eBook', title: 'Get the eBook', includes: item.includes, promise: 'One payment. The PDF link comes to your email.' }}
-      related={<RelatedItems item={item} />}
+      related={<RelatedProduct item={item} />}
     >
       <Sections item={item} />
     </DetailLayout>

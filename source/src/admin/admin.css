@@ -293,3 +293,11 @@
 .combo-art__empty { display: grid; place-items: center; max-width: 520px; aspect-ratio: 16 / 7; padding: 20px; text-align: center; color: var(--muted); border: 1px dashed #b9add0; border-radius: 6px 6px 24px 6px; background: var(--secondary); }
 .combo-art .field__label, .combo-art .c3, .combo-art__empty { margin-bottom: 8px; }
 .thumb--combo { background: none; } .thumb--combo .c3 { border-radius: 3px; }
+
+/* The card exactly as on a phone, in the narrow column */
+.related-field select { width: 100%; text-overflow: ellipsis; }
+.related-field__preview { margin-top: 12px; zoom: 0.8; border: 1px solid var(--line); border-radius: var(--flag); }
+.related-field__preview .one { flex-direction: column; box-shadow: none; }
+.related-field__preview .one__media { flex: none; display: block; }
+.related-field__preview .one .card__body { padding: 20px; }
+.related-field__preview .one__foot .btn { flex: 1 1 130px; padding-inline: 14px; }

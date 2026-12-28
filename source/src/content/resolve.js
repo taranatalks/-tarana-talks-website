@@ -1,6 +1,6 @@
 /**
  * Turns stored records into what the pages show: ids become names, people and image links.
- * Listings, product pages, featured sections, filters and related items all read this result.
+ * Listings, product pages, featured sections, filters and the related product all read this result.
  */
 import { now } from '../utils/time.js'
 import { previewOf } from './preview.js'
@@ -144,5 +144,3 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
 export const categoriesFor = (content, type) => content.categories.filter((c) => !c.appliesTo?.length || c.appliesTo.includes(type)).map((c) => c.name)
 export const findBySlug = (list, slug) => list.find((r) => r.slug === slug)
 export const featured = (list) => list.filter((r) => r.featured)
-export const related = (list, item, limit = 3) =>
-  list.filter((r) => r.id !== item.id).sort((a, b) => (b.categoryId === item.categoryId) - (a.categoryId === item.categoryId)).slice(0, limit)

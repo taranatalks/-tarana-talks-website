@@ -98,6 +98,15 @@ Full batches and waiting lists send visitors to WhatsApp instead of the checkout
 - **Live classes** cannot be part of a combo, because each has its own places, dates and Student IDs.
 - **Figures.** CRM & Analytics, then Products, has **Combo performance**. A combo is one purchase there. The products inside count as units, not as revenue.
 
+## Related product
+
+Every eBook, course, live class, batch and combo has a **Related product** box beside its form. Choose one product and save. Only that one appears near the foot of the page, with its own cover, price, offer and buy button.
+
+- **No related product** hides the section. Nothing is ever chosen for you.
+- The list holds everything that is published, has a price and can be bought now. A live class needs a published batch with a price and free places.
+- If the chosen product goes off sale, the section disappears by itself and returns when it is back on sale. The dashboard tells you.
+- A batch shows what you chose on its class, unless you choose something else on the batch.
+
 ## Prices and offers
 
 Open an eBook, a course, or a batch of a live class.

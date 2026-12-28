@@ -20,6 +20,7 @@ import { whatsappLink, enquiryMessage } from '../utils/links.js'
 /** The price and button at the foot of the screen, only while no other buy button is in view. */
 function BuyBar({ children }) {
   const bar = useRef(null)
+  const look = useRef(null)
   const [on, setOn] = useState(false)
   useEffect(() => {
     const seen = new Map()
@@ -27,9 +28,11 @@ function BuyBar({ children }) {
       entries.forEach((e) => seen.set(e.target, e.isIntersecting))
       setOn(![...seen.values()].some(Boolean))
     }, { rootMargin: '-72px 0px 0px 0px' })
-    document.querySelectorAll('[data-buy]').forEach((el) => watch.observe(el))
+    look.current = () => document.querySelectorAll('[data-buy]').forEach((el) => { if (!seen.has(el)) { seen.set(el, false); watch.observe(el) } })
     return () => watch.disconnect()
   }, [])
+  // After every drawing, because the related product can arrive a moment later than the page.
+  useEffect(() => look.current())
   // The floating help button sits just above this bar, whatever its height.
   useEffect(() => {
     const root = document.documentElement

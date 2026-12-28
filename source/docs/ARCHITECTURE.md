@@ -47,7 +47,7 @@ A section with no content leaves itself out, so older products keep working.
 
 | | Feature |
 |---|---|
-| **Working now** | Public pages driven by shared data. Templates, filters, featured, related items. All dashboard screens: add, edit, duplicate, delete, publish, feature, reorder, preview, validation |
+| **Working now** | Public pages driven by shared data. Templates, filters, featured, related product. All dashboard screens: add, edit, duplicate, delete, publish, feature, reorder, preview, validation |
 | **Demo data only** | Saving and image uploads before a backend is connected. Kept in one browser, with no sign-in |
 | **Needs your Supabase project** | Sign-in, permanent saving, permanent images, changes visible to all visitors. The code and database rules are written and tested locally against the real schema, but not yet against a live Supabase project |
 | **Not built** | File delivery, learner accounts, seat counting, more than one admin role |
@@ -63,9 +63,13 @@ A section with no content leaves itself out, so older products keep working.
 
 A combo (`combos`) stores product ids and a price, nothing about the products. `src/content/combos.js` works out the saving and whether it can be sold; the server does the same at checkout. A purchase is one order, with a fixed copy of its products in `order_items`. Its picture is drawn in the browser from the products' covers: `src/content/comboLayout.js` decides where each one stands, `src/components/ComboCover.jsx` draws it. No image is stored.
 
+## Related product
+
+`relatedId` on a product holds one product id, saved in its `details`. `src/content/related.js` lists what can be bought, across every type in `productTypes`, and finds the chosen one. `src/templates/RelatedProduct.jsx` draws it. A new product type needs only its entry in `productTypes`, with `kind` and `buy`.
+
 ## Product pages
 
-- `templates/DetailLayout.jsx` holds the order every product shares: title, video or cover, price, facts, sections, reviews, questions, related items.
+- `templates/DetailLayout.jsx` holds the order every product shares: title, video or cover, price, facts, sections, reviews, questions, the related product.
 - The bar at the foot of the screen appears only when no element marked `data-buy` is in view.
 - `components/VideoPlayer.jsx` shows your cover first. YouTube loads only after a click.
 - The standard lines for "Choose something else if you want" and "How it works" are in `data/taxonomy.js`.

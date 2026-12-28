@@ -237,3 +237,24 @@
 .owned svg { flex: none; color: var(--primary); }
 .owned--rest li { justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 560px) { .combo-list li { grid-template-columns: 92px minmax(0, 1fr); gap: 16px; } .combo-list__cover--ebooks { width: 76px; } .card--combo .card__foot .btn-row, .card--combo .card__foot .btn-row .btn { width: 100%; } }
+
+/* ---------- The one related product ---------- */
+.related h2 { margin-bottom: clamp(18px, 3vw, 30px); }
+.one { width: 100%; }
+.one__media { background: linear-gradient(180deg, #e9e3f2, #cdbfe0); }
+.one .c3 { background: none; overflow: visible; aspect-ratio: 16 / 9.4; }
+.one .card__body { padding: 20px 20px 24px; }
+.one__meta { margin: 0 0 10px; }
+.one h3 { font-size: clamp(1.375rem, 1.15rem + 1vw, 2rem); line-height: 1.18; font-weight: 700; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.one .card__text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.one__foot { margin-top: 18px; }
+.one__foot .btn-row { gap: 10px; margin-top: 16px; }
+.one__foot .btn { position: relative; z-index: 2; flex: 1 1 130px; min-height: 50px; padding-inline: 14px; white-space: nowrap; }
+@media (hover: hover) { .one:hover { transform: translateY(-4px); } .one .c3__body { transition: transform 0.6s var(--ease); } .one:hover .c3__body { transform: rotateZ(0deg) rotateY(calc(var(--ry) * 0.45)) rotateX(2deg); } }
+@media (min-width: 760px) {
+  .one { flex-direction: row; border-radius: var(--flag-lg); }
+  .one__media { flex: 0 0 46%; display: grid; align-items: center; }
+  .one .card__body { justify-content: center; padding: clamp(26px, 3.6vw, 48px); }
+  .one__foot .btn { flex: 0 1 auto; padding-inline: 24px; }
+}
+@media (min-width: 1000px) { .one .card__text { font-size: 1.125rem; } }

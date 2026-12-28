@@ -4,6 +4,8 @@ import { isWebLink } from '../content/model.js'
 import { youtubeId } from '../utils/youtube.js'
 import { offerHours } from './offerTiming.js'
 import { fieldsOf } from './schemas.js'
+import { NONE, sellables } from '../content/related.js'
+import { resolveContent } from '../content/resolve.js'
 import { comboState } from '../content/combos.js'
 import { comboGoods } from './comboGoods.js'
 
@@ -27,6 +29,8 @@ export function validate(collection, record, content) {
       else if (content[collection].some((r) => r.slug === v && r.id !== record.id && (collection !== 'batches' || r.classId === record.classId))) errors[f.key] = 'Another item already uses this slug. Choose a different one.'
     }
   }
+  // Its own page, or for a batch the page of its class.
+  if (record.relatedId && [record.id, record.classId].includes(record.relatedId) || content.batches.some((b) => b.id === record.relatedId && b.classId === (record.classId || record.id))) errors.relatedId = 'A product cannot be related to itself. Choose another one.'
   if (record.offerOn) {
     if (record.offerPrice == null) errors.offerPrice = 'Add the offer price, or switch the offer off.'
     else if (!(Number(record.price) > 0)) errors.price = 'Add the original price first. An offer needs one to compare with.'
@@ -57,6 +61,7 @@ export function validate(collection, record, content) {
 /** Things worth finishing. They never block saving or publishing. */
 export function suggestions(collection, r, content) {
   const list = []
+  if (r.relatedId && r.relatedId !== NONE && !sellables(resolveContent(content)).some((s) => s.id === r.relatedId)) list.push('Its related product is not on sale. Choose another one')
   if (collection === 'combos') {
     const { problem } = comboState(r, comboGoods(content))
     if (problem && r.status === 'published') list.push(`Not on sale: ${problem.replace(/\.$/, '')}`)

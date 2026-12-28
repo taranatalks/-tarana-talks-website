@@ -1,6 +1,6 @@
 import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
-import RelatedItems from './RelatedItems.jsx'
+import RelatedProduct from './RelatedProduct.jsx'
 import Banner from '../components/Banner.jsx'
 import { levels } from '../data/taxonomy.js'
 import { VideoPreview } from '../components/FreePreview.jsx'
@@ -42,7 +42,7 @@ export default function CourseTemplate({ item }) {
       noun="course"
       watch={video && 'Watch free'}
       buy={{ label: 'Get this course', title: 'Course pricing', includes: item.includes, promise: 'One payment. The lessons link comes to your email.' }}
-      related={<RelatedItems item={item} />}
+      related={<RelatedProduct item={item} />}
     >
       <Sections item={item} />
     </DetailLayout>

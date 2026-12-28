@@ -1,6 +1,6 @@
 import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
-import RelatedItems from './RelatedItems.jsx'
+import RelatedProduct from './RelatedProduct.jsx'
 import Banner from '../components/Banner.jsx'
 import { VideoPreview } from '../components/FreePreview.jsx'
 import { youtubeId } from '../utils/youtube.js'
@@ -44,7 +44,7 @@ export default function LiveClassTemplate({ item, batchSlug }) {
         (batch?.level || item.level) && { label: 'Level', value: batch?.level || item.level },
       ].filter(Boolean)}
       buy={{ label: !batch || batch.availability === 'full' ? 'Ask about places' : batch.availability === 'waitlist' ? 'Join waiting list' : 'Join Class', enquire: !batch || ['full', 'waitlist'].includes(batch.availability), title: 'Class pricing', includes: item.includes, promise: 'Your Student ID and joining details come to your email.' }}
-      related={<RelatedItems item={item} />}
+      related={<RelatedProduct item={item} batch={batch} />}
     >
       <Sections item={item} batch={batch} />
     </DetailLayout>

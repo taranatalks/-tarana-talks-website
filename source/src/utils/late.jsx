@@ -2,7 +2,9 @@ import { Component, lazy } from 'react'
 
 const KEY = 'tt-press'
 let pressed = ''
-if (typeof document !== 'undefined') document.addEventListener('click', (e) => { pressed = e.target.closest?.('button')?.innerText.trim() || '' }, true)
+// Two buttons can carry the same words, such as Buy eBook here and on the related product. The spoken label names the product.
+const nameOf = (b) => b.getAttribute('aria-label') || b.innerText.trim()
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => { const b = e.target.closest?.('button'); pressed = b ? nameOf(b) : '' }, true)
 
 /**
  * A part of the site that is fetched when it is needed. On a weak connection it is asked for twice.
@@ -24,7 +26,7 @@ export function pressAgain() {
     const last = JSON.parse(sessionStorage.getItem(KEY))
     if (!last?.text || last.path !== location.pathname || Date.now() - last.at > 20000) return
     sessionStorage.setItem(KEY, JSON.stringify({ at: last.at }))
-    const button = [...document.querySelectorAll('main button')].find((b) => b.innerText.trim() === last.text)
+    const button = [...document.querySelectorAll('main button')].find((b) => nameOf(b) === last.text)
     if (button) setTimeout(() => button.click(), 0)
   } catch { /* nothing stored */ }
 }

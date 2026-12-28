@@ -1,20 +1,16 @@
 import { Link } from 'react-router-dom'
 import DetailLayout from './DetailLayout.jsx'
+import RelatedProduct from './RelatedProduct.jsx'
 import { DetailSection } from './sections/parts.jsx'
-import ComboCard from '../components/ComboCard.jsx'
 import ComboCover from '../components/ComboCover.jsx'
 import CoverImage from '../components/CoverImage.jsx'
 import Button from '../components/Button.jsx'
-import SectionHeading from '../components/SectionHeading.jsx'
 import { productTypes } from '../content/model.js'
-import { useContent } from '../content/ContentProvider.jsx'
 import { formatPrice } from '../utils/format.js'
 
 /** The page of one combo offer. Everything about the products comes from the products themselves. */
 export default function ComboTemplate({ item }) {
-  const { combos } = useContent()
   const money = (n) => formatPrice(n, item.currency)
-  const more = combos.filter((c) => c.id !== item.id).slice(0, 3)
   return (
     <DetailLayout
       item={item}
@@ -22,12 +18,7 @@ export default function ComboTemplate({ item }) {
       tags={['Combo offer', `${item.items.length} products`]}
       media={<ComboCover item={item} alt={`${item.title}: ${item.items.map((i) => i.title).join(', ')}`} eager open sizes="(max-width: 900px) 48vw, 330px" />}
       buy={{ label: 'Buy Combo', title: 'Get the combo', includes: item.items.map((i) => i.title), promise: 'One payment. Every link comes in one email.' }}
-      related={more.length > 0 && (
-        <section className="section"><div className="container">
-          <SectionHeading title="More combo offers" action={<Button to="/combos" variant="outline">See all combo offers</Button>} />
-          <div className={`cards cards--${more.length === 1 ? 'one' : more.length === 2 ? 'pair' : 'grid'}`}>{more.map((c) => <ComboCard key={c.id} item={c} />)}</div>
-        </div></section>
-      )}
+      related={<RelatedProduct item={item} />}
     >
       <DetailSection title="Everything in this combo">
         <ol className="combo-list">

@@ -89,6 +89,8 @@ const previewGroup = (collection, video) => {
     { key: 'previewThumbId', label: 'Preview thumbnail', type: 'image', ratio: '16 / 9', when: type('video', 'text', 'link'), best: '1280 x 720 px. Optional: a video uses the product cover when empty' },
   ] }
 }
+/** One product shown near the foot of the page. Chosen here, never automatically. */
+const relatedGroup = { title: 'Related product', side: true, fields: [{ key: 'relatedId', type: 'related' }] }
 /** Kept the same for good, so Meta sees one product even if its page address changes. */
 const metaGroup = { title: 'Meta advertising', side: true, fields: [{ key: 'metaId', label: 'Product ID for Meta', type: 'text', help: 'Sent with every Meta event about this product. Do not change it once your ads run. Leave empty to use the page address.' }] }
 const samples = { title: 'Hidden until you confirm', side: true, when: (r) => r.placeholders?.length > 0, fields: [{ key: 'placeholders', label: 'Example details', type: 'tags', help: 'These were written as examples, so visitors do not see them. Check each one, then remove its label here to show it on the page.' }] }
@@ -115,6 +117,7 @@ export const schemas = {
         { key: 'coverStyle', label: 'How the cover is shown', type: 'select', plain: true, options: [{ value: 'book', label: 'As a 3D book' }, { value: 'flat', label: 'Exactly as uploaded' }] },
         coverFit,
       ] },
+      relatedGroup,
       metaGroup,
       samples,
     ],
@@ -139,6 +142,7 @@ export const schemas = {
         facts, faqs,
       ] },
       { title: 'Course cover', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more') },
+      relatedGroup,
       metaGroup,
       samples,
     ],
@@ -167,6 +171,7 @@ export const schemas = {
         { key: 'showTimer', label: 'Show a countdown to the end', type: 'switch', blank: true, when: (r) => Boolean(r.endsAt) },
       ] },
       { title: 'More about it (optional)', fields: [{ key: 'longDescription', label: 'Longer description', type: 'textarea', rows: 5, help: 'Shown on the combo page. Leave an empty line between paragraphs. Each product already brings its own description.' }] },
+      relatedGroup,
       metaGroup,
     ],
   },
@@ -186,6 +191,7 @@ export const schemas = {
         { ...facts, help: 'Shown with the batch information, such as Where: Online.' }, faqs,
       ] },
       { title: 'Class cover', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more') },
+      relatedGroup,
       metaGroup,
       samples,
     ],
@@ -221,6 +227,7 @@ export const schemas = {
       ] },
       offer,
       { title: 'Batch image', side: true, fields: banner('Banner', 'any horizontal image, 1600 px wide or more. Optional: the class banner is used when empty') },
+      relatedGroup,
       samples,
     ],
   },

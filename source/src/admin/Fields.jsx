@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import DocumentField from './DocumentField.jsx'
 import SamplePdfField from './SamplePdfField.jsx'
 import ImageField from './ImageField.jsx'
+import RelatedField from './RelatedField.jsx'
 import { ComboArt, ComboSum, ProductPicker } from './ComboFields.jsx'
 import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
@@ -124,6 +125,7 @@ export default function Field({ field, record, value, onChange, error, collectio
   if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} banner={field.banner && { record, kind: ['courses', 'combos'].includes(collection) ? 'courses' : 'liveClasses' }} />
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'samplePdf') return <SamplePdfField field={field} value={value} onChange={onChange} error={error} />
+  if (field.type === 'related') return <RelatedField {...{ id, value, onChange, error, record, collection }} />
   if (field.type === 'products') return <ProductPicker field={field} value={value || []} onChange={onChange} error={error} />
   if (field.type === 'comboArt') return <ComboArt productIds={record.productIds} />
   if (field.type === 'comboSum') return <ComboSum record={record} />

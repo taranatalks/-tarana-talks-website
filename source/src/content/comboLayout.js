@@ -57,7 +57,7 @@ export function comboLayout(shapes) {
   if (!n) return []
   const wide = shapes.filter((r) => r >= 1).length
   let spots
-  if (n === 1) spots = [{ x: 50, y: ROOM.y, s: 36 }]
+  if (n === 1) spots = [{ x: 50, y: ROOM.y, s: Math.min(46, ROOM.h * Math.sqrt(shapes[0])) }]
   else if (n === 2) {
     // The second one a little lower and in front. Two wide covers stand on a diagonal, so both stay large.
     const s = wide === 2 ? 36 : 35.5

@@ -133,7 +133,7 @@ const about = (collection, item, price = item.price, currency = item.currency) =
 
 export const metaPage = () => event('PageView')
 export const metaSearch = (text) => event('Search', { search_string: text.slice(0, 100) }, { search: text })
-/** The product page being shown. The checkout opens only from there. */
+/** The product page being shown. Most checkouts open from there. */
 let viewed = null
 export function metaView(collection, item) {
   const prices = (item.batches || []).map((b) => b.price).filter((p) => p != null)
@@ -145,7 +145,7 @@ export function metaView(collection, item) {
 /** Sent with the checkout, so the server can use them when the payment is confirmed. Undefined without permission. */
 export const metaIds = () => (started && allowed() ? { fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.origin + location.pathname, pixel: pixelWorks() } : undefined)
 /** The server sends these two as well, with the same ids. */
-const bought = (item) => (viewed?.id === (item.classId || item.id) ? viewed.data : item.type === 'combos' ? about('combos', item) : {}) // a combo can be bought from its card
+const bought = (item) => (viewed?.id === (item.classId || item.id) ? viewed.data : item.type ? about(item.type, item) : item.parent ? about('liveClasses', item.parent, item.price, item.currency) : {}) // from a card, such as a combo or a related product
 export const metaCheckout = (item, order) => { if (started && allowed()) firePixel('InitiateCheckout', { ...bought(item), value: order.amount / 100, currency: order.currency }, `checkout_${order.order}`) }
 const paid = new Set()
 /** Only for an order the server has confirmed as paid. The server is told, so it never sends a late copy that Meta would count again. */

@@ -35,12 +35,12 @@ export const collections = {
 export const collectionNames = Object.keys(collections)
 export const emptyContent = () => Object.fromEntries(collectionNames.map((n) => [n, []]))
 
-/** Public product types: where they live and what they are called. */
+/** Public product types: where they live and what they are called. `kind` names one in the dashboard, `buy` is the button that opens its checkout. */
 export const productTypes = {
-  ebooks: { base: '/ebooks', noun: 'eBook', plural: 'eBooks' },
-  courses: { base: '/courses', noun: 'course', plural: 'courses' },
-  liveClasses: { base: '/live-classes', noun: 'live class', plural: 'live classes' },
-  combos: { base: '/combos', noun: 'combo offer', plural: 'combo offers' },
+  ebooks: { base: '/ebooks', noun: 'eBook', plural: 'eBooks', kind: 'eBook', buy: 'Buy eBook' },
+  courses: { base: '/courses', noun: 'course', plural: 'courses', kind: 'Course', buy: 'Buy Course' },
+  liveClasses: { base: '/live-classes', noun: 'live class', plural: 'live classes', kind: 'Live Class', buy: 'Join Class' },
+  combos: { base: '/combos', noun: 'combo offer', plural: 'combo offers', kind: 'Bundle', buy: 'Buy Combo' },
 }
 
 export const slugify = (text = '') =>
