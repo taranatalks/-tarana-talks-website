@@ -87,7 +87,7 @@ Full batches and waiting lists send visitors to WhatsApp instead of the checkout
 2. Tick two or more products. Today's prices appear by themselves.
 3. Type the combo price. The saving and the discount appear below it. The price must be lower than the products cost one by one.
 4. Upload a cover, 1600 x 1000 px. Without one, the product covers are shown together.
-5. Dates are optional. Leave them empty to sell from now on, with no end.
+5. A repeating countdown is on by itself, for 1 hour, like on the products. Change its length or switch it off under **Countdown and dates**. Dates are optional: with an end date, the countdown runs to that date instead.
 6. Press **Activate**. It is on sale at once, on the homepage, in the menu and on its own page.
 
 - **Links.** You never enter links for a combo. The email takes each product's own Google Drive link, as it is at that moment. **What buyers receive** shows whether every product has one. A combo with a missing link is not sold.

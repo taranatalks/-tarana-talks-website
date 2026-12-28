@@ -55,8 +55,20 @@ export function priceNow(r, at = now()) {
 }
 /** Rounded down, so the saving is never overstated. */
 export const percentOff = (price, offerPrice) => Math.floor(((price - offerPrice) / price) * 100 + 1e-9)
+/**
+ * The countdown of a combo. With an end date it counts to that date. Without one it repeats, like the offers on
+ * the products, counted from the moment the combo was made. The price does not change when a round ends.
+ */
+export function comboTimer(c, at = now()) {
+  if (c.endsAt) return { until: c.endsAt, timer: c.showTimer !== false, repeats: false }
+  const from = Date.parse(c.startsAt || c.createdAt || new Date(at).toISOString())
+  const hours = Number(c.loopHours ?? 1)
+  if (c.loopTimer === false || !(hours >= 1)) return { until: null, timer: false, repeats: false }
+  const { end } = offerRound({ offerLoop: true, offerStartsAt: new Date(from).toISOString(), offerEndsAt: new Date(from + hours * 36e5).toISOString() }, at)
+  return { until: new Date(end).toISOString(), timer: true, repeats: true }
+}
 /** The next moment an offer starts or ends, so the page can change exactly then. */
-export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => { const { start, end } = offerRound(r, at); return r.offerOn ? [start, end] : [] }).concat((raw.combos || []).flatMap((c) => [c.startsAt, c.endsAt].filter(Boolean).map((t) => Date.parse(t)))).filter((t) => t > at))
+export const nextOfferChange = (raw, at = now()) => Math.min(...[...raw.ebooks, ...raw.courses, ...raw.batches].flatMap((r) => { const { start, end } = offerRound(r, at); return r.offerOn ? [start, end] : [] }).concat((raw.combos || []).flatMap((c) => [c.startsAt, c.endsAt, comboTimer(c, at).until].filter(Boolean).map((t) => Date.parse(t)))).filter((t) => t > at))
 
 /**
  * Details still marked as sample in the dashboard were written as examples, so visitors
@@ -121,7 +133,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
   const everyCombo = live(raw.combos || []).map((c) => {
     const s = comboState(c, goods)
     return { ...c, type: 'combos', ...cover(c.coverId), items: s.items.filter((i) => includeDrafts || i.status === 'published'), price: s.price, originalPrice: s.original, saved: s.saved, problem: s.problem,
-      offer: s.problem && !(s.saved > 0) ? null : { label: 'Combo offer', percent: s.percent, until: c.endsAt || null, timer: Boolean(c.endsAt) && c.showTimer !== false, repeats: false, note: '' } }
+      offer: s.problem && !(s.saved > 0) ? null : { label: 'Combo offer', percent: s.percent, note: '', ...comboTimer(c) } }
   })
   const combos = everyCombo.filter((c) => includeDrafts || !c.problem)
   const combosOff = everyCombo.filter((c) => !includeDrafts && c.problem)

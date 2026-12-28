@@ -55,7 +55,7 @@ export function ContentProvider({ children, initial }) {
 
   // Offers follow the server's clock, and prices change at the exact moment one ends.
   useEffect(() => {
-    if (![...raw.ebooks, ...raw.courses, ...raw.batches].some((r) => r.offerOn && (r.offerStartsAt || r.offerEndsAt)) && !raw.combos?.some((c) => c.startsAt || c.endsAt)) return
+    if (![...raw.ebooks, ...raw.courses, ...raw.batches].some((r) => r.offerOn && (r.offerStartsAt || r.offerEndsAt)) && !raw.combos?.length) return
     let timer
     let on = true
     const wait = () => {

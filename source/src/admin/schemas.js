@@ -158,9 +158,11 @@ export const schemas = {
         { key: 'price', label: 'Combo selling price', type: 'money', min: 1, required: true, width: 'half' },
         { key: 'comboSum', type: 'comboSum' },
       ] },
-      { title: 'Dates (optional)', fields: [
+      { title: 'Countdown and dates', fields: [
+        { key: 'loopTimer', label: 'Repeating countdown', type: 'switch', blank: true, when: (r) => !r.endsAt, help: 'On: customers see “Offer renews in”, like on your products. At zero it starts again with the full time. The price stays the same.' },
+        { key: 'loopHours', label: 'Countdown runs for', type: 'hours', presets: [[1, '1 hour'], [2, '2 hours']], last: [], shown: (r) => r.loopHours ?? 1, when: (r) => !r.endsAt && r.loopTimer !== false },
         { key: 'startsAt', label: 'Offer starts', type: 'datetime', width: 'half', help: 'India time. Leave empty to start as soon as it is active.' },
-        { key: 'endsAt', label: 'Offer ends', type: 'datetime', width: 'half', help: 'India time. Leave empty for no end.' },
+        { key: 'endsAt', label: 'Offer ends', type: 'datetime', width: 'half', help: 'India time. Leave empty for no end. With an end date, the countdown runs to that date instead.' },
         { key: 'showTimer', label: 'Show a countdown to the end', type: 'switch', blank: true, when: (r) => Boolean(r.endsAt) },
       ] },
       { title: 'More about it (optional)', fields: [{ key: 'longDescription', label: 'Longer description', type: 'textarea', rows: 5, help: 'Shown on the combo page. Leave an empty line between paragraphs. Each product already brings its own description.' }] },

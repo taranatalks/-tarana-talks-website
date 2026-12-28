@@ -38,6 +38,7 @@ export function validate(collection, record, content) {
     if (s.items.length < (record.productIds || []).length) errors.productIds = 'One of these products was deleted. Untick it.'
     else if (s.items.length < 2) errors.productIds = 'Choose at least two products.'
     if (!errors.price && !errors.productIds && s.original != null && !(s.saved > 0)) errors.price = `The combo price must be lower than ₹${s.original.toLocaleString('en-IN')}, what the products cost one by one.`
+    if (!record.endsAt && record.loopTimer !== false && !whole(record.loopHours ?? 1, 1)) errors.loopHours = 'Type the hours as a whole number, from 1 to 720.'
     if (record.startsAt && record.endsAt && Date.parse(record.endsAt) <= Date.parse(record.startsAt)) errors.endsAt = 'The end must be after the start.'
   }
   if (collection === 'pages') {
