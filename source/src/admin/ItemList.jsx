@@ -12,6 +12,7 @@ import { usage } from '../content/model.js'
 import { comboState } from '../content/combos.js'
 import { comboGoods } from './comboGoods.js'
 import { asset } from '../utils/links.js'
+import ComboCover from '../components/ComboCover.jsx'
 
 const PAGE = 25
 
@@ -138,7 +139,7 @@ function List({ collection }) {
           return (
             <li key={r.id} className="item">
               <div className="item__row">
-                {schema.ratio && <Thumb media={media.get(r.coverId || r.photoId || (r.productIds && comboState(r, comboGoods(content)).items[0]?.coverId))} ratio={schema.ratio} />}
+                {collection === 'combos' ? <span className="thumb thumb--combo">{view?.items.length > 0 && <ComboCover item={view} sizes="60px" />}</span> : schema.ratio && <Thumb media={media.get(r.coverId || r.photoId)} ratio={schema.ratio} />}
                 <div className="item__name">
                   <Link to={edit}>{nameOf(collection, r)}</Link>
                   {collection === 'combos' ? <ComboLine combo={r} gap={gaps[r.id]} /> : <span>{schema.publishable ? [view?.category || 'No category', r.classType, r.level, view?.person?.name].filter(Boolean).join(', ') : collection === 'instructors' ? [r.role, plural(used, 'item')].filter(Boolean).join(', ') : `Used by ${plural(used, 'item')}`}</span>}

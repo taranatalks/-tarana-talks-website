@@ -86,7 +86,7 @@ Full batches and waiting lists send visitors to WhatsApp instead of the checkout
 1. Press **Create New Combo Offer** and type the name and a short description.
 2. Tick two or more products. Today's prices appear by themselves.
 3. Type the combo price. The saving and the discount appear below it. The price must be lower than the products cost one by one.
-4. Upload a cover, 1600 x 1000 px. Without one, the product covers are shown together.
+4. The combo picture makes itself from the covers of the products, as floating 3D books and screens. There is nothing to upload. A new cover on a product changes the picture too. A product without a cover shows its name.
 5. A repeating countdown is on by itself, for 1 hour, like on the products. Change its length or switch it off under **Countdown and dates**. Dates are optional: with an end date, the countdown runs to that date instead.
 6. Press **Activate**. It is on sale at once, on the homepage, in the menu and on its own page.
 

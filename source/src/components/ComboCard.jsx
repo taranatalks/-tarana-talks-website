@@ -11,12 +11,11 @@ export default function ComboCard({ item }) {
     <article className="card card--combo">
       <Link to={to} className="card__media" tabIndex={-1} aria-hidden="true">
         <ComboCover item={item} />
-        <span className="card__flag">{item.items.length} products together</span>
       </Link>
       <div className="card__body">
         <h3><Link to={to}>{item.title}</Link></h3>
         {item.description && <p className="card__text">{item.description}</p>}
-        <p className="combo-includes__title">Includes</p>
+        <p className="combo-includes__title">Includes {item.items.length} products</p>
         <ul className="combo-includes">{item.items.map((i) => <li key={i.id}><Check size={17} strokeWidth={2.5} aria-hidden="true" />{i.title}</li>)}</ul>
         <div className="card__foot">
           <Price item={item} />

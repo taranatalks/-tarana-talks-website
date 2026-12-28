@@ -24,7 +24,7 @@ export function pagesFor(content) {
   const pages = { ...fixedPages }
   if (content.combos?.length) pages['/combos'] = { title: 'Combo offers', description: 'Music eBooks and courses put together for one lower price. One payment, and every link comes in one email.' }
   const add = (base, list) => list.forEach((i) => {
-    pages[`${base}/${i.slug}`] = { title: i.title, description: i.description || site.description, image: i.image }
+    pages[`${base}/${i.slug}`] = { title: i.title, description: i.description || site.description, image: i.image || i.items?.find((p) => p.image)?.image }
   })
   add('/ebooks', content.ebooks)
   add('/courses', content.courses)

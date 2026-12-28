@@ -60,7 +60,6 @@ export function suggestions(collection, r, content) {
   if (collection === 'combos') {
     const { problem } = comboState(r, comboGoods(content))
     if (problem && r.status === 'published') list.push(`Not on sale: ${problem.replace(/\.$/, '')}`)
-    if (!r.coverId) list.push('Add a cover image')
     if (!r.description) list.push('Add a short description')
     return list
   }

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import CoverImage from './CoverImage.jsx'
 import { useLive } from '../hooks/useMotion.js'
 
-const Mote = ({ n }) => (
+export const Mote = ({ n }) => (
   <svg className={`stage3d__mote stage3d__mote--${n}`} viewBox="0 0 20 28" aria-hidden="true">
     <path d={n === 2 ? 'M6 24a4 3 0 1 1 1.4-2.3V4l9-2v17a4 3 0 1 1-1.4-2.3V6.4L7.4 8' : 'M7 24a4.4 3.3 0 1 1 1.6-2.6V2c1 4 6.6 4.600 5.600 11C13.600 9.800 10.800 9 8.600 8.600'} />
   </svg>

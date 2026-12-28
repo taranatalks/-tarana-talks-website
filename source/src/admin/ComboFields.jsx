@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Mail } from 'lucide-react'
 import Button from '../components/Button.jsx'
@@ -6,6 +6,8 @@ import { useAdmin } from './AdminContext.jsx'
 import { schemas } from './schemas.js'
 import { comboGoods } from './comboGoods.js'
 import { comboState, comboTypes } from '../content/combos.js'
+import ComboCover from '../components/ComboCover.jsx'
+import { resolveContent } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
 import { asset } from '../utils/links.js'
 
@@ -13,6 +15,27 @@ import { asset } from '../utils/links.js'
 const EmailPreview = lazy(() => import('./Fulfilment.jsx').then((m) => ({ default: m.EmailPreview })))
 
 const priceOf = (p) => (p.price == null ? 'No price' : formatPrice(p.price, p.currency))
+
+/** The products as the website draws them, in the order chosen. */
+export function useComboItems(productIds = []) {
+  const { content } = useAdmin()
+  const all = useMemo(() => { const r = resolveContent(content, { includeDrafts: true }); return new Map([...r.ebooks, ...r.courses].map((p) => [p.id, p])) }, [content])
+  return productIds.map((id) => all.get(id)).filter(Boolean)
+}
+
+/** The picture customers will see. It is drawn again with every tick, by the same code as on the website. */
+export function ComboArt({ productIds }) {
+  const items = useComboItems(productIds)
+  return (
+    <div className="combo-art">
+      <p className="field__label">Combo picture</p>
+      {items.length ? <ComboCover item={{ items }} alt={`Preview: ${items.map((i) => i.title).join(', ')}`} eager />
+        : <div className="combo-art__empty">Tick the products below. Their covers appear here as floating 3D books and screens.</div>}
+      <p className="field__help">Made by itself from the covers of the products. There is nothing to upload. If you change a cover on a product, this picture changes too.</p>
+      {items.some((i) => !i.image) && <p className="field__error">{items.filter((i) => !i.image).map((i) => i.title).join(', ')} has no cover yet, so its name is shown instead.</p>}
+    </div>
+  )
+}
 
 /** Tick any number of products. The ticked ones can be put in the order customers see. */
 export function ProductPicker({ field, value = [], onChange, error }) {

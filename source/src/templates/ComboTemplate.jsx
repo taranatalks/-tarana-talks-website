@@ -4,7 +4,6 @@ import { DetailSection } from './sections/parts.jsx'
 import ComboCard from '../components/ComboCard.jsx'
 import ComboCover from '../components/ComboCover.jsx'
 import CoverImage from '../components/CoverImage.jsx'
-import Banner from '../components/Banner.jsx'
 import Button from '../components/Button.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { productTypes } from '../content/model.js'
@@ -21,7 +20,7 @@ export default function ComboTemplate({ item }) {
       item={item}
       parent={{ to: '/combos', label: 'Combo Offers' }}
       tags={['Combo offer', `${item.items.length} products`]}
-      media={<div className="frame">{item.image ? <Banner item={item} kind="courses" alt={item.title} ratio={16 / 10} /> : <ComboCover item={item} alt={`Covers of ${item.items.map((i) => i.title).join(', ')}`} eager />}</div>}
+      media={<ComboCover item={item} alt={`${item.title}: ${item.items.map((i) => i.title).join(', ')}`} eager open sizes="(max-width: 900px) 48vw, 330px" />}
       buy={{ label: 'Buy Combo', title: 'Get the combo', includes: item.items.map((i) => i.title), promise: 'One payment. Every link comes in one email.' }}
       related={more.length > 0 && (
         <section className="section"><div className="container">

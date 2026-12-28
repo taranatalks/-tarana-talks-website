@@ -287,3 +287,9 @@
 .combo-links svg { color: #22633a; } .combo-links svg.is-bad { color: #9a2f2f; }
 .item__name .combo-off { color: #9a2f2f; font-weight: 500; }
 .txn-items { display: block; color: var(--muted); }
+
+.combo-art { margin-bottom: 6px; }
+.combo-art .c3 { max-width: 520px; border-radius: 6px 6px 24px 6px; }
+.combo-art__empty { display: grid; place-items: center; max-width: 520px; aspect-ratio: 16 / 7; padding: 20px; text-align: center; color: var(--muted); border: 1px dashed #b9add0; border-radius: 6px 6px 24px 6px; background: var(--secondary); }
+.combo-art .field__label, .combo-art .c3, .combo-art__empty { margin-bottom: 8px; }
+.thumb--combo { background: none; } .thumb--combo .c3 { border-radius: 3px; }

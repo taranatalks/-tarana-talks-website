@@ -132,7 +132,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
   const goods = byId([...raw.ebooks.map(common('ebooks')), ...raw.courses.map(common('courses'))].map((r) => ({ ...r, ...priceNow(r) })))
   const everyCombo = live(raw.combos || []).map((c) => {
     const s = comboState(c, goods)
-    return { ...c, type: 'combos', ...cover(c.coverId), items: s.items.filter((i) => includeDrafts || i.status === 'published'), price: s.price, originalPrice: s.original, saved: s.saved, problem: s.problem,
+    return { ...c, type: 'combos', image: '', items: s.items.filter((i) => includeDrafts || i.status === 'published'), price: s.price, originalPrice: s.original, saved: s.saved, problem: s.problem,
       offer: s.problem && !(s.saved > 0) ? null : { label: 'Combo offer', percent: s.percent, note: '', ...comboTimer(c) } }
   })
   const combos = everyCombo.filter((c) => includeDrafts || !c.problem)

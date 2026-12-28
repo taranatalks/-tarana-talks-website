@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import DocumentField from './DocumentField.jsx'
 import SamplePdfField from './SamplePdfField.jsx'
 import ImageField from './ImageField.jsx'
-import { ComboSum, ProductPicker } from './ComboFields.jsx'
+import { ComboArt, ComboSum, ProductPicker } from './ComboFields.jsx'
 import { percentOff, offerRound, priceNow } from '../content/resolve.js'
 import { formatPrice } from '../utils/format.js'
 import { useAdmin } from './AdminContext.jsx'
@@ -125,6 +125,7 @@ export default function Field({ field, record, value, onChange, error, collectio
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'samplePdf') return <SamplePdfField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'products') return <ProductPicker field={field} value={value || []} onChange={onChange} error={error} />
+  if (field.type === 'comboArt') return <ComboArt productIds={record.productIds} />
   if (field.type === 'comboSum') return <ComboSum record={record} />
   if (field.type === 'offerState') return <OfferState {...{ record, collection, onChange }} />
   if (field.type === 'list') return <ListField field={field} value={value || []} onChange={onChange} />

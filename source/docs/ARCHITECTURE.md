@@ -61,7 +61,7 @@ A section with no content leaves itself out, so older products keep working.
 
 ## Combo offers
 
-A combo (`combos`) stores product ids and a price, nothing about the products. `src/content/combos.js` works out the saving and whether it can be sold; the server does the same at checkout. A purchase is one order, with a fixed copy of its products in `order_items`.
+A combo (`combos`) stores product ids and a price, nothing about the products. `src/content/combos.js` works out the saving and whether it can be sold; the server does the same at checkout. A purchase is one order, with a fixed copy of its products in `order_items`. Its picture is drawn in the browser from the products' covers: `src/content/comboLayout.js` decides where each one stands, `src/components/ComboCover.jsx` draws it. No image is stored.
 
 ## Product pages
 
