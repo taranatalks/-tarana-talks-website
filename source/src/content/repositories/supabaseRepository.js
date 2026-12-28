@@ -8,6 +8,7 @@ import { collections, collectionNames, emptyContent, newId } from '../model.js'
 import { fromRow, toRow } from './rows.js'
 import { supabaseUrl, supabaseKey } from './config.js'
 import { session } from './session.js'
+import { asset } from '../../utils/links.js'
 
 /** Every request carries the token of the open sign-in. See session.js. */
 export const client = createClient(supabaseUrl, supabaseKey, { accessToken: session.token })
@@ -56,17 +57,18 @@ export const supabaseRepository = {
     if (!rows.length) throw new Error('Nothing was deleted. The item may already be gone, or your session has ended.')
   },
 
-  async uploadImage({ optimised, original, name, alt, width, height }) {
+  /** `sourcePath`: the original is stored already, because this is the same photo positioned again. */
+  async uploadImage({ optimised, original, sourcePath, name, alt, width, height }) {
     const id = newId()
     const path = `${id}.${extension[optimised.type]}`
-    const originalPath = `${id}.${extension[original.type]}`
+    const originalPath = sourcePath || `${id}.${extension[original.type]}`
     const files = client.storage
-    check(await files.from('originals').upload(originalPath, original, { contentType: original.type }))
+    if (!sourcePath) check(await files.from('originals').upload(originalPath, original, { contentType: original.type }))
     try {
       check(await files.from('media').upload(path, optimised, { contentType: optimised.type, cacheControl: '31536000' }))
       return await supabaseRepository.save('media', { id, path, originalPath, name, alt, width, height })
     } catch (error) {
-      await Promise.allSettled([files.from('media').remove([path]), files.from('originals').remove([originalPath])])
+      await Promise.allSettled([files.from('media').remove([path]), !sourcePath && files.from('originals').remove([originalPath])])
       throw error
     }
   },
@@ -82,6 +84,19 @@ export const supabaseRepository = {
   async removeImage(media) {
     await supabaseRepository.remove('media', media.id)
     if (media.path) await client.storage.from('media').remove([media.path])
-    if (media.originalPath) await client.storage.from('originals').remove([media.originalPath])
+    // Two positions of one photo share its original, so that goes only with the last of them.
+    if (!media.originalPath) return
+    const others = check(await client.from('media').select('id').eq('original_path', media.originalPath).limit(1))
+    if (!others.length) await client.storage.from('originals').remove([media.originalPath])
+  },
+
+  /** The untouched upload. `cropped`: the website version is only a part of it, so it cannot stand in. */
+  async loadOriginal(media, cropped) {
+    const { data } = media.originalPath ? await client.storage.from('originals').download(media.originalPath) : {}
+    if (data?.size) return data
+    if (cropped) throw new Error('The original photo could not be loaded. Check your connection and try again, or press Replace.')
+    const res = await fetch(asset(media.url)).catch(() => null)
+    if (!res?.ok) throw new Error('The photo could not be loaded. Check your connection and try again.')
+    return res.blob()
   },
 }

@@ -45,7 +45,12 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
     const storeImages = async (record, alt) => {
       const store = async (v) => (v?.pending ? (await repository.uploadImage({ ...v, alt })).id : v)
       const out = { ...record }
-      for (const key of ['coverId', 'photoId', 'markId', 'previewThumbId']) if (key in out) out[key] = await store(out[key])
+      for (const key of ['coverId', 'photoId', 'markId', 'previewThumbId']) if (key in out) {
+        const crop = out[key]?.pending && out[key].crop
+        out[key] = await store(out[key])
+        // How a photo was positioned is kept beside it, tied to that very picture.
+        if (crop) out[key.replace(/Id$/, 'Crop')] = { ...crop, image: out[key] }
+      }
       if (out.previewPages) {
         const pages = []
         for (const p of out.previewPages) pages.push({ ...p, imageId: await store(p.imageId) })

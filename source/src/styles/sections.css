@@ -104,7 +104,11 @@
 .founder-hero__role { margin-top: 10px; font-size: var(--text-lead); font-weight: 500; color: var(--primary); }
 .founder-hero__line { margin-top: 20px; max-width: 20em; font-size: clamp(1.25rem, 4.600vw, 1.75rem); line-height: 1.35; letter-spacing: -0.02em; color: var(--muted); }
 .founder-hero__media { display: grid; justify-items: center; }
-.founder-hero__media img { width: min(100%, 560px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px 8px 96px 8px; margin-bottom: -40px; position: relative; z-index: 1; box-shadow: var(--shadow-lg); }
+.founder-photo { width: min(100%, 560px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 8px 8px 96px 8px; margin-bottom: -40px; position: relative; z-index: 1; box-shadow: var(--shadow-lg); }
+.founder-photo > :is(img, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.founder-photo--square { aspect-ratio: 1; }
+.founder-photo--landscape { aspect-ratio: 16 / 9; border-radius: 8px 8px 56px 8px; }
+.founder-photo--circle { aspect-ratio: 1; width: min(86%, 440px); border-radius: 50%; margin-bottom: 48px; }
 .founder-hero__media .founder-hero__art { width: 38%; max-width: 230px; aspect-ratio: auto; border-radius: 0; box-shadow: none; margin: 0 0 32px; }
 .founder-hero:not(.founder-hero--plain) + .section { padding-top: calc(var(--section) + 24px); }
 .founder-intro__text { max-width: 25em; font-size: clamp(1.375rem, 5vw, 2.125rem); line-height: 1.38; letter-spacing: -0.022em; color: var(--primary); display: grid; gap: 0.7em; }

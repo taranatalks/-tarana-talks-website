@@ -14,6 +14,8 @@ export default function FounderPage() {
   const { pages, status } = useContent()
   const f = pages?.founder
   if (!f) return status === 'loading' ? <div className="container page-status" role="status">Loading</div> : <NotFoundPage />
+  // The shape chosen in the photo editor. A photo without one keeps the upright frame.
+  const shape = f.photoCrop?.image === f.photoId ? f.photoCrop.format : 'portrait'
   return (
     <>
       <section className={`founder-hero ${f.photo ? '' : 'founder-hero--plain'}`}>
@@ -25,7 +27,7 @@ export default function FounderPage() {
           </div>
           <div className="founder-hero__media">
             {f.photo
-              ? <img {...pic(f.photo, '(max-width: 900px) 92vw, 520px')} fetchPriority="high" alt={f.title} />
+              ? <div className={`founder-photo founder-photo--${shape}`}><img {...pic(f.photo, '(max-width: 900px) 92vw, 520px')} fetchPriority="high" alt={f.title} /></div>
               : <img className="founder-hero__art" src={asset('/assets/scene/v2-note.webp')} alt="" />}
           </div>
         </div>

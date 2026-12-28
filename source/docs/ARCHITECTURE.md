@@ -67,6 +67,10 @@ A combo (`combos`) stores product ids and a price, nothing about the products. `
 
 `relatedId` on a product holds one product id, saved in its `details`. `src/content/related.js` lists what can be bought, across every type in `productTypes`, and finds the chosen one. `src/templates/RelatedProduct.jsx` draws it. A new product type needs only its entry in `productTypes`, with `kind` and `buy`.
 
+## Photos of people
+
+An image field with `person` in `schemas.js` opens `src/admin/PhotoEditor.jsx`. The maths and drawing are in `src/admin/crop.js`, shared by the editor, its previews and the saved file. Each adjustment makes a new `media` row that points to the same original, and `photoCrop` beside the photo holds the position and the id of the picture it belongs to.
+
 ## Product pages
 
 - `templates/DetailLayout.jsx` holds the order every product shares: title, video or cover, price, facts, sections, reviews, questions, the related product.

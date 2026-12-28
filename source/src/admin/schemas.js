@@ -7,6 +7,7 @@
  * Field types: text, textarea, number, money, url, youtube, slug, date, time, select, relation,
  * days, checks, switch, range (a slider), hours (buttons and a number), document (a PDF), image, list (lines of text), rows (repeating groups of `fields`),
  * tags (removable labels).
+ * An image with `person` opens the photo editor. `allowed`: the shapes for that place, the usual one first. `now`: how the website shows a photo without settings.
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
 import { previewDefault, previewTypeOf } from '../content/preview.js'
@@ -243,7 +244,7 @@ export const schemas = {
         { key: 'bio', label: 'Full biography', type: 'textarea', rows: 6, help: 'Leave an empty line between paragraphs.' },
         { key: 'approach', label: 'Approach to teaching', type: 'list', item: 'point' },
       ] },
-      { title: 'Profile photo', side: true, fields: [{ key: 'photoId', label: 'Photo', type: 'image', ratio: '1 / 1', best: '800 x 800 px, square' }] },
+      { title: 'Profile photo', side: true, fields: [{ key: 'photoId', label: 'Photo', type: 'image', ratio: '1 / 1', person: { allowed: ['circle'], place: 'instructor', now: 'circle' }, best: '800 px or larger, any shape' }] },
       samples,
     ],
   },
@@ -271,7 +272,7 @@ export const schemas = {
         { key: 'philosophy', label: 'Beliefs', type: 'rows', item: 'belief', fields: titled },
         { key: 'closing', label: 'Closing message', type: 'textarea', rows: 4 },
       ] },
-      { title: 'Your photograph', side: true, when: is('founder'), fields: [{ key: 'photoId', label: 'Photograph', type: 'image', ratio: '4 / 5', best: '1200 x 1500 px, upright' }] },
+      { title: 'Your photograph', side: true, when: is('founder'), fields: [{ key: 'photoId', label: 'Photograph', type: 'image', ratio: '4 / 5', person: { allowed: ['circle', 'square', 'portrait', 'landscape'], place: 'founder', now: 'portrait' }, best: '1200 px or larger, any shape' }] },
 
       { title: 'Achievement', when: is('achievement'), fields: [
         { key: 'on', label: 'Show this section on the homepage', type: 'switch', blank: true },
@@ -331,7 +332,7 @@ export const schemas = {
         { key: 'sourceUrl', label: 'Link to the source', type: 'url' },
       ] },
       { title: 'Photograph', side: true, when: is('tribute'), fields: [
-        { key: 'photoId', label: 'Photograph', type: 'image', ratio: '4 / 5', best: '1500 px or larger. It is shown in black and white' },
+        { key: 'photoId', label: 'Photograph', type: 'image', ratio: '4 / 5', person: { allowed: ['portrait', 'square', 'landscape'], place: 'tribute', now: 'square' }, best: '1500 px or larger. It is shown in black and white' },
         { key: 'photoCredit', label: 'Photographer or licence', type: 'text', help: 'Use only a photograph you have permission to publish.' },
       ] },
     ],

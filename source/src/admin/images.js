@@ -8,10 +8,14 @@ const LONGEST = 1800
 
 export const accept = TYPES.join(',')
 
-export async function prepareImage(file) {
+export const cleanName = (name) => (name || '').replace(/[^\p{L}\p{N}. _-]+/gu, '').slice(0, 120) || 'image'
+export function checkFile(file) {
   if (!TYPES.includes(file.type)) throw new Error('Choose a JPG, PNG or WebP image.')
   if (file.size > MAX_MB * 1024 * 1024) throw new Error(`This image is larger than ${MAX_MB} MB. Choose a smaller one.`)
+}
 
+export async function prepareImage(file) {
+  checkFile(file)
   const source = URL.createObjectURL(file)
   try {
     const img = new Image()
@@ -31,7 +35,7 @@ export async function prepareImage(file) {
     if (!optimised || (scale === 1 && optimised.size >= file.size)) optimised = file
     return {
       pending: true, optimised, original: file, width, height,
-      name: file.name.replace(/[^\p{L}\p{N}. _-]+/gu, '').slice(0, 120) || 'image',
+      name: cleanName(file.name),
       previewUrl: URL.createObjectURL(optimised),
     }
   } finally {

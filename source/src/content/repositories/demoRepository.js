@@ -6,6 +6,7 @@
  */
 import seed from '../seed.json'
 import { emptyContent, newId } from '../model.js'
+import { asset } from '../../utils/links.js'
 
 const DB = 'tarana-talks-demo'
 const memory = { state: new Map(), files: new Map() }
@@ -92,6 +93,10 @@ export const demoRepository = {
       await del('files', id)
       throw error
     }
+  },
+
+  async loadOriginal(media) {
+    return (await get('files', media.id))?.original || (await fetch(asset(media.url))).blob()
   },
 
   async removeImage(media) {

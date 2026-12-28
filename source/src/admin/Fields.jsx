@@ -122,7 +122,7 @@ export default function Field({ field, record, value, onChange, error, collectio
   const describedBy = [error && `${id}-e`, field.help && `${id}-h`].filter(Boolean).join(' ') || undefined
   const base = { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy, 'data-field': field.key }
 
-  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} banner={field.banner && { record, kind: ['courses', 'combos'].includes(collection) ? 'courses' : 'liveClasses' }} />
+  if (field.type === 'image') return <ImageField label={field.label} value={value} onChange={onChange} ratio={field.ratio} best={field.best} fit={field.fit || record.coverFit || 'cover'} person={field.person && { ...field.person, record, crop: record[`${field.key.replace(/Id$/, '')}Crop`] }} banner={field.banner && { record, kind: ['courses', 'combos'].includes(collection) ? 'courses' : 'liveClasses' }} />
   if (field.type === 'document') return <DocumentField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'samplePdf') return <SamplePdfField field={field} value={value} onChange={onChange} error={error} />
   if (field.type === 'related') return <RelatedField {...{ id, value, onChange, error, record, collection }} />

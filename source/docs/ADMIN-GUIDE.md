@@ -144,6 +144,17 @@ Some chapter lists, preview pages, timings and the instructor biography were wri
 - Choose Preview email to see exactly what the customer gets.
 - To send an email again, open CRM & Analytics, then Transactions or Students.
 
+## Photos of people
+
+Choosing a photo under **Instructors**, or on the founder and tribute pages, opens the photo editor.
+
+1. Drag the photo until the face fills the dotted oval. Pinch, scroll or use the slider to zoom.
+2. Turn or straighten it if needed. **Reset** goes back to the start.
+3. Look at **How it will look**, which uses the website's own frames.
+4. Press **Use this photo**, then **Save**. Until you save, the website keeps the old photo.
+
+**Adjust photo** opens the original again, at the position you saved. The original is never changed, so quality is not lost. Instructor and author photos are always circles, because the website shows them that way. The founder photo can be a circle, square, portrait or landscape, and the founder page follows your choice. If two pages use one photo, adjusting it on one does not change the other.
+
 ## Images
 
 JPG, PNG or WebP, up to 15 MB. A smaller copy is made for the website and your original is kept.

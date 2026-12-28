@@ -200,8 +200,8 @@
 .portrait::after { content: ''; position: absolute; inset: 11%; border: 1px solid rgb(255 255 255 / 0.45); border-radius: 50%; }
 .portrait::before { content: ''; position: absolute; width: 9%; aspect-ratio: 1; border-radius: 50%; background: var(--accent); left: 14.5%; top: 18.5%; z-index: 1; }
 .portrait span { font-size: 2.25rem; font-weight: 300; letter-spacing: -0.02em; color: #fff; }
-.portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.portrait:has(img)::before, .portrait:has(img)::after { display: none; }
+.portrait :is(img, canvas) { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.portrait:has(img, canvas)::before, .portrait:has(img, canvas)::after { display: none; }
 .portrait--lg { width: clamp(200px, 28vw, 360px); }
 .portrait--lg span { font-size: clamp(4rem, 8vw, 6.5rem); font-weight: 200; }
 .instructor-card { display: flex; gap: 28px; align-items: flex-start; }
