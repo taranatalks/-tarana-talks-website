@@ -19,9 +19,14 @@ const links = [
 ]
 
 export default function Shell() {
-  const { mode, user, signOut, notice, closeNotice, status, reload } = useAdmin()
+  const { mode, user, signOut, notify, notice, closeNotice, status, reload } = useAdmin()
   const [open, setOpen] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const { pathname } = useLocation()
+  const logOut = async () => {
+    setLeaving(true)
+    try { await signOut() } catch (error) { setLeaving(false); notify(`You are still signed in. ${error.message}`, 'error') }
+  }
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
 
   return (
@@ -29,6 +34,7 @@ export default function Shell() {
       <aside className="side">
         <div className="side__top">
           <Link to="/admin" aria-label="Dashboard overview"><Logo tone="white" height={38} /></Link>
+          {mode !== 'demo' && <button type="button" className="side__logout" onClick={logOut} disabled={leaving}><LogOut size={18} aria-hidden="true" />Logout</button>}
           <button type="button" className="icon-btn side__toggle" aria-expanded={open} aria-controls="admin-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
         </div>
         <div className="side__menu" id="admin-menu">
@@ -37,12 +43,17 @@ export default function Shell() {
           </nav>
           <ul className="side__end">
             <li><Link to="/"><ExternalLink size={19} aria-hidden="true" />View website</Link></li>
-            <li><button type="button" onClick={signOut}><LogOut size={19} aria-hidden="true" />{mode === 'demo' ? 'Leave demo' : 'Log out'}</button></li>
-            {user && <li className="side__user">{user.email}</li>}
+            {mode === 'demo' && <li><button type="button" onClick={signOut}><LogOut size={19} aria-hidden="true" />Leave demo</button></li>}
           </ul>
         </div>
       </aside>
       <main className="admin-main" id="main">
+        {user && (
+          <div className="account">
+            <p><strong>{user.email}</strong> <span>{user.permanent ? 'Stays signed in on this device until you log out' : 'Signed in for this visit only'}</span></p>
+            <button type="button" className="btn btn--outline btn--sm" onClick={logOut} disabled={leaving}><LogOut size={17} aria-hidden="true" />{leaving ? 'Logging out' : 'Logout'}</button>
+          </div>
+        )}
         {mode === 'demo' && <p className="demo-note"><strong>Demo mode.</strong> Changes are saved in this browser only. Visitors will not see them.</p>}
         {status === 'loading' && <p role="status" className="loading">Loading your catalogue</p>}
         {status === 'error' && <div className="panel" role="alert"><h2>Your catalogue could not be loaded</h2><p>Check your connection, then try again.</p><Button onClick={reload}>Try again</Button></div>}

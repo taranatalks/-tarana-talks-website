@@ -25,6 +25,7 @@ To change your password later, use Authentication > Users in Supabase. To remove
 
 ## What keeps it secure
 
+- How sign-in, the PIN and Logout work is in `docs/SIGN-IN.md`. Set it up after the steps above, or nobody can sign in.
 - Your password is checked by Supabase. It is not in the website's code or settings.
 - The publishable key is visible in the browser by design. It only identifies the project.
 - Database rules decide access. Visitors can read published items only. Every change requires an account listed in `admins`, which nobody can edit through the website.

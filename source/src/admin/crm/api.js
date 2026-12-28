@@ -1,4 +1,4 @@
-import { client, explain } from '../../content/repositories/supabaseRepository.js'
+import { client, explain, session } from '../../content/repositories/supabaseRepository.js'
 import { supabaseUrl } from '../../content/repositories/config.js'
 
 const check = ({ data, error }) => {
@@ -42,8 +42,8 @@ export const crm = {
   retryMeta: (id) => rpc('crm_meta_retry', { p_id: id || null }),
   /** Asks the server to talk to Meta. The token itself never comes to the browser. */
   testMeta: async (target) => {
-    const { data } = await client.auth.getSession()
-    const res = await fetch(`${supabaseUrl}/functions/v1/shop/meta-test`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token}` }, body: JSON.stringify({ target }) })
+    const token = await session.token()
+    const res = await fetch(`${supabaseUrl}/functions/v1/shop/meta-test`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ target }) })
     const answer = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(answer.error || 'The test could not run. Try again in a moment.')
     return answer

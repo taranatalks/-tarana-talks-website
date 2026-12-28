@@ -14,8 +14,11 @@ export const store = {
   set(key, value) { memory[key] = value; try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private window */ } },
 }
 
-/** The owner's own visits are not counted, except while testing. */
-export const isStaff = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) && !testCode() } catch { return false } }
+/** The owner's own visits are not counted, except while testing. The mark is only a time: it opens nothing. */
+export const isStaff = () => store.get('tt-staff') > Date.now() && !testCode()
+export const markStaff = (until) => store.set('tt-staff', until)
+// Sign-ins of the old kind were kept here. They no longer open anything.
+try { Object.keys(localStorage).filter((k) => /^sb-.*-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k)) } catch { /* no storage */ }
 
 /** A random number for this browser. It says nothing about who the person is. */
 export function visitor() {

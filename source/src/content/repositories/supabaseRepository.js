@@ -7,8 +7,11 @@ import { createClient } from '@supabase/supabase-js'
 import { collections, collectionNames, emptyContent, newId } from '../model.js'
 import { fromRow, toRow } from './rows.js'
 import { supabaseUrl, supabaseKey } from './config.js'
+import { session } from './session.js'
 
-export const client = createClient(supabaseUrl, supabaseKey)
+/** Every request carries the token of the open sign-in. See session.js. */
+export const client = createClient(supabaseUrl, supabaseKey, { accessToken: session.token })
+export { session }
 const PAGE = 1000
 const extension = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }
 
@@ -19,6 +22,7 @@ export function explain(error) {
   if (error.code === '23505') return 'That URL slug is already used. Choose a different one.'
   if (error.code === '23503') return 'Something else still uses this item, so it was not deleted.'
   if (error.code === '42501' || /row-level security/i.test(text)) return 'Your account is not allowed to make this change. Sign in again.'
+  if (/session has ended/.test(text)) return 'Your session has ended. Sign in again.'
   if (/fetch|network/i.test(text)) return 'The server could not be reached. Check your connection and try again.'
   return text || 'The change was not saved. Try again.'
 }
@@ -79,36 +83,5 @@ export const supabaseRepository = {
     await supabaseRepository.remove('media', media.id)
     if (media.path) await client.storage.from('media').remove([media.path])
     if (media.originalPath) await client.storage.from('originals').remove([media.originalPath])
-  },
-}
-
-/** Sign-in through Supabase Auth. Passwords are checked by the server, never here. */
-export const supabaseAuth = {
-  async getUser() {
-    const { data } = await client.auth.getSession()
-    if (!data.session) return null
-    const { data: isAdmin, error } = await client.rpc('is_admin')
-    if (error) throw new Error(explain(error))
-    return isAdmin ? { email: data.session.user.email } : null
-  },
-  async signIn(email, password) {
-    const { error } = await client.auth.signInWithPassword({ email, password })
-    if (error) {
-      if (error.status === 429) throw new Error('Too many attempts. Wait a few minutes, then try again.')
-      if (error.status === 400) throw new Error('That email and password do not match. Check both and try again.')
-      throw new Error(explain(error))
-    }
-    const user = await supabaseAuth.getUser()
-    if (!user) {
-      await client.auth.signOut()
-      // Same wording as a wrong password, so outsiders learn nothing about accounts.
-      throw new Error('That email and password do not match. Check both and try again.')
-    }
-    return user
-  },
-  signOut: () => client.auth.signOut(),
-  onSignedOut(callback) {
-    const { data } = client.auth.onAuthStateChange((event) => event === 'SIGNED_OUT' && callback())
-    return () => data.subscription.unsubscribe()
   },
 }

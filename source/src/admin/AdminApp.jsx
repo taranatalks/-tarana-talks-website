@@ -1,6 +1,6 @@
 import { late } from '../utils/late.jsx'
 import { Suspense, useCallback, useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { mode } from '../content/repositories/config.js'
 import { AdminProvider } from './AdminContext.jsx'
 import SignIn from './SignIn.jsx'
@@ -27,7 +27,6 @@ const loadDemo = () => import('../content/repositories/demoRepository.js')
  */
 export default function AdminApp() {
   const [session, setSession] = useState({ status: mode === 'backend' ? 'checking' : 'signed-out' })
-  const navigate = useNavigate()
 
   useEffect(() => {
     document.title = 'Dashboard | Tarana Talks'
@@ -40,18 +39,27 @@ export default function AdminApp() {
     if (mode !== 'backend') return
     let stop = () => {}
     let active = true
-    loadBackend().then(async ({ supabaseAuth, supabaseRepository }) => {
+    loadBackend().then(async ({ session: login, supabaseRepository }) => {
       if (!active) return
-      stop = supabaseAuth.onSignedOut(() => setSession({ status: 'signed-out' }))
-      const user = await supabaseAuth.getUser()
-      if (active) setSession(user ? { status: 'signed-in', user, repository: supabaseRepository } : { status: 'signed-out' })
+      const check = async () => {
+        const user = await login.start()
+        if (active) setSession((s) => (!user ? { status: 'signed-out' } : s.status === 'signed-in' && s.user.email === user.email ? s : { status: 'signed-in', user, repository: supabaseRepository }))
+      }
+      // Signed out, here or in another tab. A fresh page leaves nothing of the dashboard for the Back button.
+      const off = login.onEnded(() => { setSession({ status: 'checking' }); setTimeout(() => window.location.replace(import.meta.env.BASE_URL + 'admin/'), 0) })
+      const back = (e) => { if (e.persisted) { setSession({ status: 'checking' }); check().catch(() => window.location.reload()) } }
+      const look = () => { if (document.visibilityState === 'visible') login.check().catch(() => {}) }
+      window.addEventListener('pageshow', back)
+      document.addEventListener('visibilitychange', look)
+      stop = () => { off(); window.removeEventListener('pageshow', back); document.removeEventListener('visibilitychange', look) }
+      await check()
     }).catch((error) => active && setSession({ status: 'signed-out', error: error.message }))
     return () => { active = false; stop() }
   }, [])
 
-  const signIn = async (email, password) => {
-    const { supabaseAuth, supabaseRepository } = await loadBackend()
-    const user = await supabaseAuth.signIn(email, password)
+  const signIn = async (email, password, pin) => {
+    const { session: login, supabaseRepository } = await loadBackend()
+    const user = await login.signIn(email, password, pin)
     setSession({ status: 'signed-in', user, repository: supabaseRepository })
   }
   const openDemo = async () => {
@@ -59,10 +67,10 @@ export default function AdminApp() {
     setSession({ status: 'signed-in', user: null, repository: demoRepository })
   }
   const signOut = useCallback(async () => {
-    if (mode === 'backend') await (await loadBackend()).supabaseAuth.signOut()
+    if (mode === 'backend') return (await loadBackend()).session.signOut() // the page then starts afresh, above
     setSession({ status: 'signed-out' })
-    navigate('/admin', { replace: true })
-  }, [navigate])
+    window.history.replaceState(null, '', import.meta.env.BASE_URL + 'admin')
+  }, [])
 
   if (session.status === 'checking') return <div className="admin admin-wait" role="status">Checking your session</div>
   if (session.status !== 'signed-in') return <SignIn mode={mode} initialError={session.error} onSignIn={signIn} onOpenDemo={openDemo} />

@@ -14,7 +14,7 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
   const { refresh: refreshSite } = useContent()
   const [content, setContent] = useState(emptyContent)
   const [status, setStatus] = useState('loading')
-  const [notice, setNotice] = useState(null)
+  const [notice, setNotice] = useState(() => (user?.warning ? { text: user.warning, tone: 'error' } : null))
   const timer = useRef()
 
   const notify = useCallback((text, tone = 'success') => {
