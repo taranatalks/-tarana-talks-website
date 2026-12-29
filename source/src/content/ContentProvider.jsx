@@ -15,6 +15,9 @@ const page = (() => { try { return JSON.parse(document.getElementById('tt-conten
 export const built = { at: page.builtAt || null }
 setCopies(page.copies)
 const snapshot = () => ({ ...emptyContent(), ...(page.content || {}) })
+// The copy in the page leaves out what only the dashboard needs about a picture (scripts/generate-static-pages.mjs).
+const plain = (c) => JSON.stringify({ ...c, media: c.media.map(({ id, url, alt, width, height }) => ({ id, url, alt, width, height })) })
+const same = (a, b) => a.media.every((m) => !m.path) && plain(a) === plain(b)
 const soon = (fn) => { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 2500 }); else setTimeout(fn, 400) }
 
 /**
@@ -32,7 +35,7 @@ export function ContentProvider({ children, initial }) {
       const next = mode === 'backend'
         ? await (await import('./repositories/publicApi.js')).fetchPublished(supabaseUrl, supabaseKey)
         : await (await import('./repositories/demoRepository.js')).demoRepository.loadAll()
-      setRaw(next)
+      setRaw((now) => (same(now, next) ? now : next))
       setStatus('ready')
     } catch (error) {
       console.error(error)
@@ -66,7 +69,8 @@ export function ContentProvider({ children, initial }) {
     return () => { on = false; clearTimeout(timer) }
   }, [raw])
 
-  const value = useMemo(() => ({ ...resolveContent(raw), status, refresh }), [raw, status, refresh, turn]) // eslint-disable-line
+  const resolved = useMemo(() => resolveContent(raw), [raw, turn]) // eslint-disable-line
+  const value = useMemo(() => ({ ...resolved, status, refresh }), [resolved, status, refresh])
   return <ContentContext value={value}>{children}</ContentContext>
 }
 

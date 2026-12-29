@@ -98,8 +98,12 @@ An image field with `person` in `schemas.js` opens `src/admin/PhotoEditor.jsx`. 
 
 - **Finished pages.** After `vite build`, `scripts/generate-static-pages.mjs` draws every published page to HTML (through `src/entry-server.jsx`) with the catalogue of that moment inside it. The page can be read before any script arrives; React then takes it over (`src/main.jsx`). A product added later opens through `404.html` until the next build.
 - **Always the present price.** Once the page has settled it asks the database for the current catalogue, in one request (`supabase/catalogue.sql`). Prices with an end time stay hidden for the moment until the real clock is known. The amount charged is always worked out by the server.
-- **Pictures.** `scripts/make-images.mjs` makes smaller copies at build time, and `pic()` in `src/utils/images.js` lets the phone choose. Uploads need no special size.
+- **Pictures.** `scripts/make-images.mjs` makes smaller copies at build time, and `pic()` in `src/utils/images.js` lets the phone choose. Give `sizes` the width the picture really has on the page. Uploads need no special size.
 - **Early taps.** A button tapped before the script has arrived is remembered and pressed as soon as the page is live.
+- **One file per page.** `src/routes.jsx` gives each page its own script, asked for together with the main one. Small parts most pages share are named in `src/parts.js`. A new page needs a line in `routes.jsx` and in `pageFile` in `generate-static-pages.mjs`.
+- **Styles inside the page.** `scripts/first-styles.mjs` puts the rules a page uses into its HTML, so it shows without waiting for the stylesheet, which follows at the end.
+- **Windows** (checkout, partner form) use `lateWindow` in `src/utils/late.jsx`: fetched early, open at once, and say so if they take a moment.
+- **Formatters** (`Intl...`) are slow to make on a phone. Make one once, never inside something that draws.
 - **Fonts** in `src/fonts` are cut to the letters the site uses. Any other letter comes from the full font, which loads only when it is needed.
 - Anything drawn on the server must not depend on the visitor (time, screen size, storage) in its first render. Use `now()` from `src/utils/time.js`, never `Date.now()`, in what a page shows.
 - Leaving the editor with unsaved work is guarded by `src/admin/useLeaveGuard.js`.

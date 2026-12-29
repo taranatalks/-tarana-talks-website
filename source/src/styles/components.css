@@ -233,6 +233,10 @@
 
 /* ---------- Dialog ---------- */
 .dialog { width: min(520px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--flag-lg); background: #fff; color: var(--ink); box-shadow: 0 40px 90px rgb(42 31 61 / 0.4); }
+.opening { position: fixed; z-index: 90; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 22px; border-radius: var(--flag); background: var(--primary); color: #fff; font-weight: 600; white-space: nowrap; box-shadow: 0 20px 50px rgb(42 31 61 / 0.4); animation: opening 0.2s ease 0.15s both; }
+.opening span { width: 18px; height: 18px; border: 2.5px solid rgb(255 255 255 / 0.3); border-top-color: #f0c75e; border-radius: 50%; animation: opening-turn 0.8s linear infinite; }
+@keyframes opening { from { opacity: 0; } }
+@keyframes opening-turn { to { rotate: 1turn; } }
 .dialog::backdrop { background: rgb(42 31 61 / 0.6); }
 .dialog[open] { animation: pop 0.35s var(--ease); }
 @keyframes pop { from { opacity: 0; transform: translateY(18px); } }

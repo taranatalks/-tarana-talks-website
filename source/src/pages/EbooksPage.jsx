@@ -14,7 +14,7 @@ export default function EbooksPage() {
   return (
     <>
       <PageHero title="Music, on the page" text="eBooks and practice material you can open beside your instrument, with clear notation and a sensible order."
-        art={picks.length > 0 && <div className="book-fan">{picks.slice(0, 2).map((b, i) => <Book3D key={b.id} book={b} size="lg" eager tilt={i ? 'right' : 'left'} />)}</div>} />
+        art={picks.length > 0 && <div className="book-fan">{picks.slice(0, 2).map((b, i) => <Book3D key={b.id} book={b} size="lg" sizes="clamp(112px, 17vw, 232px)" eager tilt={i ? 'right' : 'left'} />)}</div>} />
       <section className="section">
         <div className="container">
           <div className="intro">

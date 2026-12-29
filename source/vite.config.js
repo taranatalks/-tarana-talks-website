@@ -6,5 +6,9 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [react()],
-  build: { assetsInlineLimit: 5000 }, // the small paper texture sits in the stylesheet, so it never arrives late
+  // The manifest tells scripts/generate-static-pages.mjs which files each page needs. It is not published.
+  build: {
+    manifest: true,
+    assetsInlineLimit: 5000, // the small paper texture sits in the stylesheet, so it never arrives late
+  },
 })

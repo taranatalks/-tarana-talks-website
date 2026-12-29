@@ -16,8 +16,9 @@ const shapeOf = (i) => {
  * on a product shows here at once. The arrangement comes from content/comboLayout.js.
  *
  * open     without its own background, for a page that already has one
+ * frame    how wide the whole picture is: percent of a phone's screen, and pixels on larger ones
  */
-export default function ComboCover({ item, alt = '', eager, open, sizes = '(max-width: 720px) 42vw, 240px' }) {
+export default function ComboCover({ item, alt = '', eager, open, frame = [92, 610] }) {
   const ref = useRef(null)
   useLive(ref)
   useParallax(ref)
@@ -38,7 +39,7 @@ export default function ComboCover({ item, alt = '', eager, open, sizes = '(max-
             <span className="c3__float"><span className="c3__body">
               <span className="c3__back" /><span className="c3__side c3__side--left" /><span className="c3__side c3__side--right" />
               <span className="c3__front">
-                {product.image ? <img {...pic(product.image, sizes)} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
+                {product.image ? <img {...pic(product.image, `(max-width: 900px) ${Math.ceil(p.w * frame[0] / 100)}vw, ${Math.ceil(p.w * frame[1] / 100)}px`)} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
                   : <span className="c3__blank"><img src={asset('/assets/logo/mark-color.svg')} alt="" /><b>{product.title}</b></span>}
               </span>
             </span></span>

@@ -69,7 +69,7 @@ export default function PartnerPage() {
           <Reveal className="offers">
             {offers.map((o) => (
               <div className="offer" key={o.title}>
-                <img {...pic(o.image, '(max-width: 720px) 60vw, 380px')} alt="" width="1100" height="900" loading="lazy" />
+                <img {...pic(o.image, '(max-width: 800px) 32vw, 380px')} alt="" width="1100" height="900" loading="lazy" />
                 <h3>{o.title}</h3><p>{o.text}</p>
               </div>
             ))}

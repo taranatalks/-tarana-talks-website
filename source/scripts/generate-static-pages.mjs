@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build, loadEnv } from 'vite'
 import { makeCopies } from './make-images.mjs'
+import { firstStyles } from './first-styles.mjs'
 import { pagesFor, metaFor, slash } from '../src/utils/seo.js'
 import { resolveContent } from '../src/content/resolve.js'
 import { fetchPublished } from '../src/content/repositories/publicApi.js'
@@ -42,13 +43,31 @@ const tap = `<script>addEventListener('click',function(e){if(document.documentEl
 // The same code that runs in the browser, built once more to draw the pages here.
 const ssr = join(root, 'node_modules/.pages')
 await build({ root, logLevel: 'error', build: { ssr: 'src/entry-server.jsx', outDir: ssr, emptyOutDir: true, copyPublicDir: false } })
-const { draw } = await import(pathToFileURL(join(ssr, 'entry-server.js')))
+const { draw, allReady } = await import(pathToFileURL(join(ssr, 'entry-server.js')))
+await allReady()
 await rm(ssr, { recursive: true, force: true })
 // The small files every first screen needs. The stylesheet would only ask for them later.
 const files = await readdir(join(dist, 'assets'))
 const font = (name) => files.find((f) => f.startsWith(`${name}-`) && f.endsWith('.woff2'))
-// The stylesheet goes first, then what can be seen, and the script after that.
+// What can be seen goes first, and the script after that.
 const early = [font('inter')].filter(Boolean).map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin />`).concat('<link rel="preload" as="image" type="image/webp" href="/assets/texture/sand-light-small.webp" media="(max-width: 760px)" />').join('\n    ')
+
+// The files behind each page, asked for together with the script instead of after it.
+const manifest = JSON.parse(await readFile(join(dist, '.vite/manifest.json'), 'utf8'))
+await rm(join(dist, '.vite'), { recursive: true })
+const entry = Object.values(manifest).find((f) => f.isEntry)
+const pageFile = { '': 'HomePage', ebooks: 'EbooksPage', courses: 'CoursesPage', 'live-classes': 'LiveClassesPage', combos: 'CombosPage', 'become-a-partner': 'PartnerPage', founder: 'FounderPage', about: 'AboutPage', contact: 'ContactPage' }
+function scripts(path) {
+  const [, first, second] = path.split('/')
+  const start = manifest[`src/pages/${second ? 'DetailPages' : pageFile[first] || 'LegalPage'}.jsx`]
+  if (!start) throw new Error(`No file is known for the page ${path}`)
+  const found = new Set()
+  const add = (f) => { if (f === entry || found.has(f.file)) return; found.add(f.file); (f.imports || []).forEach((k) => add(manifest[k])) }
+  add(start)
+  return [...found].map((f) => `<link rel="modulepreload" fetchpriority="low" crossorigin href="/${f}" />`).join('\n    ')
+}
+const sheet = await readFile(join(dist, entry.css[0]), 'utf8')
+
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /** Facts for search engines. Prices are left out, because offers change between two builds. */
@@ -79,7 +98,15 @@ function html(path) {
   if (m.found && m.url) page = page.replace('</head>', `  <link rel="canonical" href="${m.url}" />\n    <meta property="og:url" content="${m.url}" />\n  </head>`)
   const known = m.found && site.url && facts(path, m)
   if (known) page = page.replace('</head>', () => `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': known }).replace(/</g, '\\u003c')}</script>\n  </head>`)
-  if (m.found) page = page.replace(/(<script type="module")( [^>]*><\/script>)\s*(<link rel="stylesheet"[^>]*>)/, (_, a, b, css) => `${css}\n    ${early}\n    ${a} fetchpriority="low"${b}`).replace('<div id="root"></div>', () => `${tap}\n    <div id="root">${draw(path, trimmed, copies, builtAt)}</div>`)
+  // The rules this page uses travel inside it, so nothing has to be fetched before it can be seen. The pictures of the
+  // first screen are named ahead of them, so they start at once. The full stylesheet comes last: it holds up
+  // nothing that can be seen, and the script still waits for it.
+  if (m.found && path !== '/admin') {
+    const [, pictures, body] = draw(path, trimmed, copies, builtAt).match(/^((?:<link rel="preload"[^>]*>)*)([\s\S]*)$/)
+    page = page
+      .replace(/(<script type="module")( [^>]*><\/script>)\s*(<link rel="stylesheet"[^>]*>)/, (_, a, b) => `${early}\n    ${pictures}\n    ${a} fetchpriority="low"${b}\n    ${scripts(path)}\n    <style>${firstStyles(sheet, body)}</style>`)
+      .replace('<div id="root"></div>', () => `${tap}\n    <div id="root">${body}</div>\n    <link rel="stylesheet" crossorigin href="/${entry.css[0]}" />`)
+  }
   if (!m.found) page = page.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
   return page
 }

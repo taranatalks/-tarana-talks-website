@@ -3,7 +3,12 @@ import { formatPrice, unitLabel } from '../utils/format.js'
 import { useSecond } from '../utils/clock.js'
 
 const two = (n) => String(n).padStart(2, '0')
-const endText = (iso) => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(iso))
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
+/** 4 Jan 2027, 1:35 am, in India time (UTC+5:30). By hand, because the browser's own way is slow to start on a phone. */
+const endText = (iso) => {
+  const d = new Date(Date.parse(iso) + 198e5), h = d.getUTCHours()
+  return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${h % 12 || 12}:${two(d.getUTCMinutes())} ${h < 12 ? 'am' : 'pm'}`
+}
 
 /** Counts down to the end set in the dashboard. Shows nothing once that moment has passed. */
 export function Countdown({ until, small, repeats }) {

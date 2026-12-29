@@ -7,7 +7,7 @@ import { previewOf } from './preview.js'
 import { comboState } from './combos.js'
 
 const byId = (list) => new Map(list.map((r) => [r.id, r]))
-const newest = (a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')
+const newest = (a, b) => { const x = a.createdAt || '', y = b.createdAt || ''; return x < y ? 1 : x > y ? -1 : 0 } // plain dates need no language rules
 
 const minutes = (time) => { const [h, m] = time.split(':').map(Number); return h * 60 + m }
 export function clock(total) {

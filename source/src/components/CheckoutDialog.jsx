@@ -67,6 +67,11 @@ export default function CheckoutDialog({ item, onClose }) {
     return () => { alive.current = false }
   }, [])
 
+  // After about half a minute without visitors the database needs a second to wake. It is woken again while the
+  // last answers are typed, so that second is not added to the wait for the payment window.
+  const woken = useRef(Date.now())
+  const wake = () => { if (Date.now() - woken.current > 15000) { woken.current = Date.now(); deliveryOn(item.id) } }
+
   const settle = async (current, response) => {
     if (!alive.current) return
     setStep('busy')
@@ -151,7 +156,7 @@ export default function CheckoutDialog({ item, onClose }) {
         {isStaff() && <p className="checkout__owner">Only you see this, because you are signed in to the dashboard. To pay with test money, <a href="/admin/crm/connections#test">turn on test checkout</a>.</p>}
 
         {(step === 'form' || busy) && (
-          <form onSubmit={submit}>
+          <form onSubmit={submit} onFocus={wake}>
             <h2 id="checkout-title">{busy ? 'One moment' : 'Your details'}</h2>
             <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small repeats={item.offer.repeats} />}</span>}</p>
             <fieldset disabled={busy}>

@@ -16,7 +16,7 @@ export default function ComboTemplate({ item }) {
       item={item}
       parent={{ to: '/combos', label: 'Combo Offers' }}
       tags={['Combo offer', `${item.items.length} products`]}
-      media={<ComboCover item={item} alt={`${item.title}: ${item.items.map((i) => i.title).join(', ')}`} eager open sizes="(max-width: 900px) 48vw, 330px" />}
+      media={<ComboCover item={item} alt={`${item.title}: ${item.items.map((i) => i.title).join(', ')}`} eager open frame={[100, 700]} />}
       buy={{ label: 'Buy Combo', title: 'Get the combo', includes: item.items.map((i) => i.title), promise: 'One payment. Every link comes in one email.' }}
       related={<RelatedProduct item={item} />}
     >
@@ -24,7 +24,7 @@ export default function ComboTemplate({ item }) {
         <ol className="combo-list">
           {item.items.map((i) => (
             <li key={i.id}>
-              <CoverImage item={i} className={`combo-list__cover combo-list__cover--${i.type}`} sizes="180px" />
+              <CoverImage item={i} className={`combo-list__cover combo-list__cover--${i.type}`} sizes="(max-width: 560px) 92px, 170px" />
               <div>
                 <h3>{i.title}</h3>
                 <p className="combo-list__kind">{[i.type === 'ebooks' ? 'eBook' : 'Course', i.level, i.person?.name].filter(Boolean).join(', ')}</p>

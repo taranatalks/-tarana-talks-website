@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, Lock, Play } from 'lucide-react'
 import Price from '../components/Price.jsx'
-import PurchaseButton from '../components/PurchaseButton.jsx'
+import PurchaseButton, { loadCheckout } from '../components/PurchaseButton.jsx'
 import Button from '../components/Button.jsx'
 import Stars from '../components/Stars.jsx'
 import Reviews from '../components/reviews/Reviews.jsx'
@@ -13,6 +13,7 @@ import SectionHeading from '../components/SectionHeading.jsx'
 import { openPaymentHelp } from '../components/PaymentHelp.jsx'
 import { CheckList } from './sections/parts.jsx'
 import { site } from '../data/site.js'
+import { useEarly } from '../utils/late.jsx'
 import { plural } from '../utils/format.js'
 import { useReviews } from '../utils/reviews.js'
 import { whatsappLink, enquiryMessage } from '../utils/links.js'
@@ -65,6 +66,7 @@ const Secure = () => <p className="secure"><Lock size={16} aria-hidden="true" />
 export default function DetailLayout({ item, parent, tags, byline, media, preview, noun, watch, buy, facts, children, related, offer = item }) {
   const reviews = useReviews(item.type === 'combos' ? null : item.id) // each product in a combo has its own reviews
   const payable = offer.price != null && !buy.enquire
+  useEarly(loadCheckout, payable) // the checkout is waiting when the Buy button is tapped
   const button = (rest) => <PurchaseButton item={offer} enquire={buy.enquire} {...rest}>{buy.label}</PurchaseButton>
   return (
     <div className="product">

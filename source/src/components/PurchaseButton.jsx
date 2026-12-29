@@ -1,12 +1,13 @@
-import { late } from '../utils/late.jsx'
-import { Suspense, useState } from 'react'
+import { fetchEarly, lateWindow } from '../utils/late.jsx'
+import { useState } from 'react'
 import Button from './Button.jsx'
 import WhatsAppButton from './WhatsAppButton.jsx'
 import { enquiryMessage } from '../utils/links.js'
 import { isWebLink } from '../content/model.js'
 import { shopEnabled, track } from '../utils/shop.js'
 
-const CheckoutDialog = late(() => import('./CheckoutDialog.jsx'))
+export const loadCheckout = () => import('./CheckoutDialog.jsx')
+const CheckoutDialog = lateWindow(loadCheckout, 'Opening checkout')
 
 /**
  * Opens the checkout. `enquire` opens WhatsApp instead, for full batches and classes without one.
@@ -24,8 +25,8 @@ export default function PurchaseButton({ item, enquire, children, ...rest }) {
   }
   return (
     <>
-      <Button variant="accent" buy aria-haspopup="dialog" onClick={() => { clicked(); setOpen(true) }} {...rest}>{children}</Button>
-      {open && <Suspense fallback={null}><CheckoutDialog item={item} onClose={() => setOpen(false)} /></Suspense>}
+      <Button variant="accent" buy aria-haspopup="dialog" onPointerDown={() => fetchEarly(loadCheckout)} onClick={() => { clicked(); setOpen(true) }} {...rest}>{children}</Button>
+      {open && <CheckoutDialog item={item} onClose={() => setOpen(false)} />}
     </>
   )
 }

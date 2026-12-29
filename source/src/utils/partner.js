@@ -3,6 +3,7 @@ import { supabaseUrl, supabaseKey } from '../content/repositories/config.js'
 import { countries } from '../data/partner.js'
 
 const openEvent = 'tt-partner'
+export const loadPartnerForm = () => import('../components/PartnerForm.jsx')
 export const openPartnerForm = () => window.dispatchEvent(new Event(openEvent))
 export const onPartnerForm = (fn) => { window.addEventListener(openEvent, fn); return () => window.removeEventListener(openEvent, fn) }
 

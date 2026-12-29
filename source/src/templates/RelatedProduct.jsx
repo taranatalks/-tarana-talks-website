@@ -15,7 +15,7 @@ export function FeatureCard({ entry }) {
   return (
     <article className="card one">
       <Link to={to} className="card__media one__media" tabIndex={-1} aria-hidden="true">
-        <ComboCover item={type === 'combos' ? item : { items: [item] }} sizes="(max-width: 720px) 70vw, 420px" />
+        <ComboCover item={type === 'combos' ? item : { items: [item] }} />
       </Link>
       <div className="card__body">
         <p className="card__meta one__meta">{facts.map((f) => <span key={f}>{f}</span>)}</p>

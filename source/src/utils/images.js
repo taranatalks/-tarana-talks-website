@@ -6,9 +6,19 @@ import { asset } from './links.js'
 
 let copies = {}
 export const setCopies = (map) => { copies = map || {} }
+/**
+ * Decoration on a phone with a very dense screen (3 dots for each point) looks the same from a copy three quarters
+ * as wide, at about half the data. Covers and photographs of people always get the full detail.
+ */
+const lighter = (sizes) => [...sizes.split(/,\s*(?![^(]*\))/).map((s) => {
+  const [, when, width] = s.match(/^(\(.*?\))?\s*(.+)$/)
+  return `(min-resolution: 2.6dppx)${when ? ` and ${when}` : ''} calc(${width} * 0.75)`
+}), sizes].join(', ')
+
 /** The attributes of an <img>. `sizes`: how wide it is shown, in the browser's own notation. */
 export function pic(src, sizes) {
   const has = copies[src]
+  if (has && sizes && src.startsWith('/assets/scene/')) sizes = lighter(sizes)
   if (!has) return { src: asset(src) }
   return { srcSet: [...has.w.map((w) => `${asset(`/assets/m/${has.n}-${w}.webp`)} ${w}w`), `${asset(src)} ${has.full}w`].join(', '), sizes, src: asset(src) }
 }
