@@ -88,11 +88,9 @@ function Form({ collection, record, parent }) {
     if (paid && clean.previewLink && file(paid) === file(clean.previewLink)) found.previewLink = 'This is the link buyers receive after paying. Use a separate sample.'
     let delivery = ''
     if (collection === 'ebooks' && after) {
-      const versions = Object.values(languagesOf(after.data)).map((l) => ({ paid: l.drive_link?.trim(), free: l.preview_link?.trim() }))
-      const secret = new Set(versions.filter((l) => l.paid).map((l) => file(l.paid)))
+      const secret = new Set(Object.values(languagesOf(after.data)).map((l) => l.drive_link?.trim()).filter(Boolean).map(file))
       if (clean.previewLink && secret.has(file(clean.previewLink))) found.previewLink = 'This is a link buyers receive after paying. Use a separate sample.'
-      if (versions.some((l) => l.free && secret.has(file(l.free)))) delivery = 'A preview link is the same file as a delivery link. Everyone could read the whole eBook for free. Use a separate sample.'
-      else if (clean.status === 'published') delivery = languageProblem(after.data)
+      if (clean.status === 'published') delivery = languageProblem(after.data)
     }
     setErrors(found)
     setProblem('')
@@ -149,6 +147,7 @@ function Form({ collection, record, parent }) {
   const words = schema.words || {}
   const tips = suggestions(collection, form, content)
   if (after && ['ebooks', 'courses'].includes(collection) && !(after.enabled && after.data.drive_link?.trim())) tips.push(after.data.drive_link?.trim() ? 'Switch on delivery, or buyers get no email' : 'Add the Google Drive link and switch on delivery')
+  if (collection === 'ebooks' && after && languagesOf(after.data).hi.on && form.previewHi?.on !== false && !form.previewHi?.pdf) tips.push('Upload the Hindi preview PDF')
   const previewTo = record && schema.publishable && (parent ? `/admin/preview/live-classes/${parent.id}/${record.id}` : `/admin/preview/${schema.path}/${record.id}`)
 
   return (
@@ -160,7 +159,7 @@ function Form({ collection, record, parent }) {
       <div className="editor__body">
         <div className="editor__main">
           {main.slice(0, cut).map(drawGroup)}
-          {after && <Suspense fallback={null}><Fulfilment collection={collection} record={record} value={after} onChange={(v) => { setAfter(v); setAfterDirty(true); setDirty(true) }} /></Suspense>}
+          {after && <Suspense fallback={null}><Fulfilment collection={collection} record={record} page={form} setPage={set} busy={busy} value={after} onChange={(v) => { setAfter(v); setAfterDirty(true); setDirty(true) }} /></Suspense>}
           {main.slice(cut).map(drawGroup)}
           {collection === 'combos' && <ComboDelivery record={record} productIds={form.productIds || []} />}
           {collection === 'liveClasses' && (

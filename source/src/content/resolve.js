@@ -3,7 +3,7 @@
  * Listings, product pages, featured sections, filters and the related product all read this result.
  */
 import { now } from '../utils/time.js'
-import { previewOf } from './preview.js'
+import { previewOf, previewsOf } from './preview.js'
 import { comboState } from './combos.js'
 
 const byId = (list) => new Map(list.map((r) => [r.id, r]))
@@ -111,6 +111,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
   })
   const ebooks = live(raw.ebooks).map(common('ebooks')).map((r) => ({
     ...r,
+    previews: previewsOf(r, image),
     ...priceNow(r),
   }))
   const courses = live(raw.courses).map(common('courses')).map((r) => ({ ...r, ...priceNow(r) }))

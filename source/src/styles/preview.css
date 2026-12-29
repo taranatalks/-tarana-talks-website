@@ -62,3 +62,14 @@
   .free__link .btn { width: 100%; }
 }
 @media (max-width: 400px) { .pageview__bar { gap: 8px; } .pageview__bar p { min-width: 146px; } }
+
+/* One preview for each language */
+.free__copy .language { margin: 18px 0 0; }
+.free__thumb { display: block; width: auto; max-width: min(100%, 190px); max-height: 190px; margin-top: 20px; border-radius: 4px 4px 18px 4px; box-shadow: var(--shadow-sm); }
+.pageview--none { display: grid; place-items: center; min-height: calc(clamp(210px, 21vw, 290px) * 4 / 3 + 120px); padding-inline: 20px; }
+.pageview--none p { display: grid; justify-items: center; gap: 10px; text-align: center; color: var(--primary); }
+.pageview__wait { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--primary); border-radius: 50%; opacity: 0; animation: page-wait 0.9s linear infinite, page-wait-in 0.2s 0.25s forwards; }
+@keyframes page-wait { to { transform: rotate(1turn); } }
+@keyframes page-wait-in { to { opacity: 1; } }
+@media (max-width: 1000px) { .free__thumb { max-height: 120px; } }
+@media (max-width: 720px) { .pageview--none { min-height: calc(min(74vw, 290px) * 4 / 3 + 110px); } }

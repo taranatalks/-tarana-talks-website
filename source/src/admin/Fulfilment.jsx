@@ -6,10 +6,42 @@ import Field from './Fields.jsx'
 import { crm } from './crm/api.js'
 import { kinds, languageFields, languagesOf } from './fulfilment.js'
 import { languages } from '../data/languages.js'
+import { previewOf, previewTypeOf } from '../content/preview.js'
+import { plural } from '../utils/format.js'
 import './crm/crm.css'
 
 /** What the customer receives after paying. Saved together with the product, batch or instructor. */
-function Languages({ data, checks, onChange }) {
+/**
+ * The free preview of one language. It is saved with the page, not with the private delivery settings, because everyone may see it.
+ * English is the preview every product has. Hindi is kept apart, in `previewHi`.
+ */
+function LanguagePreview({ code, page, setPage, busy }) {
+  const name = languages[code].name
+  const hi = page.previewHi || {}
+  const v = code === 'hi' ? hi : { on: page.previewOn, pdf: previewTypeOf(page, 'ebooks') === 'pdf' ? page.previewPdf : null, thumbId: page.previewThumbId }
+  const on = v.on !== false
+  const set = (key, x) => {
+    if (code === 'hi') return setPage('previewHi', { ...hi, [key]: x })
+    setPage({ on: 'previewOn', pdf: 'previewPdf', thumbId: 'previewThumbId' }[key], x)
+    if (key === 'pdf') setPage('previewType', x ? 'pdf' : null) // without the PDF, the pages added by hand are shown again
+  }
+  const other = code === 'en' && on && !v.pdf && previewOf(page, 'ebooks', Boolean)
+  return (
+    <div className="tongue__preview">
+      <button type="button" className="switch" role="switch" aria-checked={on} aria-label={`${name} preview`} onClick={() => set('on', !on)}><i aria-hidden="true" /><span>{name} free preview: {on ? 'On' : 'Off'}</span></button>
+      {on ? (
+        <div className="fields">
+          {other && <p className="field__help">Shown now: {other.type === 'pages' ? plural(other.pages.length, 'page') : `the ${other.type}`} added under Free preview (English), further down. A PDF chosen here takes its place.</p>}
+          <Field field={{ key: `preview-${code}`, type: 'samplePdf', label: `${name} preview PDF`, help: 'Best is a separate sample file. The PDF stays on this computer. Only pictures of the free pages are uploaded.' }} record={page} value={v.pdf} onChange={(x) => set('pdf', x)} />
+          <Field field={{ key: `thumb-${code}`, type: 'image', label: `${name} preview thumbnail (optional)`, fit: 'contain', ratio: '4 / 3', best: '600 x 800 px. Shown small beside the preview, for example the cover of this version' }} record={page} value={v.thumbId} onChange={(x) => set('thumbId', x)} />
+        </div>
+      ) : <p className="field__help">Visitors who choose {name} see no preview. They never see the other language's.</p>}
+      <button type="submit" className="btn btn--outline btn--sm" disabled={busy}>{busy ? 'Saving' : `Save ${name} preview`}</button>
+    </div>
+  )
+}
+
+function Languages({ data, checks, onChange, ...preview }) {
   const all = languagesOf(data)
   const set = (code, key, v) => onChange({ ...data, languages: { ...all, [code]: { ...all[code], [key]: v } } })
   return (
@@ -26,8 +58,9 @@ function Languages({ data, checks, onChange }) {
                 {languageFields.map((f) => <Field key={f.key} field={{ ...f, label: `${l.name}: ${f.label}` }} record={v} value={v[f.key]} onChange={(x) => set(code, f.key, x)} />)}
                 {seen === 'open' && <p className="field__help">Checked: customers can open this link.</p>}
                 {(seen === 'private' || seen === 'missing') && <p className="field__error" role="alert">Customers cannot open this link. In Google Drive, choose Share, then "Anyone with the link".</p>}
+                <LanguagePreview code={code} {...preview} />
               </div>
-            ) : <p className="field__help">Not offered to customers.{v.drive_link ? ' Its link is kept for when you switch it on again.' : ' No link is needed.'}</p>}
+            ) : <p className="field__help">Not offered to customers.{v.drive_link ? ' Its link is kept for when you switch it on again.' : ' No link or preview is needed.'}</p>}
           </section>
         )
       })}
@@ -35,7 +68,7 @@ function Languages({ data, checks, onChange }) {
   )
 }
 
-export default function Fulfilment({ collection, record, value, onChange }) {
+export default function Fulfilment({ collection, record, page, setPage, busy, value, onChange }) {
   const kind = kinds[collection]
   const [preview, setPreview] = useState(null)
   const offered = kind.languages ? Object.entries(languagesOf(value.data)).filter(([, l]) => l.on).map(([code]) => code) : []
@@ -47,7 +80,7 @@ export default function Fulfilment({ collection, record, value, onChange }) {
       <h2>{kind.title}</h2>
       <p className="panel__text">{kind.text}</p>
       {kind.toggle && <button type="button" className="switch" role="switch" aria-checked={value.enabled} onClick={() => onChange({ ...value, enabled: !value.enabled })}><i aria-hidden="true" /><span>{kind.toggle}</span></button>}
-      {kind.languages && <Languages data={value.data} checks={value.checks || {}} onChange={(data) => onChange({ ...value, data })} />}
+      {kind.languages && <Languages page={page} setPage={setPage} busy={busy} data={value.data} checks={value.checks || {}} onChange={(data) => onChange({ ...value, data })} />}
       <div className="fields fulfil">
         {kind.fields.map((f) => <Field key={f.key} field={f} record={value.data} value={value.data[f.key]} onChange={set(f.key)} />)}
       </div>

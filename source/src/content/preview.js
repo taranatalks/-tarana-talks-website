@@ -19,6 +19,16 @@ const has = {
   text: (r) => r.previewText?.trim() && { text: r.previewText.trim() },
   link: (r) => isWebLink(r.previewLink) && { href: r.previewLink, label: r.previewLinkLabel?.trim() },
 }
+/**
+ * The free preview of each language an eBook is sold in: { en, hi }. English uses the fields every product has.
+ * Hindi has its own, `previewHi`: { on, pdf, thumbId }. A language without a preview is null, and never borrows the other one.
+ */
+export function previewsOf(record, image) {
+  if (!record.languages?.length) return null
+  const { on, pdf, thumbId } = record.previewHi || {}
+  const hindi = () => previewOf({ previewOn: on, previewType: 'pdf', previewPdf: pdf, previewThumbId: thumbId }, 'ebooks', image)
+  return Object.fromEntries(record.languages.map(({ code }) => [code, code === 'hi' ? hindi() : previewOf(record, 'ebooks', image)]))
+}
 export function previewOf(record, collection, image) {
   if (record.previewOn === false) return null
   const type = previewTypeOf(record, collection)

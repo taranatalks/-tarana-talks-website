@@ -147,9 +147,12 @@ Some chapter lists, preview pages, timings and the instructor biography were wri
 
 ## English and Hindi eBooks
 
-**eBooks > the eBook > Language & Digital Delivery Settings.** English and Hindi each have a switch, a **Google Drive delivery link**, an optional **preview PDF link** and optional **delivery instructions**.
+**eBooks > the eBook > Language & Digital Delivery Settings.** English and Hindi each have a switch, a **Google Drive delivery link**, optional **delivery instructions**, and its own **free preview**: a switch, a PDF, an optional thumbnail and a Save button.
 
 - Only languages that are On are shown on the product page. With both, the customer has to choose before paying. With one, it is chosen already.
+- The chosen language also decides the free preview. A language without one shows "Preview currently unavailable", never the other language's.
+- Only pictures of the free pages are uploaded, never the PDF. Choose how many pages are free, up to 20.
+- The pages, video or text under **Free preview (English)** are the English preview. An English PDF takes their place.
 - A published eBook needs a link for every language that is On. A language that is Off needs none, and its link is kept.
 - The buyer is emailed only the link of the version they chose. The language stays on the order and cannot be changed later.
 - If you switch a language off while somebody is paying for it, their email waits and you are told. Switch it on again, then use **Transactions > Delivery and email > Send email**.

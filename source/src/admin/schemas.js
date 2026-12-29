@@ -10,6 +10,7 @@
  * An image with `person` opens the photo editor. `allowed`: the shapes for that place, the usual one first. `now`: how the website shows a photo without settings.
  * `width: 'half'` puts two fields side by side. `side: true` groups sit beside the form.
  */
+import { mode } from '../content/repositories/config.js'
 import { previewDefault, previewTypeOf } from '../content/preview.js'
 import { offerHours } from './offerTiming.js'
 import { bannerDefaults } from '../utils/banner.js'
@@ -75,9 +76,11 @@ const previewGroup = (collection, video) => {
   const first = previewDefault[collection]
   const on = (r) => r.previewOn !== false
   const type = (...list) => (r) => on(r) && list.includes(previewTypeOf(r, collection))
-  return { title: 'Free preview', fields: [
+  // With the database, an eBook's switch, PDF and thumbnail stand beside its languages. See LanguagePreview.
+  const beside = collection === 'ebooks' && mode === 'backend' ? ['previewOn', 'previewPdf', 'previewThumbId'] : []
+  return { title: beside.length ? 'Free preview (English)' : 'Free preview', fields: [
     { key: 'previewOn', label: 'Show a free preview', type: 'switch', blank: true, help: 'It appears at the top of the product page. With nothing added, nothing is shown.' },
-    { key: 'previewType', label: 'Preview type', type: 'select', plain: true, when: on, options: [first, ...Object.keys(previewKinds).filter((k) => k !== first)].map((k) => ({ value: k, label: previewKinds[k] })) },
+    { key: 'previewType', label: 'Preview type', type: 'select', plain: true, when: on, help: beside.length ? 'Shown when a visitor has chosen English. The switch, the PDF and the Hindi preview are under Language & Digital Delivery Settings.' : undefined, options: [first, ...Object.keys(previewKinds).filter((k) => k !== first)].map((k) => ({ value: k, label: previewKinds[k] })) },
     { key: 'previewPages', label: 'Pages visitors can look at', type: 'rows', item: 'page', when: type('images'), fields: [{ key: 'imageId', label: 'Image', type: 'image', ratio: '3 / 4', fit: 'contain' }, { key: 'caption', label: 'Caption', type: 'text' }] },
     { key: 'previewPdf', label: 'Preview PDF', type: 'samplePdf', when: type('pdf'), help: 'A separate sample file, or the full file with a few free pages. The PDF stays on this computer. Only pictures of the free pages are uploaded, so the rest can never be opened from the website.' },
     { key: 'previewVideoUrl', label: video.label, type: 'youtube', when: type('video'), placeholder: 'https://youtu.be/...', help: `${video.help} On YouTube, set Visibility to Unlisted and keep Allow embedding on.` },
@@ -88,7 +91,7 @@ const previewGroup = (collection, video) => {
     { key: 'previewLinkLabel', label: 'Words on the button', type: 'text', when: type('link'), placeholder: 'Open the free sample' },
     { key: 'previewNote', label: 'Preview description', type: 'textarea', rows: 2, when: on, help: 'Optional. Leave empty for the standard line.' },
     { key: 'previewThumbId', label: 'Preview thumbnail', type: 'image', ratio: '16 / 9', when: type('video', 'text', 'link'), best: '1280 x 720 px. Optional: a video uses the product cover when empty' },
-  ] }
+  ].filter((f) => !beside.includes(f.key)) }
 }
 /** One product shown near the foot of the page. Chosen here, never automatically. */
 const relatedGroup = { title: 'Related product', side: true, fields: [{ key: 'relatedId', type: 'related' }] }

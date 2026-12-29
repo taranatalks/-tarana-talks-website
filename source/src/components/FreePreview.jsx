@@ -1,11 +1,12 @@
 import { pic } from '../utils/images.js'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Play, X } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, EyeOff, Play, X } from 'lucide-react'
 import Button from './Button.jsx'
 import VideoPlayer from './VideoPlayer.jsx'
 import CoverImage from './CoverImage.jsx'
 import { asset } from '../utils/links.js'
 import { plural } from '../utils/format.js'
+import { languageName } from '../data/languages.js'
 
 /** One video, or a short list to choose from. `cover` is shown until someone presses play. */
 export function VideoPreview({ preview, title, first = 'Watch free', small, cover }) {
@@ -27,6 +28,12 @@ export function VideoPreview({ preview, title, first = 'Watch free', small, cove
   )
 }
 
+/** A page's picture, with a quiet sign of work while a slow connection fetches it. */
+function PageImage(props) {
+  const [waiting, setWaiting] = useState(true)
+  const done = () => setWaiting(false)
+  return <>{waiting && <i className="pageview__wait" aria-hidden="true" />}<img {...props} ref={(el) => { if (el?.complete && el.naturalWidth) done() }} onLoad={done} onError={done} /></>
+}
 const pageName = (p, i) => p.caption || `Page ${i + 1}`
 
 /** A page at full size, over the website. */
@@ -66,7 +73,7 @@ function Pages({ pages, title, noun, buy }) {
         {pages.map((p, i) => (
           <li key={i}>
             <button type="button" className="pageview__page" onClick={() => setOpen(i)} aria-label={`Open ${pageName(p, i)} at full size`}>
-              <img {...pic(p.image, '(max-width: 720px) 59vw, 300px')} alt="" loading="lazy" /><span className="pageview__open" aria-hidden="true"><Expand size={16} /></span>
+              <PageImage {...pic(p.image, '(max-width: 720px) 59vw, 300px')} alt="" loading="lazy" /><span className="pageview__open" aria-hidden="true"><Expand size={16} /></span>
             </button>
             {p.caption && <p>{p.caption}</p>}
           </li>
@@ -101,19 +108,26 @@ const standard = {
   text: (p, noun) => `A short part of the ${noun}, free to read.`,
   link: () => 'It opens in a new tab.',
 }
-/** Sits directly under the price. The same frame for every kind of product. */
-export default function FreePreview({ item, preview, noun, buy }) {
-  const { type } = preview
+/**
+ * Sits directly under the price. The same frame for every kind of product.
+ * `language` and `picker` come with an eBook in two languages: only the chosen one's preview is drawn, so only its
+ * pictures are downloaded. Without a preview in that language it says so, in a frame of the same height.
+ */
+export default function FreePreview({ item, preview, noun, buy, language, picker }) {
+  const type = preview?.type || 'pages'
   return (
     <section className={`free free--${type}`} id="preview" aria-labelledby="preview-title">
       <div className="container free__row">
         <div className="free__copy">
-          <p className="free__tag">Free preview</p>
+          <p className="free__tag" aria-live="polite">Free preview{language && `, ${languageName(language)}`}</p>
           <h2 id="preview-title">{heading[type]}</h2>
-          <p>{preview.note || standard[type](preview, noun)}</p>
+          <p>{preview ? preview.note || standard[type](preview, noun) : `There is no free preview of the ${languageName(language)} version yet.`}</p>
+          {picker}
+          {type === 'pages' && preview?.thumb && <img key={preview.thumb} className="free__thumb" src={asset(preview.thumb)} alt="" loading="lazy" />}
         </div>
-        <div className="free__stage">
-          {type === 'pages' && <Pages pages={preview.pages} title={item.title} noun={noun} buy={buy} />}
+        <div className="free__stage" key={language}>
+          {!preview && <div className="pageview pageview--none"><p><EyeOff size={26} aria-hidden="true" /><strong>Preview currently unavailable</strong></p></div>}
+          {preview && type === 'pages' && <Pages pages={preview.pages} title={item.title} noun={noun} buy={buy} />}
           {type === 'video' && <VideoPreview preview={preview} title={item.title} cover={<CoverImage item={item} ratio={16 / 9} alt="" />} />}
           {type === 'text' && <div className={preview.thumb ? 'free__with' : ''}>{preview.thumb && <img src={asset(preview.thumb)} alt="" loading="lazy" />}<Extract text={preview.text} /></div>}
           {type === 'link' && <div className="free__link">{preview.thumb && <img src={asset(preview.thumb)} alt="" loading="lazy" />}<div><Button href={preview.href} icon={ArrowUpRight}>{preview.label || 'Open the free sample'}</Button><p>{new URL(preview.href).hostname.replace(/^www\./, '')}</p></div></div>}

@@ -57,12 +57,14 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
         for (const p of out.previewPages) pages.push({ ...p, imageId: await store(p.imageId) })
         out.previewPages = pages
       }
-      if (out.previewPdf?.pending) {
-        const { name, total, pages } = out.previewPdf
+      const storeSample = async (pdf) => {
+        if (!pdf?.pending) return pdf
         const pageIds = []
-        for (const p of pages) pageIds.push(await store(p))
-        out.previewPdf = { name, total, pageIds } // the PDF itself is never uploaded
+        for (const p of pdf.pages) pageIds.push(await store(p))
+        return { name: pdf.name, total: pdf.total, pageIds } // the PDF itself is never uploaded
       }
+      if (out.previewPdf) out.previewPdf = await storeSample(out.previewPdf)
+      if (out.previewHi) out.previewHi = { ...out.previewHi, pdf: await storeSample(out.previewHi.pdf), thumbId: await store(out.previewHi.thumbId) }
       if (out.certificate?.pending) {
         const { file, name, size, pages } = out.certificate
         const pageIds = []
@@ -92,8 +94,9 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
           } catch (error) { console.error(error) }
         }
         // Free pages that were taken away also leave the internet, unless another product shows them.
-        const kept = new Set(saved.previewPdf?.pageIds)
-        const gone = (stored?.previewPdf?.pageIds || []).filter((id) => !kept.has(id) && usage(content, 'media', id).every((u) => u.id === saved.id) && !imageIds(saved).includes(id))
+        const free = (r) => [r?.previewPdf, r?.previewHi?.pdf].flatMap((p) => p?.pageIds || [])
+        const kept = new Set(free(saved))
+        const gone = free(stored).filter((id) => !kept.has(id) && usage(content, 'media', id).every((u) => u.id === saved.id) && !imageIds(saved).includes(id))
         for (const m of content.media.filter((x) => gone.includes(x.id))) try { await repository.removeImage(m) } catch (error) { console.error(error) }
         await after()
         return saved

@@ -56,7 +56,7 @@ const Secure = () => <p className="secure"><Lock size={16} aria-hidden="true" />
  * tags      short labels above the title
  * byline    line under the title
  * media     video, cover, thumbnail or image
- * preview   the free preview, shown right under the price. Leave it out when the video is already in `media`
+ * preview   an eBook has one for each language instead, in item.previews. The free preview, shown right under the price. Leave it out when the video is already in `media`
  * noun      what the product is called in a sentence
  * watch     label of a second button that starts the video in `media`
  * buy       { label, title, includes, enquire, promise }
@@ -70,18 +70,24 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
   const payable = offer.price != null && !buy.enquire
   useEarly(loadCheckout, payable) // the checkout is waiting when the Buy button is tapped
   // The language is chosen here, before the checkout. With two, nothing is chosen for the customer, so nobody pays for the wrong one by accident.
-  const sold = payable ? item.languages || [] : []
+  const list = item.languages || []
+  const sold = payable ? list : []
   const [picked, setPicked] = useState('')
   const [missing, setMissing] = useState(false)
   const picker = useRef(null)
-  const language = sold.length === 1 ? sold[0].code : sold.some((l) => l.code === picked) ? picked : undefined
+  const language = list.length === 1 ? list[0].code : list.some((l) => l.code === picked) ? picked : undefined
+  // The same choice decides the free preview. Until one is made, the first preview there is, under its own language's name.
+  const two = list.length > 1 && item.previews
+  const shown = language || list.find((l) => item.previews?.[l.code])?.code
+  if (item.previews) preview = item.previews[shown]
+  const look = two ? list.some((l) => item.previews[l.code]) : Boolean(preview)
   const pick = (code) => { setPicked(code); setMissing(false) }
   const ask = () => {
     setMissing(true)
     picker.current.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     picker.current.querySelector('input')?.focus({ preventScroll: true })
   }
-  const chosen = useMemo(() => (language ? { ...offer, language } : offer), [offer, language])
+  const chosen = useMemo(() => (language && payable ? { ...offer, language } : offer), [offer, language, payable])
   const languageChoice = sold.length > 0 && <LanguagePicker item={item} value={language} onChange={pick} missing={missing} note={buy.languageNote} />
   const button = (rest) => <PurchaseButton item={chosen} enquire={buy.enquire} ask={ask} {...rest}>{buy.label}</PurchaseButton>
   return (
@@ -107,7 +113,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
                 <div className="btn-row">
                   {button()}
                   {watch && <Button className="detail-hero__watch" variant="outline" icon={Play} onClick={playVideo}>{watch}</Button>}
-                  {preview && <a className="btn btn--outline" href="#preview"><BookOpen size={18} aria-hidden="true" /><span>Free preview</span></a>}
+                  {look && <a className="btn btn--outline" href="#preview"><BookOpen size={18} aria-hidden="true" /><span>Free preview</span></a>}
                 </div>
                 {payable && <Secure />}
               </div>
@@ -116,7 +122,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
         </div>
       </section>
 
-      {preview && <FreePreview key={item.id} item={item} preview={preview} noun={noun} buy={button({ size: 'sm' })} />}
+      {look && <FreePreview key={item.id} item={item} preview={preview} noun={noun} buy={button({ size: 'sm' })} language={two ? shown : undefined} picker={two && <LanguagePicker item={item} value={language} onChange={pick} />} />}
 
       {facts?.length > 0 && (
         <div className="container">

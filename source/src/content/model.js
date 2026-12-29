@@ -52,7 +52,7 @@ export const newId = () =>
 
 /** Ids of every image a record uses. */
 export function imageIds(record) {
-  return [record.coverId, record.photoId, record.markId, record.previewThumbId, ...(record.previewPdf?.pageIds || []), ...(record.certificate?.pageIds || []), ...(record.previewPages || []).map((p) => p.imageId)].filter(Boolean)
+  return [record.coverId, record.photoId, record.markId, record.previewThumbId, ...(record.previewPdf?.pageIds || []), record.previewHi?.thumbId, ...(record.previewHi?.pdf?.pageIds || []), ...(record.certificate?.pageIds || []), ...(record.previewPages || []).map((p) => p.imageId)].filter(Boolean)
 }
 
 /** What else in the catalogue depends on this record. Deleting is blocked or explained with this. */

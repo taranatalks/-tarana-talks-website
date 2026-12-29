@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Check, FileText } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { languages } from '../data/languages.js'
 
 /**
@@ -10,7 +10,6 @@ export default function LanguagePicker({ item, value, onChange, missing, note })
   const name = useId()
   const list = item.languages || []
   if (!list.length) return null
-  const previews = list.filter((l) => l.preview && (!value || l.code === value))
   return (
     <div className="language">
       {list.length === 1 ? (
@@ -30,7 +29,6 @@ export default function LanguagePicker({ item, value, onChange, missing, note })
           {note && <p className="language__note">{note}</p>}
         </fieldset>
       )}
-      {previews.map((l) => <a key={l.code} className="text-link language__preview" href={l.preview} target="_blank" rel="noopener noreferrer"><FileText size={16} aria-hidden="true" />{languages[l.code].name} preview (PDF)</a>)}
     </div>
   )
 }

@@ -359,3 +359,4 @@
 .tongue.is-on { background: #fff; border-color: #b9add0; box-shadow: inset 4px 0 0 var(--accent); }
 .tongue__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .tongue__head h3 { margin: 0; font-size: 1.125rem; } .tongue__head h3 span { font-weight: 400; color: var(--muted); }
 .tongue > .field__help { margin: 6px 0 0; } .tongue > .fields { margin-top: 14px; }
+.tongue__preview { display: grid; gap: 14px; justify-items: start; padding-top: 16px; border-top: 1px solid var(--line); } .tongue__preview .fields { width: 100%; }

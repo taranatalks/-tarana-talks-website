@@ -23,12 +23,11 @@ const contact = [
 /** An eBook has a link for each language instead of one. What stays here is the same for both. */
 export const languageFields = [
   { key: 'drive_link', label: 'Google Drive delivery link', type: 'url', help: 'Buyers of this language get this link and no other. In Google Drive choose Share, then "Anyone with the link", then Copy link.' },
-  { key: 'preview_link', label: 'Preview PDF link (optional)', type: 'url', help: 'A free sample. Everyone can open it from the product page, so never use the delivery link here.' },
   { key: 'instructions', label: 'Delivery instructions (optional)', type: 'textarea', rows: 2, help: 'Only for this language. Leave empty to use the general ones below.' },
 ]
 const ebook = {
   ...digital, title: 'Language & Digital Delivery Settings', toggle: 'Email this eBook after payment', languages: true,
-  text: 'Switch on each language you sell and give it its own link. Customers choose on the product page, and after payment they get only the version they chose. Delivery links are private: they are never shown on the website.',
+  text: 'Switch on each language you sell and give it its own link and free preview. What the customer chooses on the product page decides both: the preview they see, and the version they get after payment. Delivery links are private: they are never shown on the website.',
   fields: digital.fields.slice(1).map((f) => ({ ...f, ...{
     button: { placeholder: 'ACCESS YOUR PRODUCT' },
     extra_links: { label: 'Additional links, for every language', help: 'Optional. Sent with both versions, so use it only for files that suit both.' },
@@ -79,7 +78,7 @@ export function tidyFulfilment({ enabled, data }, collection) {
     out.languages = Object.fromEntries(Object.entries(languagesOf(data)).map(([code, l]) => [code, { on: Boolean(l.on), ...Object.fromEntries(languageFields.map((f) => [f.key, (l[f.key] || '').trim()]).filter(([, v]) => v)) }]))
     const list = Object.entries(out.languages)
     for (const [code, l] of list) {
-      if ([l.drive_link, l.preview_link].some((u) => u && !isLink(u))) throw new Error(`The ${languageName(code)} links must be full addresses that start with https://`)
+      if (l.drive_link && !isLink(l.drive_link)) throw new Error(`The ${languageName(code)} delivery link must be a full address that starts with https://`)
     }
     // Two versions with one file would send somebody the wrong language.
     if (out.languages.en.on && out.languages.hi.on && out.languages.en.drive_link && out.languages.en.drive_link === out.languages.hi.drive_link) throw new Error('English and Hindi have the same delivery link. Give each its own file.')

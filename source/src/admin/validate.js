@@ -77,7 +77,7 @@ export function suggestions(collection, r, content) {
   if (['ebooks', 'courses', 'batches'].includes(collection)) {
     if (r.price === null || r.price === undefined || r.price === '') list.push('Add a price')
   }
-  if (previewDefault[collection] && r.previewOn !== false && !previewOf(r, collection, Boolean)) list.push({ images: 'Add free preview pages', pdf: 'Choose the preview PDF', video: collection === 'courses' ? 'Add the YouTube link of the first free lecture' : 'Add an instructor video, or switch the free preview off', text: 'Add the sample text', link: 'Add the link of the sample' }[previewTypeOf(r, collection)])
+  if (previewDefault[collection] && r.previewOn !== false && !(r.languages?.length && !r.languages.some((l) => l.code === 'en')) && !previewOf(r, collection, Boolean)) list.push({ images: 'Add free preview pages', pdf: 'Choose the preview PDF', video: collection === 'courses' ? 'Add the YouTube link of the first free lecture' : 'Add an instructor video, or switch the free preview off', text: 'Add the sample text', link: 'Add the link of the sample' }[previewTypeOf(r, collection)])
   if (collection === 'batches' && !r.introVideoUrl) list.push('Add the YouTube link of the intro video')
   if (collection === 'liveClasses' && r.id && !content.batches.some((b) => b.classId === r.id && b.status === 'published')) list.push('Publish at least one batch')
   if (r.offerOn && !r.offerLoop && r.offerEndsAt && Date.parse(r.offerEndsAt) <= Date.now()) list.push('This offer has ended. Press Start it again, or switch it off')
