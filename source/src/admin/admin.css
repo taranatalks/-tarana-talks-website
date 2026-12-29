@@ -352,3 +352,10 @@
   .photo-editor__side { padding: 20px 18px 28px; border-left: 0; border-top: 1px solid var(--line); }
   .photo-editor__foot { padding-inline: 18px; } .photo-editor__foot .btn { flex: 1 1 0; padding-inline: 10px; min-height: 50px; }
 }
+
+/* Languages of an eBook */
+.tongues { display: grid; gap: 14px; margin: 18px 0 22px; }
+.tongue { padding: 16px 18px; border: 1px solid var(--line); border-radius: 5px 5px 20px 5px; background: var(--soft); }
+.tongue.is-on { background: #fff; border-color: #b9add0; box-shadow: inset 4px 0 0 var(--accent); }
+.tongue__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .tongue__head h3 { margin: 0; font-size: 1.125rem; } .tongue__head h3 span { font-weight: 400; color: var(--muted); }
+.tongue > .field__help { margin: 6px 0 0; } .tongue > .fields { margin-top: 14px; }

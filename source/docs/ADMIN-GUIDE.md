@@ -138,11 +138,24 @@ Some chapter lists, preview pages, timings and the instructor biography were wri
 
 ## What customers receive after paying
 
-- **eBook or course**: open it, find Digital Delivery Settings, paste the Google Drive link, switch it on, save.
+- **eBook**: open it, find **Language & Digital Delivery Settings**, switch on English, Hindi or both, paste a Google Drive link for each, save. See below.
+- **Course**: open it, find Digital Delivery Settings, paste the Google Drive link, switch it on, save.
 - **Batch**: open it, find Enrolment & Confirmation Settings. Add how to join and any instructions.
 - **Instructor**: add the WhatsApp number and email once. Every batch they teach uses them.
 - Choose Preview email to see exactly what the customer gets.
 - To send an email again, open CRM & Analytics, then Transactions or Students.
+
+## English and Hindi eBooks
+
+**eBooks > the eBook > Language & Digital Delivery Settings.** English and Hindi each have a switch, a **Google Drive delivery link**, an optional **preview PDF link** and optional **delivery instructions**.
+
+- Only languages that are On are shown on the product page. With both, the customer has to choose before paying. With one, it is chosen already.
+- A published eBook needs a link for every language that is On. A language that is Off needs none, and its link is kept.
+- The buyer is emailed only the link of the version they chose. The language stays on the order and cannot be changed later.
+- If you switch a language off while somebody is paying for it, their email waits and you are told. Switch it on again, then use **Transactions > Delivery and email > Send email**.
+- In a combo, the customer chooses once. An eBook that exists in one language only is sent in that one, and the page says so.
+- For a direct UPI sale you are asked for the language. In the Google Sheet, type it after the name: `Alankaar eBook (Hindi)`.
+- Orders from before this change have no language. They were all the English version.
 
 ## Photos of people
 

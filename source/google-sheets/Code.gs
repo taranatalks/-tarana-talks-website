@@ -12,7 +12,7 @@
  */
 const SERVER = 'https://agouciguenpntsvtlbfp.supabase.co/functions/v1/shop/sync'
 const ZONE = 'Asia/Kolkata'
-const VERSION = 4
+const VERSION = 5
 const FIRST = 3 // data starts on row 3: row 1 says what the tab is, row 2 has the headings
 
 const TYPE_NAMES = { ebooks: 'eBook', courses: 'Course', liveClasses: 'Live Class', combos: 'Combo' }
@@ -33,7 +33,7 @@ const TABS = {
   transactions: {
     name: 'Transactions', note: 'One row for each payment attempt, including failed ones. Archived rows stay here but count in no figure. Filled in automatically.', key: 0, had: 23,
     columns: [['Transaction ID'], ['Lead ID'], ['Order ID'], ['Razorpay Payment ID'], ['Customer Name'], ['Customer Email'], ['Customer Phone'], ['Product Name'], ['Product ID'], ['Product Category'], ['Product Price', 'money'], ['Discount', 'money'], ['Final Amount', 'money'], ['Payment Method'], ['Payment Gateway'], ['Transaction Status'], ['Payment Initiated At', 'time'], ['Payment Completed At', 'time'], ['Refund Status'], ['Refund Amount', 'money'], ['Payment Reference'], ['Notes'], ['Gateway Fee', 'money'],
-      ['Record Status'], ['Archived At', 'time'], ['Archived By'], ['Archive Reason'], ['Restored At', 'time'], ['Restored By'], ['Razorpay Charges (2.5% + GST)', 'money']],
+      ['Record Status'], ['Archived At', 'time'], ['Archived By'], ['Archive Reason'], ['Restored At', 'time'], ['Restored By'], ['Razorpay Charges (2.5% + GST)', 'money'], ['Purchased Language']],
   },
   checkouts: {
     name: 'Checkout Activity', note: 'One row for each checkout, step by step. Filled in automatically.', key: 17, had: 18,
@@ -50,7 +50,7 @@ const TABS = {
       ['Notes', 'text', 1], ['GST Rate', 'percent'], ['GST Amount', 'money'], ['Total Ad Spend (Including GST)', 'money', 1], ['Product ID'], ['Created At', 'time'], ['Updated At', 'time'], ['Record Status']],
   },
   direct: {
-    name: 'Direct Payments', note: 'Type here for Google Pay QR and other UPI payments. Only rows you set to Verified count as revenue. Check the money in your account first.', key: 12, had: 14, manual: true,
+    name: 'Direct Payments', note: 'Type here for Google Pay QR and other UPI payments. For an eBook sold in two languages, add the language to the name, for example Alankaar eBook (Hindi). Only rows you set to Verified count as revenue. Check the money in your account first.', key: 12, had: 14, manual: true,
     columns: [['Customer Name', 'text', 1], ['Phone', 'text', 1], ['Email', 'text', 1], ['Product Purchased', 'text', 1], ['Amount Received', 'money', 1], ['UPI Transaction Reference', 'text', 1], ['Transaction Date', 'date', 1], ['Payment Screenshot/Reference', 'text', 1], ['Verification Status', 'text', 1], ['Notes', 'text', 1], ['Order ID'], ['Problem'], ['Entry ID'], ['Synced'], ['Record Status']],
   },
   followups: {
@@ -61,7 +61,7 @@ const TABS = {
 const auto = { // same shape as above, kept apart because these two came with version 3
   deliveries: {
     name: 'Digital Deliveries', note: 'One row for each paid eBook or course, with its email. Send again from the dashboard, under Transactions. Filled in automatically.', key: 0, had: 14,
-    columns: [['Delivery ID'], ['Order ID'], ['Customer ID'], ['Customer Name'], ['Customer Email'], ['Product ID'], ['Product Name'], ['Product Type'], ['Access Link'], ['Delivery Status'], ['Email Sent At', 'time'], ['Retry Count', 'count'], ['Error Message'], ['Last Attempt', 'time']],
+    columns: [['Delivery ID'], ['Order ID'], ['Customer ID'], ['Customer Name'], ['Customer Email'], ['Product ID'], ['Product Name'], ['Product Type'], ['Access Link'], ['Delivery Status'], ['Email Sent At', 'time'], ['Retry Count', 'count'], ['Error Message'], ['Last Attempt', 'time'], ['Purchased Language']],
   },
   enrolments: {
     name: 'Student Enrolments', note: 'One row for each paid place in a class. Send again from the dashboard, under Students. Filled in automatically.', key: 0, had: 20,
@@ -414,6 +414,7 @@ const paid = (o) => Boolean(o.paid_at)
 /** Razorpay's standard charge: 2.5%, plus 18% GST on that. */
 const paise = (n) => Math.round(n * 100 + 1e-7) / 100
 const chargeOn = (amount) => { const c = paise(Number(amount) * 0.025); return paise(c + paise(c * 0.18)) }
+const language = (o) => ({ en: 'English', hi: 'Hindi' }[o.language] || '')
 const recordStatus = (o) => (o.archived ? 'Archived' : 'Active')
 
 function leadRow(l) {
@@ -433,7 +434,7 @@ function transactionRows(o) {
     const refunded = settled ? Number(o.amount_refunded) : 0
     return [o.code + '-' + (i + 1), o.lead, o.code, p ? p.id : '', o.customer_name, o.customer_email, o.customer_phone, o.product_title, o.product_id, TYPE_NAMES[o.product_type], Number(o.list_price), Number(o.discount), Number(o.amount), methodName(o, p ? p.method : o.method), o.channel === 'direct' ? 'None' : 'Razorpay', status,
       time(p ? p.attempted_at : o.created_at), settled ? time((p && p.captured_at) || o.paid_at) : '', !refunded ? 'None' : refunded >= Number(o.amount_paid) ? 'Refunded' : 'Partially Refunded', refunded, o.reference || o.razorpay_order_id, [p && p.error, settled && o.refund_ids && 'Refund ' + o.refund_ids, o.notes].filter(Boolean).join('. '), Number((p && p.fee) || 0),
-      recordStatus(o), time(o.archived_at), o.archived_by, o.archive_reason, time(o.restored_at), o.restored_by, settled && o.channel === 'razorpay' && !o.charge_free ? chargeOn(o.amount_paid) : 0]
+      recordStatus(o), time(o.archived_at), o.archived_by, o.archive_reason, time(o.restored_at), o.restored_by, settled && o.channel === 'razorpay' && !o.charge_free ? chargeOn(o.amount_paid) : 0, language(o)]
   })
 }
 
@@ -442,7 +443,7 @@ function checkoutRow(o) {
   return [o.lead, o.customer_name, o.customer_email, o.customer_phone, o.product_title, Number(o.amount), time(o.clicked_at), time(o.created_at), o.razorpay_order_id ? 'Yes' : 'No', time(o.opened_at), time(o.attempted_at), time(o.paid_at), o.status === 'abandoned' ? time(o.abandoned_at) : '', time(o.failed_at), time(o.last_activity), f === 'Required' ? 'Yes' : 'No', f || 'Not Required', o.code, recordStatus(o)]
 }
 
-const deliveryRow = (d) => [d.code, d.order_code, d.lead, d.name, d.email, d.product_id, d.product_title, TYPE_NAMES[d.product_type], d.links.length ? d.links[0].url : '', d.mail_status, time(d.sent_at), Math.max(0, d.attempts - 1), d.error, time(d.last_attempt)]
+const deliveryRow = (d) => [d.code, d.order_code, d.lead, d.name, d.email, d.product_id, d.product_title, TYPE_NAMES[d.product_type], d.links.length ? d.links[0].url : '', d.mail_status, time(d.sent_at), Math.max(0, d.attempts - 1), d.error, time(d.last_attempt), language(d)]
 const enrolmentRow = (e) => [e.code, e.student_id, e.lead, e.name, e.email, e.phone, e.batch_id, e.class_title, e.batch_title, e.instructor_name, e.reference, e.payment, Number(e.amount), ORDER_STATUS[e.payment_status], e.status, time(e.created_at), e.mail_status, time(e.sent_at), e.order_code, e.error]
 
 function apply(data) {
@@ -454,7 +455,7 @@ function apply(data) {
   // undefined leaves a cell as it is. Removed entries stay, marked, so nothing disappears from this record.
   upsert(TABS.ads, data.ads.map((a) => [dateOnly(a.spend_date), a.campaign, a.ad_set, a.ad_name, a.product_title, Number(a.amount), a.impressions, a.reach, a.link_clicks, a.landing_views, a.checkouts, a.purchases, a.purchase_value, a.deleted ? 'YES' : '', '', a.id, undefined,
     a.notes, Number(a.gst_rate) / 100, Number(a.gst_amount), Number(a.total), a.product_id, time(a.created_at), time(a.updated_at), a.deleted ? 'Removed' : 'Active']))
-  upsert(TABS.direct, data.direct.map((o) => [o.customer_name, o.customer_phone, o.customer_email, o.product_title, Number(o.amount), o.reference, dateOnly(Utilities.formatDate(new Date(o.paid_at || o.created_at), ZONE, 'yyyy-MM-dd')), undefined, paid(o) ? 'Verified' : o.status === 'rejected' ? 'Rejected' : DIRECT_STATUS[0], o.notes, o.code, '', o.id, undefined, recordStatus(o)]))
+  upsert(TABS.direct, data.direct.map((o) => [o.customer_name, o.customer_phone, o.customer_email, o.product_title + (language(o) && o.product_type === 'ebooks' && !/\((English|Hindi)\)$/.test(o.product_title) ? ' (' + language(o) + ')' : ''), Number(o.amount), o.reference, dateOnly(Utilities.formatDate(new Date(o.paid_at || o.created_at), ZONE, 'yyyy-MM-dd')), undefined, paid(o) ? 'Verified' : o.status === 'rejected' ? 'Rejected' : DIRECT_STATUS[0], o.notes, o.code, '', o.id, undefined, recordStatus(o)]))
   upsert(TABS.followups, data.followups.map((f) => [f.name, f.phone, f.email, f.product_title, time(f.activity), f.reason, f.priority, f.status, time(f.last_contacted), dateOnly(f.next_date), f.notes, '', f.id, undefined, f.archived ? 'Archived' : 'Active']))
 }
 
@@ -565,23 +566,23 @@ function prepareTabs() {
 /** Adds the columns this version needs to a tab made earlier. Your own columns on the right move along. */
 function extend(sheet, tab) {
   const width = tab.columns.length
-  const extra = width - tab.had
-  if (!extra) return false
   const max = sheet.getMaxColumns()
-  const next = max > tab.had ? plain(sheet.getRange(2, tab.had + 1).getValues()[0][0]) : ''
-  if (next === tab.columns[tab.had][0]) return false
-  const used = max > tab.had && sheet.getLastColumn() > tab.had
-  if (used) sheet.insertColumnsBefore(tab.had + 1, extra)
+  let have = tab.had // the first version's columns, and then each later one that is already there
+  while (have < width && max > have && plain(sheet.getRange(2, have + 1).getValues()[0][0]) === tab.columns[have][0]) have++
+  const extra = width - have
+  if (!extra) return false
+  const used = max > have && sheet.getLastColumn() > have
+  if (used) sheet.insertColumnsBefore(have + 1, extra)
   else if (max < width) sheet.insertColumnsAfter(max, width - max)
-  const added = tab.columns.slice(tab.had)
-  sheet.getRange(2, tab.had + 1, 1, extra).setValues([added.map((c) => c[0])]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#463561')
+  const added = tab.columns.slice(have)
+  sheet.getRange(2, have + 1, 1, extra).setValues([added.map((c) => c[0])]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#463561')
   sheet.getRange(1, 1).setValue(tab.note)
   added.forEach((c, i) => {
-    sheet.setColumnWidth(tab.had + i + 1, /Notes|Reason|By$/.test(c[0]) ? 200 : 150)
-    if (c[2]) sheet.getRange(2, tab.had + i + 1).setBackground('#dbad43').setFontColor('#29203a')
+    sheet.setColumnWidth(have + i + 1, /Notes|Reason|By$/.test(c[0]) ? 200 : 150)
+    if (c[2]) sheet.getRange(2, have + i + 1).setBackground('#dbad43').setFontColor('#29203a')
   })
-  if (tab === TABS.ads) sheet.getRange(2, 6).setValue(tab.columns[5][0])
-  sheet.showColumns(tab.had + 1, extra) // a column added beside a hidden one can arrive hidden
+  if (tab === TABS.ads && have === tab.had) sheet.getRange(2, 6).setValue(tab.columns[5][0])
+  sheet.showColumns(have + 1, extra) // a column added beside a hidden one can arrive hidden
   decorate(sheet, tab)
   return true
 }

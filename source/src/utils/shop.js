@@ -93,8 +93,9 @@ export const comboOwned = (combo, email, phone) => fetch(`${supabaseUrl}/rest/v1
 
 export const newKey = uuid
 /** `meta` holds Meta's own identifiers, and only when the visitor allowed ad tracking. */
-export const startCheckout = (key, target, details, meta) =>
-  send('checkout', { key, ...target, ...details, consent: true, visitor: visitor().id, first_visit: visitor().first, from: source(), test: testCode(), meta }, { tries: 3 })
+/** `language` goes along in `from`. The database checks that it is on sale, keeps it on the order and never changes it. */
+export const startCheckout = (key, { language, ...target }, details, meta) =>
+  send('checkout', { key, ...target, ...details, consent: true, visitor: visitor().id, first_visit: visitor().first, from: { ...source(), ...(language && { language }) }, test: testCode(), meta }, { tries: 3 })
 export const reportProgress = (order, type, meta) => send('progress', { order, type, meta }, { tries: 2, keepalive: true }).catch(() => {})
 export const checkPayment = (order, response) =>
   send('verify', { order, ...(response && { payment: response.razorpay_payment_id, signature: response.razorpay_signature }) }, { tries: 3 })

@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import { useAdmin } from '../AdminContext.jsx'
 import { crm } from './api.js'
+import { languageName } from '../../data/languages.js'
 
 const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 const words = { Pending: 'Email waiting', Processing: 'Email being sent', Delivered: 'Email sent', Failed: 'Email failed', 'Retry Required': 'Email will be retried', 'Not Eligible': 'No email', Cancelled: 'Cancelled' }
@@ -42,6 +43,7 @@ export default function DeliveryDialog({ order, onClose }) {
           <>
             <table className="gst sums"><tbody>
               <tr><th scope="row">Product</th><td>{d.order.title}</td></tr>
+              {d.order.language && <tr><th scope="row">Purchased language</th><td>{languageName(d.order.language)}</td></tr>}
               {e && <><tr><th scope="row">Student ID</th><td>{e.student_id}</td></tr><tr><th scope="row">Enrolment reference</th><td>{e.reference}</td></tr><tr><th scope="row">Batch</th><td>{e.batch_title || 'Not chosen'}</td></tr><tr><th scope="row">Instructor</th><td>{e.instructor_name || 'Not chosen'}</td></tr><tr><th scope="row">Enrolment</th><td>{e.status}, {when(e.created_at)}</td></tr></>}
               <tr><th scope="row">Email</th><td><MailBadge status={record?.mail_status} /></td></tr>
               {record?.last_attempt && <tr><th scope="row">Last attempt</th><td>{when(record.last_attempt)}</td></tr>}

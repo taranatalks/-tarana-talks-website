@@ -3,7 +3,8 @@ import { collections } from '../model.js'
 
 const snake = (s) => s.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())
 const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase())
-const managed = new Set(['createdAt', 'updatedAt'])
+// `languages` is worked out by the database from the delivery settings, so it is never saved with an eBook.
+const managed = new Set(['createdAt', 'updatedAt', 'languages'])
 
 export function toRow(collection, record) {
   const { fields } = collections[collection]
@@ -18,6 +19,9 @@ export function toRow(collection, record) {
   if (collection !== 'categories' && collection !== 'media') row.details = details
   return row
 }
+
+/** Puts the languages on sale beside each eBook: [{ code, preview }]. Never a delivery link. */
+export const addLanguages = (content, map) => content.ebooks.forEach((e) => { e.languages = map?.[e.id] || [] })
 
 export function fromRow(collection, { details, ...row }, base = '') {
   const record = { ...details }

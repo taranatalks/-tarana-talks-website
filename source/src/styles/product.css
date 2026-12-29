@@ -258,3 +258,24 @@
   .one__foot .btn { flex: 0 1 auto; padding-inline: 24px; }
 }
 @media (min-width: 1000px) { .one .card__text { font-size: 1.125rem; } }
+
+/* ---------- Language of an eBook ---------- */
+.language { width: 100%; min-width: 0; margin: 16px 0 14px; }
+.language__only { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.9688rem; color: var(--muted); }
+.language__only strong { padding: 5px 13px; border-radius: 3px 3px 11px 3px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--primary); font-weight: 600; }
+.language__set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.language__set legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 0.9688rem; color: var(--primary); }
+.language__options { display: grid; grid-template-columns: 1fr 1fr; width: 264px; max-width: 100%; padding: 4px; gap: 4px; border-radius: 5px 5px 17px 5px; background: #fff; box-shadow: inset 0 0 0 1px #cfc5de; }
+.language__options label { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 6px 10px; border-radius: 3px 3px 13px 3px; background: var(--secondary); color: var(--primary); font-weight: 600; line-height: 1.35; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.language__options label:not(:last-child) { border-radius: 3px; }
+.language__options label.is-on { background: var(--primary); color: #fff; }
+.language__options svg { flex: none; color: var(--accent); }
+.language__options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.language__options label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .language__options label:not(.is-on):hover { background: #ddd5e8; } }
+.language__set.is-missing .language__options { box-shadow: inset 0 0 0 2px #b3324a; }
+.language__missing { margin: 8px 0 0; font-weight: 500; font-size: 0.9375rem; color: #a3263a; }
+.language__note { margin: 8px 0 0; font-size: 0.9375rem; color: var(--muted); }
+.language__preview { display: inline-flex; align-items: center; gap: 6px; margin: 4px 18px 0 0; padding-block: 8px; font-size: 0.9375rem; }
+.buy .language__only strong { background: #fff; }
+.checkout__language { display: block; margin-top: 2px; font-weight: 500; color: var(--muted); }

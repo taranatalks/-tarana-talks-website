@@ -13,6 +13,7 @@ import { chooseAds, metaCheckout, metaIds, metaLead, metaPurchase } from '../uti
 import { useAdState } from './AdConsent.jsx'
 import { site } from '../data/site.js'
 import { productTypes } from '../content/model.js'
+import { languageName } from '../data/languages.js'
 
 const remembered = () => { try { return JSON.parse(sessionStorage.getItem('tt-details')) || {} } catch { return {} } }
 
@@ -57,7 +58,8 @@ export default function CheckoutDialog({ item, onClose }) {
   const [delivery, setDelivery] = useState(null)
   const [owned, setOwned] = useState([])
   const ads = useAdState()
-  const target = item.classId ? { batch: item.id } : { product: item.id }
+  const target = item.classId ? { batch: item.id } : { product: item.id, language: item.language }
+  const version = languageName(item.language)
 
   useEffect(() => {
     alive.current = true
@@ -92,7 +94,7 @@ export default function CheckoutDialog({ item, onClose }) {
     ref.current?.close()
     const checkout = new Razorpay({
       key: current.key, order_id: current.razorpay, amount: current.amount, currency: current.currency,
-      name: site.name, description: current.title,
+      name: site.name, description: version ? `${current.title} (${version})` : current.title,
       prefill: { name: current.name, email: current.email, contact: current.phone },
       theme: { color: '#463561' },
       handler: (response) => { ref.current?.showModal(); settle(current, response) },
@@ -133,7 +135,8 @@ export default function CheckoutDialog({ item, onClose }) {
       await pay(result)
     } catch (err) {
       if (ref.current && !ref.current.open) ref.current.showModal()
-      setError(err.message)
+      // The owner can switch a language off, or a second one on, while this page is open.
+      setError(!/no longer available/.test(err.message) ? err.message : version ? `The ${version} version cannot be bought right now. Reload the page to see what is available.` : `${err.message} Reload the page to see what is available.`)
       setStep('form')
     }
   }
@@ -158,7 +161,7 @@ export default function CheckoutDialog({ item, onClose }) {
         {(step === 'form' || busy) && (
           <form onSubmit={submit} onFocus={wake}>
             <h2 id="checkout-title">{busy ? 'One moment' : 'Your details'}</h2>
-            <p className="checkout__item"><span>{item.title}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small repeats={item.offer.repeats} />}</span>}</p>
+            <p className="checkout__item"><span>{item.title}{version && <small className="checkout__language">{version} version</small>}</span>{price && <strong>{item.offer && <><span className="visually-hidden">Original price </span><s>{formatPrice(item.originalPrice, item.currency)}</s> </>}{price}{item.priceUnit && <small> {unitLabel(item.priceUnit)}</small>}</strong>}{item.offer && <span className="checkout__offer"><b>{item.offer.label}</b>{item.offer.percent > 0 && <em>You save {item.offer.percent}%</em>}{item.offer.timer && <Countdown until={item.offer.until} small repeats={item.offer.repeats} />}</span>}</p>
             <fieldset disabled={busy}>
               <label><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={100} defaultValue={details.name} /></label>
               <label><span>Email</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={details.email} aria-describedby="checkout-email" /><small id="checkout-email">{item.classId ? 'Your joining details are sent here.' : item.type === 'combos' ? 'All your links are sent here. Please check the spelling.' : 'Your link is sent here. Please check the spelling.'}</small></label>
@@ -186,7 +189,7 @@ export default function CheckoutDialog({ item, onClose }) {
           <>
             <CircleCheck className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
             <h2 id="checkout-title">Payment received</h2>
-            <p>Thank you. Your payment for <strong>{item.title}</strong> is confirmed{order && <>, order {order.code}</>}. {delivery === 'digital' ? item.type === 'combos' ? `One email with the links to ${item.items.length === 2 ? 'both' : `all ${item.items.length}`} products is on its way to` : 'Your access link is on its way to' : delivery === 'class' ? 'Your Student ID and class details are on their way to' : 'We will send the next steps to'} <strong>{details.email}</strong>.</p>
+            <p>Thank you. Your payment for <strong>{item.title}{version && `, ${version} version`}</strong> is confirmed{order && <>, order {order.code}</>}. {delivery === 'digital' ? item.type === 'combos' ? `One email with the links to ${item.items.length === 2 ? 'both' : `all ${item.items.length}`} products is on its way to` : 'Your access link is on its way to' : delivery === 'class' ? 'Your Student ID and class details are on their way to' : 'We will send the next steps to'} <strong>{details.email}</strong>.</p>
             {delivery && <p>It usually arrives within 10 minutes. <strong>If it is not in your inbox, look in your Spam folder.</strong> Still not there? Message us and we will send it again.</p>}
             <div className="btn-row"><Button onClick={close}>Done</Button>{help}</div>
           </>

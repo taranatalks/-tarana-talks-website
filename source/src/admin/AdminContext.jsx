@@ -5,6 +5,7 @@ import { mode } from '../content/repositories/config.js'
 import { emptyContent, imageIds, usage } from '../content/model.js'
 import { useContent } from '../content/ContentProvider.jsx'
 import { schemas } from './schemas.js'
+import { languageProblem } from './fulfilment.js'
 
 const AdminContext = createContext(null)
 export const useAdmin = () => useContext(AdminContext)
@@ -101,6 +102,11 @@ export function AdminProvider({ repository, user, onSignOut, children }) {
         setNotice(null)
         try {
           const next = { ...record, ...patch }
+          if (collection === 'ebooks' && patch.status === 'published' && mode === 'backend') {
+            const s = await (await import('./crm/api.js')).crm.settings(record.id)
+            const problem = languageProblem(s?.data || {})
+            if (problem) throw new Error(`${record.title} is not published yet. ${problem}`)
+          }
           await repository.save(collection, 'offerOn' in next ? withTiming(next, record) : next)
           await after()
           notify(message)

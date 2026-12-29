@@ -4,7 +4,7 @@
  * Also used by scripts/generate-static-pages.mjs at build time.
  */
 import { collections, collectionNames, emptyContent } from '../model.js'
-import { fromRow } from './rows.js'
+import { addLanguages, fromRow } from './rows.js'
 
 const PAGE = 1000
 
@@ -14,7 +14,9 @@ async function together(url, key) {
     const res = await fetch(`${url}/rest/v1/rpc/catalogue`, { headers: { apikey: key } })
     const all = res.ok && await res.json()
     if (!all || !collectionNames.every((n) => n === 'combos' || Array.isArray(all[collections[n].table]))) return null
-    return Object.fromEntries(collectionNames.map((n) => [n, (all[collections[n].table] || []).map((r) => fromRow(n, r, url))]))
+    const content = Object.fromEntries(collectionNames.map((n) => [n, (all[collections[n].table] || []).map((r) => fromRow(n, r, url))]))
+    addLanguages(content, all.languages)
+    return content
   } catch { return null }
 }
 

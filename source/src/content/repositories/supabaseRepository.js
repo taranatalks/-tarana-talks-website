@@ -5,7 +5,7 @@
  */
 import { createClient } from '@supabase/supabase-js'
 import { collections, collectionNames, emptyContent, newId } from '../model.js'
-import { fromRow, toRow } from './rows.js'
+import { addLanguages, fromRow, toRow } from './rows.js'
 import { supabaseUrl, supabaseKey } from './config.js'
 import { session } from './session.js'
 import { asset } from '../../utils/links.js'
@@ -37,13 +37,14 @@ export const supabaseRepository = {
 
   async loadAll() {
     const content = emptyContent()
-    await Promise.all(collectionNames.map(async (name) => {
+    const [languages] = await Promise.all([client.rpc('ebook_languages'), ...collectionNames.map(async (name) => {
       for (let from = 0; ; from += PAGE) {
         const rows = check(await client.from(collections[name].table).select('*').order('id').range(from, from + PAGE - 1))
         content[name].push(...rows.map((r) => fromRow(name, r, supabaseUrl)))
         if (rows.length < PAGE) break
       }
-    }))
+    })])
+    addLanguages(content, languages.data)
     return content
   },
 

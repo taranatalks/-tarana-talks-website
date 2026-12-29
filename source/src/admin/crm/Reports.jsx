@@ -1,3 +1,4 @@
+import { languageName } from '../../data/languages.js'
 import { Link } from 'react-router-dom'
 import { CircleCheck, MessageCircle, TriangleAlert } from 'lucide-react'
 import { Bars, Columns, Tile } from './charts.jsx'
@@ -87,7 +88,7 @@ export function SalesView({ report: r, purchases }) {
           <ul className="records">{purchases.map((o) => (
             <li key={o.id}>
               <div><strong>{o.customer_name}</strong><span>{[o.customer_phone, o.customer_email].filter(Boolean).join(', ')}</span></div>
-              <div><span>{o.product_title}</span><span>{o.code}, {new Date(o.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}</span></div>
+              <div><span>{o.product_title}{o.language && ` (${languageName(o.language)})`}</span><span>{o.code}, {new Date(o.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}</span></div>
               <strong className="records__amount">{money(o.amount_paid)}{o.amount_refunded > 0 && <small> {money(o.amount_refunded)} refunded</small>}</strong>
             </li>))}
           </ul>

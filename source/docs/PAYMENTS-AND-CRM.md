@@ -87,7 +87,7 @@ If only some payments were free during an offer, leave the switch on and choose 
 
 ## Update the Sheet script
 
-In the Sheet: **Extensions > Apps Script**, replace all the code with `google-sheets/Code.gs`, save, then choose **Tarana Talks > Update now**. New columns are added after the existing ones. Your rows, your own columns and your connection stay.
+In the Sheet: **Extensions > Apps Script**, replace all the code with `google-sheets/Code.gs`, save, then choose **Tarana Talks > Update now**. New columns are added after the existing ones. Your rows, your own columns and your connection stay. Version 5 adds **Purchased Language** to Transactions and Digital Deliveries. Until then the language stands after the eBook name.
 
 ## Daily use
 
@@ -163,6 +163,7 @@ Customer's phone          makes photos and video small (about 0.3 MB a photo, at
 | `supabase/notices.sql` | Emails to the owner: partner enquiries, new students, paid orders that were not delivered. Run once, after `partners.sql` |
 | `supabase/mailer.sql`, `supabase/functions/mailer` | Sending email from contact@taranatalks.com. Run once, after `notices.sql` |
 | `supabase/combos.sql` | Combo offers: `combos`, what each order contained (`order_items`), one email with every link, reports. Run once, after `signin-2.sql`. The `shop` function needs no change. The rule for what can be sold is in `private.combo` and, for the pages, in `src/content/combos.js`: change both together |
+| `supabase/languages.sql` | English and Hindi eBooks: `language` on orders, order items and deliveries, links per language in `fulfilment_settings.data.languages`. Run once, after `combos.sql`. The browser sends the choice in `from.language`, the database checks it. The `shop` function needs no change. |
 | `src/utils/reviewMedia.js` | Makes photos and videos small, in the browser |
 | `src/components/reviews/` | The list and the form |
 | `src/admin/Reviews.jsx` | The dashboard page |

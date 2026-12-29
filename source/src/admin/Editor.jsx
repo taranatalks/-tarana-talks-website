@@ -12,7 +12,7 @@ import { ConfirmDialog, StatusBadge } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
 import { byPath, nameOf, schemas } from './schemas.js'
 import { suggestions, tidy, validate } from './validate.js'
-import { blankFulfilment, kinds, tidyFulfilment } from './fulfilment.js'
+import { blankFulfilment, kinds, languageProblem, languagesOf, tidyFulfilment } from './fulfilment.js'
 import { slugify } from '../content/model.js'
 
 const Fulfilment = late(() => import('./Fulfilment.jsx'))
@@ -86,6 +86,14 @@ function Form({ collection, record, parent }) {
     // The link that buyers receive must never be the free sample.
     const paid = after?.data?.drive_link?.trim(), file = (v) => v.match(/[-\w]{25,}/)?.[0] || v.replace(/\/$/, '')
     if (paid && clean.previewLink && file(paid) === file(clean.previewLink)) found.previewLink = 'This is the link buyers receive after paying. Use a separate sample.'
+    let delivery = ''
+    if (collection === 'ebooks' && after) {
+      const versions = Object.values(languagesOf(after.data)).map((l) => ({ paid: l.drive_link?.trim(), free: l.preview_link?.trim() }))
+      const secret = new Set(versions.filter((l) => l.paid).map((l) => file(l.paid)))
+      if (clean.previewLink && secret.has(file(clean.previewLink))) found.previewLink = 'This is a link buyers receive after paying. Use a separate sample.'
+      if (versions.some((l) => l.free && secret.has(file(l.free)))) delivery = 'A preview link is the same file as a delivery link. Everyone could read the whole eBook for free. Use a separate sample.'
+      else if (clean.status === 'published') delivery = languageProblem(after.data)
+    }
     setErrors(found)
     setProblem('')
     const first = Object.keys(found)[0]
@@ -95,7 +103,7 @@ function Form({ collection, record, parent }) {
       return
     }
     let rules
-    try { rules = afterDirty && tidyFulfilment(after) } catch (error) { setProblem(error.message); document.getElementById('delivery')?.scrollIntoView({ block: 'start' }); return }
+    try { if (delivery) throw new Error(delivery); rules = afterDirty && tidyFulfilment(after, collection) } catch (error) { setProblem(error.message); document.getElementById('delivery')?.scrollIntoView({ block: 'start' }); return }
     setBusy(true)
     closeNotice()
     try {

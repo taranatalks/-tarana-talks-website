@@ -5,6 +5,7 @@ import { DetailSection } from './sections/parts.jsx'
 import ComboCover from '../components/ComboCover.jsx'
 import CoverImage from '../components/CoverImage.jsx'
 import Button from '../components/Button.jsx'
+import { languageName } from '../data/languages.js'
 import { productTypes } from '../content/model.js'
 import { formatPrice } from '../utils/format.js'
 
@@ -17,7 +18,7 @@ export default function ComboTemplate({ item }) {
       parent={{ to: '/combos', label: 'Combo Offers' }}
       tags={['Combo offer', `${item.items.length} products`]}
       media={<ComboCover item={item} alt={`${item.title}: ${item.items.map((i) => i.title).join(', ')}`} eager open frame={[100, 700]} />}
-      buy={{ label: 'Buy Combo', title: 'Get the combo', includes: item.items.map((i) => i.title), promise: 'One payment. Every link comes in one email.' }}
+      buy={{ label: 'Buy Combo', title: 'Get the combo', includes: item.items.map((i) => i.title), promise: 'One payment. Every link comes in one email.', languageNote: item.items.filter((i) => i.languages?.length === 1).map((i) => `${i.title} is in ${languageName(i.languages[0].code)} only.`).join(' ') }}
       related={<RelatedProduct item={item} />}
     >
       <DetailSection title="Everything in this combo">

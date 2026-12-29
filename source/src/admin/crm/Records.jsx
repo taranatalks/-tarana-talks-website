@@ -4,6 +4,7 @@ import Button from '../../components/Button.jsx'
 import { useAdmin } from '../AdminContext.jsx'
 import { ConfirmDialog } from '../ui.jsx'
 import { crm } from './api.js'
+import { languages } from '../../data/languages.js'
 import { ArchiveDialog } from './Transactions.jsx'
 import { dayText, midnight, money, statusNames } from './metrics.js'
 
@@ -18,21 +19,25 @@ function useList(kind, test) {
 }
 const Loading = ({ error, load }) => error ? <div className="panel" role="alert"><h2>This list could not be loaded</h2><p className="panel__text">{error}</p><Button onClick={load}>Try again</Button></div> : <p className="loading" role="status">Loading</p>
 
-function ProductSelect({ batches }) {
+function ProductSelect({ batches, ask }) {
   const { content } = useAdmin()
+  const [id, setId] = useState('')
+  const two = (p) => content.ebooks.find((e) => e.id === p)?.languages?.length > 1
+  const choose = ask && (two(id) || content.combos.find((c) => c.id === id)?.productIds?.some(two))
   return (
-    <select name="product" required defaultValue=""><option value="" disabled>Choose a product</option>
+    <><select name="product" required value={id} onChange={(e) => setId(e.target.value)}><option value="" disabled>Choose a product</option>
       {[['ebooks', 'eBooks'], ['courses', 'Courses'], ['liveClasses', 'Live classes'], ['combos', 'Combo offers']].map(([t, label]) => content[t].length > 0 && <optgroup key={t} label={label}>{content[t].flatMap((p) => { const own = t === 'liveClasses' && batches ? content.batches.filter((b) => b.classId === p.id) : []; return own.length ? own.map((b) => <option key={b.id} value={b.id}>{p.title}: {b.title}</option>) : <option key={p.id} value={p.id}>{p.title}</option> })}</optgroup>)}
     </select>
+    {choose && <select name="language" required defaultValue="" aria-label="Language the customer bought"><option value="" disabled>Which language?</option>{Object.entries(languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}</select>}</>
   )
 }
 /** Name, contact and product fields shared by both forms. */
-const People = ({ batches }) => (
+const People = ({ batches, ask }) => (
   <>
     <label><span>Customer name (required)</span><input name="name" required maxLength={100} /></label>
     <label><span>Phone</span><input name="phone" type="tel" maxLength={20} /></label>
     <label><span>Email</span><input name="email" type="email" maxLength={200} /></label>
-    <label><span>Product (required)</span><ProductSelect batches={batches} /></label>
+    <label><span>Product (required)</span><ProductSelect batches={batches} ask={ask} /></label>
   </>
 )
 
@@ -130,7 +135,7 @@ export function DirectView() {
       <p className="panel__text">For Google Pay QR and other UPI payments that did not go through Razorpay. A payment counts as revenue only after you have seen the money in your account and verified it here.</p>
       {adding && (
         <EntryForm label="Save payment" onClose={() => setAdding(false)} save={async (p) => { await crm.recordDirect(p); setAdding(false); notify('Saved. Verify it once you see the money.'); load() }}>
-          <People batches />
+          <People batches ask />
           <label><span>Amount received (₹, required)</span><input name="amount" type="number" min="1" step="0.01" required /></label>
           <label><span>UPI transaction ID</span><input name="reference" maxLength={80} /></label>
           <label><span>Date (required)</span><input name="date" type="date" required defaultValue={dayText(midnight())} max={dayText(midnight())} /></label>
@@ -140,7 +145,7 @@ export function DirectView() {
       {list.length ? <ul className="records">{list.map((o) => (
         <li key={o.id}>
           <div><strong>{o.customer_name}</strong><span>{[o.customer_phone, o.customer_email].filter(Boolean).join(', ')}</span></div>
-          <div><span>{o.product_title}</span><span>{[o.reference && `UPI ${o.reference}`, new Date(o.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }), o.notes].filter(Boolean).join(', ')}</span></div>
+          <div><span>{o.product_title}{o.language && ` (${languages[o.language].name})`}</span><span>{[o.reference && `UPI ${o.reference}`, new Date(o.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }), o.notes].filter(Boolean).join(', ')}</span></div>
           <strong className="records__amount">{money(o.amount)}{o.amount_refunded > 0 && <small> {money(o.amount_refunded)} refunded</small>}</strong>
           <span className={`badge ${o.paid_at ? 'badge--published' : ''}`}>{o.status === 'pending' ? 'Pending verification' : o.status === 'successful' ? 'Verified' : statusNames[o.status]}</span>
           <span className="records__do">

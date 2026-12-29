@@ -132,7 +132,9 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
   const goods = byId([...raw.ebooks.map(common('ebooks')), ...raw.courses.map(common('courses'))].map((r) => ({ ...r, ...priceNow(r) })))
   const everyCombo = live(raw.combos || []).map((c) => {
     const s = comboState(c, goods)
-    return { ...c, type: 'combos', image: '', items: s.items.filter((i) => includeDrafts || i.status === 'published'), price: s.price, originalPrice: s.original, saved: s.saved, problem: s.problem,
+    // An eBook sold in two languages makes the whole combo ask once. See private.combo_languages.
+    const both = s.items.some((i) => i.languages?.length > 1)
+    return { ...c, type: 'combos', languages: both ? [{ code: 'en' }, { code: 'hi' }] : [], image: '', items: s.items.filter((i) => includeDrafts || i.status === 'published'), price: s.price, originalPrice: s.original, saved: s.saved, problem: s.problem,
       offer: s.problem && !(s.saved > 0) ? null : { label: 'Combo offer', percent: s.percent, note: '', ...comboTimer(c) } }
   })
   const combos = everyCombo.filter((c) => includeDrafts || !c.problem)

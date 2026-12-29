@@ -67,6 +67,7 @@ export default function Connections({ showTest }) {
           <Check ok={recent}>{s.last_sync ? `Last updated ${when(s.last_sync)}` : 'The Sheet has not connected yet'}</Check>
         </ul>
         {s.last_sync && !recent && <p className="field__error">The Sheet has not updated for over an hour. Nothing is lost. Open the Sheet and choose Tarana Talks, then Update now.</p>}
+        {Number(s.sheet_version) >= 3 && Number(s.sheet_version) < 5 && <p className="panel__text">Your Sheet shows the language after the eBook name. Paste in the newest script to get a separate Purchased Language column.</p>}
         {s.last_sync && !(Number(s.sheet_version) >= 3) && <p className="field__error">Your Sheet uses the older script, so customer emails are not being sent yet. Paste in the new one, then choose Tarana Talks, Send me a test email. Waiting emails go out by themselves after that.</p>}
         {key ? <><p className="panel__text">Copy this key now. It is shown only once. In the Sheet, choose <strong>Tarana Talks, then Connect</strong>, and paste it there.</p><Copy text={key} label="Sheet key" /></> : (
           <div className="btn-row">

@@ -2,10 +2,13 @@ import DetailLayout from './DetailLayout.jsx'
 import Sections from './sections/index.jsx'
 import RelatedProduct from './RelatedProduct.jsx'
 import Book3D from '../components/Book3D.jsx'
+import { languageName } from '../data/languages.js'
 
 /** Master template for every eBook. Section order is in layouts.js. */
 export default function EbookTemplate({ item }) {
-  const facts = [...(item.facts || [])]
+  // The languages on sale are the truth, whatever was typed under Quick facts.
+  const spoken = (item.languages || []).map((l) => languageName(l.code)).join(' and ')
+  const facts = (item.facts || []).map((f) => (spoken && /^language$/i.test(f.label?.trim()) ? { ...f, value: spoken } : f))
   if (item.level) facts.splice(2, 0, { label: 'Level', value: item.level })
   return (
     <DetailLayout

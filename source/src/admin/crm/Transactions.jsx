@@ -4,6 +4,7 @@ import Button from '../../components/Button.jsx'
 import { useAdmin } from '../AdminContext.jsx'
 import { ConfirmDialog } from '../ui.jsx'
 import { crm } from './api.js'
+import { languageName } from '../../data/languages.js'
 import DeliveryDialog, { MailBadge } from './DeliveryDialog.jsx'
 import { chargeOn, methodNames, money, statusNames } from './metrics.js'
 
@@ -108,7 +109,7 @@ export function TransactionsView({ test }) {
           <li key={o.id}>
             {archived && <input type="checkbox" aria-label={`Select ${o.code}`} checked={picked.includes(o.id)} onChange={() => setPicked((p) => (p.includes(o.id) ? p.filter((x) => x !== o.id) : [...p, o.id]))} />}
             <div><strong>{o.customer_name}</strong><span>{[o.customer_phone, o.customer_email].filter(Boolean).join(', ')}</span></div>
-            <div><span>{o.product_title}{o.items && <small className="txn-items">Combo: {o.items.join(', ')}</small>}</span><span>{[o.code, when(o.created_at), o.method && methodNames[o.method]].filter(Boolean).join(', ')}</span>
+            <div><span>{o.product_title}{o.language && !o.items && <> <span className="badge badge--language">{languageName(o.language)}</span></>}{o.items && <small className="txn-items">Combo: {o.items.join(', ')}</small>}</span><span>{[o.code, when(o.created_at), o.method && methodNames[o.method]].filter(Boolean).join(', ')}</span>
               {!archived && o.channel === 'razorpay' && o.paid_at && <span className="txn-charge">{o.charge_free ? 'No Razorpay charge (offer)' : `Razorpay charge ${money(chargeOn(o.amount_paid))}`} <button type="button" className="link-btn" onClick={() => free(o)}>{o.charge_free ? 'Add charge' : 'Mark as free'}</button></span>}
               {!archived && o.paid_at && <span className="txn-mail"><MailBadge status={o.mail} />{o.student_id && <span>{o.student_id}</span>}<button type="button" className="link-btn" onClick={() => setAsk({ mail: o.id })}>{o.product_type === 'liveClasses' ? 'Enrolment and email' : 'Delivery and email'}</button></span>}
               {archived && <span className="txn-why"><strong>{o.archive_reason}</strong>. Archived {when(o.archived_at)} by {o.archived_by}</span>}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, Lock, Play } from 'lucide-react'
 import Price from '../components/Price.jsx'
@@ -6,6 +6,8 @@ import PurchaseButton, { loadCheckout } from '../components/PurchaseButton.jsx'
 import Button from '../components/Button.jsx'
 import Stars from '../components/Stars.jsx'
 import Reviews from '../components/reviews/Reviews.jsx'
+import LanguagePicker from '../components/LanguagePicker.jsx'
+import { languageName } from '../data/languages.js'
 import FreePreview from '../components/FreePreview.jsx'
 import { playVideo } from '../components/VideoPlayer.jsx'
 import { FaqAccordion } from '../components/Accordion.jsx'
@@ -67,7 +69,21 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
   const reviews = useReviews(item.type === 'combos' ? null : item.id) // each product in a combo has its own reviews
   const payable = offer.price != null && !buy.enquire
   useEarly(loadCheckout, payable) // the checkout is waiting when the Buy button is tapped
-  const button = (rest) => <PurchaseButton item={offer} enquire={buy.enquire} {...rest}>{buy.label}</PurchaseButton>
+  // The language is chosen here, before the checkout. With two, nothing is chosen for the customer, so nobody pays for the wrong one by accident.
+  const sold = payable ? item.languages || [] : []
+  const [picked, setPicked] = useState('')
+  const [missing, setMissing] = useState(false)
+  const picker = useRef(null)
+  const language = sold.length === 1 ? sold[0].code : sold.some((l) => l.code === picked) ? picked : undefined
+  const pick = (code) => { setPicked(code); setMissing(false) }
+  const ask = () => {
+    setMissing(true)
+    picker.current.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    picker.current.querySelector('input')?.focus({ preventScroll: true })
+  }
+  const chosen = useMemo(() => (language ? { ...offer, language } : offer), [offer, language])
+  const languageChoice = sold.length > 0 && <LanguagePicker item={item} value={language} onChange={pick} missing={missing} note={buy.languageNote} />
+  const button = (rest) => <PurchaseButton item={chosen} enquire={buy.enquire} ask={ask} {...rest}>{buy.label}</PurchaseButton>
   return (
     <div className="product">
       <section className="detail-hero">
@@ -86,6 +102,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
               <p className="lead">{item.description || item.longDescription}</p>
               <div className="detail-hero__buy" data-buy>
                 <Price item={offer} large />
+                {languageChoice && <div ref={picker} id="language">{languageChoice}</div>}
                 {payable && buy.promise && <p className="detail-hero__promise">{buy.promise}</p>}
                 <div className="btn-row">
                   {button()}
@@ -113,6 +130,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
           <div className="buy" id="pricing" data-buy>
             <h2>{buy.title}</h2>
             <Price item={offer} large />
+            {languageChoice}
             {buy.includes?.length > 0 && <CheckList items={buy.includes} />}
             {button()}
             {payable && <Secure />}
@@ -137,7 +155,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
 
       {related}
 
-      <BuyBar><Price item={offer} bar /><span className="buy-bar__title">{offer.title}</span>{button({ size: 'sm' })}</BuyBar>
+      <BuyBar><Price item={offer} bar /><span className="buy-bar__title">{offer.title}{language && sold.length > 1 && `, ${languageName(language)}`}</span>{button({ size: 'sm' })}</BuyBar>
     </div>
   )
 }
