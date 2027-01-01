@@ -2,7 +2,7 @@
 .hero { background: linear-gradient(180deg, var(--secondary), #e9e4f1); overflow: clip; }
 .hero__row { display: grid; gap: 8px; padding-block: 28px 20px; }
 .hero__copy { position: relative; z-index: 2; }
-.hero h1 { font-size: clamp(2.5rem, 11.4vw, 4.5rem); line-height: 1.06; }
+.hero h1 { font-size: clamp(2.125rem, 11.4vw, 4.5rem); line-height: 1.06; }
 .hero .lead { margin: 18px 0 26px; max-width: 29em; }
 .scene { position: relative; aspect-ratio: 1400 / 1300; width: min(100%, 520px); margin: 0 auto; touch-action: pan-y; }
 .scene__layer { position: absolute; pointer-events: none; transform: translate3d(calc(var(--mx, 0) * var(--depth) * 1px), calc(var(--my, 0) * var(--depth) * 1px), 0); }

@@ -73,7 +73,7 @@ function Pages({ pages, title, noun, buy }) {
         {pages.map((p, i) => (
           <li key={i}>
             <button type="button" className="pageview__page" onClick={() => setOpen(i)} aria-label={`Open ${pageName(p, i)} at full size`}>
-              <PageImage {...pic(p.image, '(max-width: 720px) 59vw, 300px')} alt="" loading="lazy" /><span className="pageview__open" aria-hidden="true"><Expand size={16} /></span>
+              <PageImage {...pic(p.image, '(max-width: 720px) 41vw, 300px')} alt="" loading="lazy" fetchPriority="low" /><span className="pageview__open" aria-hidden="true"><Expand size={16} /></span>
             </button>
             {p.caption && <p>{p.caption}</p>}
           </li>

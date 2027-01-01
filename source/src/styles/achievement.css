@@ -43,6 +43,12 @@
 .feat__stats dt { font-size: 1rem; }
 
 @media (max-width: 760px) { .feat { --sheet: url('/assets/achievement/number-lit-small.webp'); } }
+/* The same figures in a smaller format, for every browser that can use it in both places. */
+@supports (mask-image: image-set(url("a.avif") type("image/avif"))) {
+  .feat { --sheet: url('/assets/achievement/number-lit.avif'); }
+  .feat.has-art .feat__fig--dark { background-image: url('/assets/achievement/number-dark.avif'); }
+  @media (max-width: 760px) { .feat { --sheet: url('/assets/achievement/number-lit-small.avif'); } }
+}
 @media (max-width: 640px) {
   .feat { padding-block: 104px 84px; }
   .feat__stage { height: calc(var(--size) * 1.9); }

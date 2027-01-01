@@ -2,9 +2,10 @@ import { StrictMode, startTransition } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter, useRoutes } from 'react-router-dom'
 import { ContentProvider, built } from './content/ContentProvider.jsx'
-import { ready, routes } from './routes.jsx'
+import { allReady, ready, routes } from './routes.jsx'
 import { holdTime } from './utils/time.js'
-import { reach, Safe, whenIdle } from './utils/late.jsx'
+import { reach, Safe } from './utils/late.jsx'
+import { lookAhead } from './utils/ahead.js'
 import './parts.js'
 import './styles/index.css'
 
@@ -29,8 +30,8 @@ const start = () => {
   } else { root.textContent = ''; createRoot(root).render(app) }
 }
 reach(() => ready(location.pathname, base)).then(start, () => { if (!root.firstElementChild) start() })
-// Product pages are the likely next step, and share one file. It comes once this page has settled, unless the visitor is saving data.
-if (!location.pathname.includes('/admin') && !navigator.connection?.saveData) whenIdle(() => { ready(`${base}/ebooks/-`.replace('//', '/'), base).catch(() => {}) })
+// The other pages are small files. They come once this page has settled, so the next tap does not wait for the server.
+if (!location.pathname.includes('/admin')) lookAhead(allReady)
 // A finger or pointer on a link is enough to fetch that page's file, so it is there when the tap ends.
 const near = (e) => {
   const link = e.target.closest?.('a[href^="/"]:not([target])')

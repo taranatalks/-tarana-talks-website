@@ -23,7 +23,7 @@
 
   /* Type */
   --font: 'Inter Variable', 'Inter Fallback', 'Inter', system-ui, sans-serif;
-  --font-script: 'WindSong', cursive;
+  --font-script: 'WindSong', 'Script Fallback', cursive;
   --text-sm: 0.875rem;
   --text-base: 1.0625rem;
   --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);

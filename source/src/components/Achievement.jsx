@@ -6,6 +6,7 @@ import sheet from '../data/numerals.json'
 
 const TIGHT = 0.048 // how far neighbouring figures overlap their usual spacing, in em
 const COUNT = 1900
+const AVIF = '(mask-image: image-set(url("a.avif") type("image/avif")))'
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Shows one figure from the sheet in a slot. */
@@ -102,7 +103,8 @@ export default function Achievement({ number, title, text, stats = [] }) {
       if (!e.isIntersecting) return
       go.disconnect()
       el.classList.add('has-art')
-      const load = ['dark', window.matchMedia('(max-width: 760px)').matches ? 'lit-small' : 'lit'].map((n) => { const i = new Image(); i.src = asset(`/assets/achievement/number-${n}.webp`); return i.decode().catch(() => {}) })
+      const kind = window.CSS?.supports?.(AVIF) ? 'avif' : 'webp' // the same question as in achievement.css
+      const load = ['dark', window.matchMedia('(max-width: 760px)').matches ? 'lit-small' : 'lit'].map((n) => { const i = new Image(); i.src = asset(`/assets/achievement/number-${n}.${kind}`); return i.decode().catch(() => {}) })
       Promise.race([Promise.all(load), new Promise((r) => setTimeout(r, 2500))]).then(() => {
         if (gone) return
         el.classList.replace('is-waiting', 'is-on')
@@ -127,7 +129,7 @@ export default function Achievement({ number, title, text, stats = [] }) {
       })}
     </div>
   )
-  const note = (n) => <span key={n.at} className={`feat__note feat__note--${n.at}`}><img {...pic(`/assets/achievement/${n.name}.webp`, '(max-width: 760px) 46px, 82px')} width={n.w} height={n.h} alt="" loading="lazy" /></span>
+  const note = (n) => <span key={n.at} className={`feat__note feat__note--${n.at}`}><img {...pic(`/assets/achievement/${n.name}.webp`, '(max-width: 760px) 46px, 82px')} width={n.w} height={n.h} alt="" loading="lazy" fetchPriority="low" /></span>
 
   return (
     <section className="feat" ref={ref} aria-labelledby="feat-title" style={{ '--em': width.toFixed(3) }}>

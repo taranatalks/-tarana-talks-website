@@ -7,3 +7,5 @@
 @font-face { font-family: 'Windsong'; font-display: swap; font-weight: 500; src: url('@fontsource/windsong/files/windsong-latin-500-normal.woff2') format('woff2'); unicode-range: U+0021-002D, U+002F-0049, U+004B-004C, U+004E-004F, U+0051-0052, U+0054-0060, U+0064, U+0066, U+006A, U+006C-006D, U+0070-0071, U+0076-0078, U+007A-007E, U+00A0-00FF, U+2019; }
 /* Shown until Inter arrives. It takes the same room, so the text does not move. */
 @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Roboto'), local('Helvetica'); ascent-override: 90.2%; descent-override: 22.5%; line-gap-override: 0%; size-adjust: 107.1%; }
+/* As wide as Windsong, so the headline breaks at the same place before and after the signature font arrives. */
+@font-face { font-family: 'Script Fallback'; src: local('Arial'), local('Roboto'), local('Helvetica'); size-adjust: 130%; }

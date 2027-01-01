@@ -19,6 +19,7 @@ const lighter = (sizes) => [...sizes.split(/,\s*(?![^(]*\))/).map((s) => {
 export function pic(src, sizes) {
   const has = copies[src]
   if (has && sizes && src.startsWith('/assets/scene/')) sizes = lighter(sizes)
-  if (!has) return { src: asset(src) }
-  return { srcSet: [...has.w.map((w) => `${asset(`/assets/m/${has.n}-${w}.webp`)} ${w}w`), `${asset(src)} ${has.full}w`].join(', '), sizes, src: asset(src) }
+  // Set by the small script in index.html when this browser turned out not to know the format of the copies.
+  if (!has || (typeof window !== 'undefined' && window.ttPlain)) return { src: asset(src) }
+  return { srcSet: has.w.map((w) => `${asset(`/assets/m/${has.n}-${w}.avif`)} ${w}w`).join(', '), sizes, src: asset(src) }
 }

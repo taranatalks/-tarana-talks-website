@@ -57,5 +57,5 @@ export const routes = [
 const pages = routes[0].children.map((r) => r.element.type)
 /** Fetches the file of the page at this address. */
 export const ready = (path, base) => Promise.all((matchRoutes(routes, path, base) || []).map((m) => m.route.element.type.get?.()))
-/** Fetches every page's file. Only used while the site is built. */
+/** Fetches every page's file: while the site is built, and in a quiet moment after the first page. */
 export const allReady = () => Promise.all(pages.map((p) => p.get()))

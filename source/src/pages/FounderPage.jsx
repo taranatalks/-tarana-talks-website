@@ -27,7 +27,7 @@ export default function FounderPage() {
           </div>
           <div className="founder-hero__media">
             {f.photo
-              ? <div className={`founder-photo founder-photo--${shape}`}><img {...pic(f.photo, '(max-width: 900px) 92vw, 520px')} fetchPriority="high" alt={f.title} /></div>
+              ? <div className={`founder-photo founder-photo--${shape}`}><img {...pic(f.photo, '(max-width: 900px) 66vw, 520px')} fetchPriority="high" alt={f.title} /></div>
               : <img className="founder-hero__art" src={asset('/assets/scene/v2-note.webp')} alt="" />}
           </div>
         </div>

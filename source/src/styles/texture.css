@@ -26,6 +26,8 @@ body, .section--tint, .section--soft, .hero, .page-hero, .detail-hero, .founder-
 .sand { --x: 100%; --y: 12%; --size: 440px; --strength: 0.24; }
 .sand--left { --x: 0%; --y: 92%; }
 :is(.partner, .footer, .founder-vision)::before { background-image: var(--sand-dark); }
+/* Further down the page these wait until the page is usable, so they never hold up its first screen. */
+html:not(.is-ready) :is(.footer, .founder-vision, .partner:not(.partner--hero))::before { background-image: none; }
 .partner { --y: 82%; --size: 600px; --strength: 0.62; }
 .founder-vision { --x: 100%; --y: 20%; --strength: 0.4; }
 .footer { --x: 100%; --y: 60%; --size: 560px; --strength: 0.24; }

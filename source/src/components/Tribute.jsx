@@ -9,7 +9,7 @@ export default function Tribute() {
   return (
     <section className="tribute" aria-labelledby="tribute-name">
       <div className={`tribute__art ${t.photo ? 'tribute__art--photo' : ''}`}>
-        <img {...pic(t.photo || '/assets/scene/sitar.webp', '(max-width: 900px) 90vw, 520px')} alt={t.photo ? `${t.title}, in black and white` : ''} loading="lazy" />
+        <img {...pic(t.photo || '/assets/scene/sitar.webp', '(max-width: 900px) 62vw, 520px')} alt={t.photo ? `${t.title}, in black and white` : ''} loading="lazy" />
       </div>
       <div className="container">
         <Reveal as="figure" className="tribute__copy">

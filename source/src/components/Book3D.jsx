@@ -13,7 +13,7 @@ export const Mote = ({ n }) => (
  * golden light from below, and faint notes rising. Only movement and fading are animated,
  * and only while it is on screen.
  */
-export default function Book3D({ book, size = 'md', eager, tilt = 'left', sizes = size === 'lg' ? '(max-width: 900px) clamp(150px, 42vw, 240px), 300px' : '172px' }) {
+export default function Book3D({ book, size = 'md', eager, tilt = 'left', sizes = size === 'lg' ? '(max-width: 900px) clamp(150px, 40vw, 240px), 300px' : '(max-width: 900px) 160px, 172px' }) {
   const ref = useRef(null)
   useLive(ref)
   const turn = (e) => {

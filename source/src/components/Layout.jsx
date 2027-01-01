@@ -7,6 +7,7 @@ import PaymentHelp from './PaymentHelp.jsx'
 import AdConsent from './AdConsent.jsx'
 import { rememberSource } from '../utils/shop.js'
 import { metaPage } from '../utils/meta.js'
+import { picturesAhead } from '../utils/ahead.js'
 import { metaFor, pagesFor } from '../utils/seo.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
@@ -39,6 +40,7 @@ export default function Layout() {
 
   useEffect(rememberSource, [])
   useEffect(() => metaPage(), [pathname])
+  useEffect(picturesAhead, [pathname])
 
   // Scroll to "#section" links, otherwise start new pages at the top.
   useEffect(() => {

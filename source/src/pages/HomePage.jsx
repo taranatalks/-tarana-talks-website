@@ -23,9 +23,9 @@ import { featured } from '../content/resolve.js'
 import { useContent } from '../content/ContentProvider.jsx'
 
 const categories = [
-  { to: '/ebooks', title: 'Explore eBooks', text: 'Practice material and theory you can keep on your music stand.', cta: 'Browse eBooks', image: '/assets/scene/category-ebooks.webp', tone: 'lilac' },
-  { to: '/courses', title: 'Discover Courses', text: 'Recorded lessons in a clear order. Pause and repeat as you need.', cta: 'Browse courses', image: '/assets/scene/category-courses.webp', tone: 'dark' },
-  { to: '/live-classes', title: 'Join Live Classes', text: 'Learn with a teacher who hears you play and responds.', cta: 'See live classes', image: '/assets/scene/category-live.webp', tone: 'white' },
+  { to: '/ebooks', way: 'Read it', title: 'Explore eBooks', text: 'Practice material and theory you can keep on your music stand.', cta: 'Browse eBooks', image: '/assets/scene/category-ebooks.webp', tone: 'lilac' },
+  { to: '/courses', way: 'Watch it', title: 'Discover Courses', text: 'Recorded lessons in a clear order. Pause and repeat as you need.', cta: 'Browse courses', image: '/assets/scene/category-courses.webp', tone: 'dark' },
+  { to: '/live-classes', way: 'Play it live', title: 'Join Live Classes', text: 'Learn with a teacher who hears you play and responds.', cta: 'See live classes', image: '/assets/scene/category-live.webp', tone: 'white' },
 ]
 
 const reasons = [
@@ -66,7 +66,7 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading title="Three ways to learn" text="Read it, watch it or play it live. Many learners will use all three." />
           <div className="categories">
-            {categories.map((c, i) => <Reveal key={c.to} delay={i * 90}><CategoryCard {...c} /></Reveal>)}
+            {categories.map((c, i) => <Reveal key={c.to} delay={i * 90}><CategoryCard {...c} place={i} /></Reveal>)}
           </div>
         </div>
       </section>
