@@ -1,0 +1,1 @@
+var e={on:!0,number:`1,000+`,title:`Students Taught in the Last 2 Years`,text:`Helping aspiring musicians find their rhythm, build their skills and grow through the joy of music.`,stats:[]},t=(e=``)=>/^\d{1,3}(,\d{2,3})*\+?$|^\d{1,7}\+?$/.test(e.trim());export{t as n,e as t};
