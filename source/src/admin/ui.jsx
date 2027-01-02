@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Button from '../components/Button.jsx'
 
 /** Confirmation dialog. `onConfirm` may be async; errors are shown inside the dialog. */
-export function ConfirmDialog({ title, children, confirm, onConfirm, onClose, blocked }) {
+export function ConfirmDialog({ title, children, confirm, onConfirm, onClose, blocked, calm }) {
   const ref = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -20,7 +20,7 @@ export function ConfirmDialog({ title, children, confirm, onConfirm, onClose, bl
         <div className="dialog__text">{children}</div>
         {error && <p className="field__error" role="alert">{error}</p>}
         <div className="btn-row">
-          {!blocked && <Button variant="danger" onClick={run} disabled={busy}>{busy ? 'Working' : confirm}</Button>}
+          {!blocked && <Button variant={calm ? undefined : 'danger'} onClick={run} disabled={busy}>{busy ? 'Working' : confirm}</Button>}
           <Button variant="outline" onClick={() => ref.current.close()} disabled={busy}>{blocked ? 'Close' : 'Cancel'}</Button>
         </div>
       </div>

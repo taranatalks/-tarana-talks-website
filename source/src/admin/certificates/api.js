@@ -28,7 +28,7 @@ export const api = {
   get: (id) => rpc('cert_get', { p_id: id }),
   save: (p) => rpc('cert_save', { p }),
   discard: (id) => rpc('cert_discard', { p_id: id }),
-  withdraw: (id, why) => rpc('cert_withdraw', { p_id: id, p_why: why }),
+  status: (id, status, why = null) => rpc('cert_status', { p_id: id, p_status: status, p_why: why }),
   settings: (p = null) => rpc('cert_settings', { p }),
 
   /** The PDF of a certificate: drawn now for a draft, and the stored file for an issued one. */

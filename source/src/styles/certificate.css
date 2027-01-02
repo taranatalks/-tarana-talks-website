@@ -65,6 +65,8 @@
 .verify__result.is-good h2 { color: #1d5733; }
 .verify__result.is-bad { background: #fbeaea; }
 .verify__result.is-bad h2 { color: #8b2020; }
+.verify__result.is-over { background: #f8edd2; }
+.verify__result.is-over h2 { color: #5b430a; }
 .verify__result dl { display: grid; margin-top: 18px; }
 .verify__result dl div { display: grid; grid-template-columns: minmax(110px, 0.5fr) 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid rgb(51 38 74 / 0.14); }
 .verify__result dt { color: var(--muted); }

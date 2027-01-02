@@ -15,10 +15,17 @@ const date = (d) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', time
 const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 const mailWord = { Sent: 'Sent successfully' }
-const state = (c) => (c.status === 'Issued' ? mailWord[c.email_status] || c.email_status : c.status === 'Withdrawn' ? 'Revoked' : c.status)
-const tone = (c) => (c.status === 'Withdrawn' || ['Failed', 'Retry required'].includes(c.email_status) ? 'bad' : c.status === 'Draft' ? 'draft' : c.email_status === 'Sent' ? 'good' : 'plain')
-const Status = ({ c }) => <span className={`badge cert-state cert-state--${tone(c)}`}>{state(c)}</span>
-const needsRetry = (c) => c.status === 'Issued' && ['Failed', 'Retry required'].includes(c.email_status)
+/** What a visitor reads when they check the ID, and what each choice means. */
+const statuses = [
+  ['Issued', 'Valid', 'The student completed the course. This is the normal status.', 'The public check will show a green Valid again.'],
+  ['Withdrawn', 'Invalid', 'Given by mistake, or a detail on it is wrong.', 'The public check will show Invalid, and it cannot be emailed while it is invalid.'],
+  ['Expired', 'Expired', 'It was genuine, but its time is over.', 'The public check will show Expired, and it cannot be emailed while it is expired.'],
+  ['Test', 'Test', 'Made by you to try the system. Not for a student.', 'The public check will say that it is only a test. You can still email it, and the subject starts with TEST.'],
+]
+const word = (c) => statuses.find(([k]) => k === c.status)?.[1] || c.status
+const sendable = (c) => ['Issued', 'Test'].includes(c.status)
+const Status = ({ c }) => <span className={`badge cert-state cert-state--${{ Issued: 'good', Withdrawn: 'bad', Expired: 'bad', Draft: 'draft' }[c.status] || 'plain'}`}>{word(c)}</span>
+const needsRetry = (c) => sendable(c) && ['Failed', 'Retry required'].includes(c.email_status)
 
 /** Certificate Management: the list, the form, one certificate, and who signs. */
 export default function Certificates() {
@@ -30,7 +37,7 @@ const Trouble = ({ error, retry }) => <div className="panel" role="alert"><h2>Th
 
 const views = [
   ['All', () => true], ['Sent', (c) => c.status === 'Issued' && c.email_status === 'Sent'], ['Not sent', (c) => c.status === 'Issued' && ['Not sent', 'Sending'].includes(c.email_status)],
-  ['Needs a retry', needsRetry], ['Drafts', (c) => c.status === 'Draft'], ['Revoked', (c) => c.status === 'Withdrawn'],
+  ['Needs a retry', needsRetry], ['Drafts', (c) => c.status === 'Draft'], ...statuses.slice(1).map(([k, label]) => [label, (c) => c.status === k]),
 ]
 function List() {
   const { notify } = useAdmin()
@@ -73,7 +80,7 @@ function List() {
           {rows.length ? (
             <div className="table-wrap">
               <table className="cert-table">
-                <thead><tr>{['Certificate ID', 'Student', 'Course or class', 'Completed', 'Issued', 'Email status', 'Actions'].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+                <thead><tr>{['Certificate ID', 'Student', 'Course or class', 'Completed', 'Issued', 'Status', 'Actions'].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
                 <tbody>{rows.slice(0, shown).map((c) => (
                   <tr key={c.id}>
                     <td data-label="Certificate ID"><Link to={`/admin/certificates/${c.id}`} className="cert-code">{c.code}</Link></td>
@@ -81,12 +88,12 @@ function List() {
                     <td data-label="Course or class">{c.course}<small>{c.category}</small></td>
                     <td data-label="Completed">{date(c.completed_on)}</td>
                     <td data-label="Issued">{date(c.issued_on)}</td>
-                    <td data-label="Email status"><Status c={c} /></td>
+                    <td data-label="Status"><Status c={c} />{c.status !== 'Draft' && <small className={needsRetry(c) ? 'cert-trouble' : ''}>Email: {(mailWord[c.email_status] || c.email_status).toLowerCase()}</small>}</td>
                     <td className="cert-actions">
                       {c.status === 'Draft' ? <Link className="link-btn" to={`/admin/certificates/${c.id}`}><Pencil size={16} aria-hidden="true" />Continue</Link> : <>
                         <Link className="link-btn" to={`/admin/certificates/${c.id}`} aria-label={`View certificate and details of ${c.code}`}><Eye size={16} aria-hidden="true" />View</Link>
                         <button type="button" className="link-btn" disabled={busy === c.id} onClick={() => download(c)} aria-label={`Download ${c.code}`}><Download size={16} aria-hidden="true" />Download</button>
-                        {c.status === 'Issued' && <button type="button" className="link-btn" onClick={() => setSending(c)} aria-label={`${c.sends ? 'Resend' : 'Send'} ${c.code} by email`}><Mail size={16} aria-hidden="true" />{needsRetry(c) ? 'Retry' : c.sends ? 'Resend' : 'Send'}</button>}
+                        {sendable(c) && <button type="button" className="link-btn" onClick={() => setSending(c)} aria-label={`${c.sends ? 'Resend' : 'Send'} ${c.code} by email`}><Mail size={16} aria-hidden="true" />{needsRetry(c) ? 'Retry' : c.sends ? 'Resend' : 'Send'}</button>}
                       </>}
                     </td>
                   </tr>
@@ -289,6 +296,16 @@ function One({ id }) {
     once.current = false
     setBusy('')
   }
+  const test = async () => {
+    if (once.current) return
+    once.current = true
+    setBusy('test'); setTrouble('')
+    try { await api.issue(c, blob); await api.status(c.id, 'Test') } catch (e) { setTrouble(e.message) }
+    await load()
+    once.current = false
+    setBusy('')
+  }
+  const next = statuses.find(([k]) => k === dialog)
   if (edit) return <><div className="editor__head"><Back to={`/admin/certificates/${id}`}>Back</Back><h1>Edit {c.code}</h1></div><Form draft={c} onCancel={() => setEdit(false)} onSaved={async () => { await load(); setEdit(false) }} /></>
   const facts = [['Student', c.name], ['Email', c.email], ['Course or class', c.course], ['Category', c.category], ['Instructor', c.instructor], ['Student ID', c.student_id], ['Completed on', date(c.completed_on)], ['Issued on', date(c.issued_on)], ['PDF version', c.version > 1 && String(c.version)]]
   const checks = [['Course or class completed', c.completed], ['Assessment completed', c.assessed], ['Verification call completed', c.called]]
@@ -302,19 +319,28 @@ function One({ id }) {
         <section className="panel cert-do">
           <h2>{draft ? 'Check before you send' : 'Certificate details'}</h2>
           <dl className="status-list">{facts.filter(([, x]) => x).map(([k, x]) => <div key={k}><dt>{k}</dt><dd className={['Student', 'Email'].includes(k) ? 'is-key' : ''}>{x}</dd></div>)}</dl>
-          <Progress busy={busy === 'send'} c={c.status === 'Issued' ? c : null} error={trouble} />
-          {c.status === 'Withdrawn' && <p className="offer-state">Revoked {when(c.withdrawn_at)}{c.withdrawn_why && `: ${c.withdrawn_why}`}. The public check says so.</p>}
+          <Progress busy={busy === 'send'} c={sendable(c) ? c : null} error={trouble} />
           <div className="cert-stack">
-            {c.status === 'Issued' ? <Button icon={Mail} disabled={Boolean(busy)} onClick={() => setDialog('send')}>{needsRetry(c) ? 'Retry email' : c.sends ? 'Resend email' : 'Send Certificate'}</Button>
+            {sendable(c) ? <Button icon={Mail} disabled={Boolean(busy)} onClick={() => setDialog('send')}>{needsRetry(c) ? 'Retry email' : c.sends ? 'Resend email' : 'Send Certificate'}</Button>
               : draft && <Button icon={Mail} disabled={Boolean(busy) || !blob} onClick={send}>{busy === 'send' ? 'Sending' : 'Send Certificate'}</Button>}
             <Button variant="outline" icon={Eye} disabled={!blob} onClick={() => setLarge(true)}>Preview Certificate</Button>
             <Button variant="outline" icon={Download} disabled={Boolean(busy) || !blob} onClick={download}>Download PDF</Button>
             {draft && <Button variant="outline" icon={Pencil} disabled={Boolean(busy)} onClick={() => setEdit(true)}>Edit details</Button>}
             {draft && <Button variant="outline" icon={X} disabled={Boolean(busy)} onClick={() => setDialog('discard')}>Cancel</Button>}
           </div>
-          {draft ? <p className="field__help">Sending or downloading issues the certificate. After that its details are locked.</p> : c.status === 'Issued' && <div className="cert-more"><button type="button" className="link-btn" onClick={() => setDialog('redraw')}>Update to the current design</button><button type="button" className="link-btn link-btn--danger" onClick={() => setDialog('withdraw')}>Revoke this certificate</button></div>}
+          {draft ? <p className="field__help">Sending or downloading issues the certificate. After that its details are locked. <button type="button" className="link-btn cert-try" disabled={Boolean(busy) || !blob} onClick={test}>Issue it as a test instead</button></p> : sendable(c) && <div className="cert-more"><button type="button" className="link-btn" onClick={() => setDialog('redraw')}>Update to the current design</button></div>}
         </section>
       </div>
+      {!draft && (
+        <section className="panel">
+          <h2>Certificate status</h2>
+          <p className="panel__text">Change it whenever you need to. Anyone who checks this ID or scans its QR code sees the new status at once.</p>
+          <div className="cert-statuses" role="radiogroup" aria-label="Certificate status">
+            {statuses.map(([k, label, text]) => <label key={k}><input type="radio" name="status" checked={c.status === k} onChange={() => { setWhy(''); setDialog(k) }} /><span><strong>{label}</strong>{text}</span></label>)}
+          </div>
+          {c.withdrawn_at && <p className="offer-state">{word(c)} since {when(c.withdrawn_at)}{c.withdrawn_why && `: ${c.withdrawn_why}`}</p>}
+        </section>
+      )}
       <section className="panel">
         <h2>Verification records</h2>
         <dl className="status-list">{checks.map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x ? 'Yes' : 'No'}</dd></div>)}{c.remarks && <div><dt>Admin remarks</dt><dd className="cert-remark">{c.remarks}</dd></div>}</dl>
@@ -325,7 +351,7 @@ function One({ id }) {
       {dialog === 'send' && <SendDialog c={c} onClose={() => { setDialog(''); load() }} />}
       {dialog === 'discard' && <ConfirmDialog title="Discard this draft?" confirm="Discard draft" onClose={() => setDialog('')} onConfirm={async () => { await api.discard(c.id); notify('Draft discarded'); go('/admin/certificates', { replace: true }) }}><p>Nothing was sent. The ID {c.code} will not be used again.</p></ConfirmDialog>}
       {dialog === 'redraw' && <ConfirmDialog title="Update this certificate’s design?" confirm="Update design" onClose={() => setDialog('')} onConfirm={async () => { await api.redraw(c); setDialog(''); notify('The PDF is updated. Resend it if the student should have the new one.'); load() }}><p>The PDF is made again with today’s design, wording and signature. The ID {c.code} and all details stay the same, and the earlier PDF is kept.</p><p>The student still has the earlier PDF until you resend it.</p></ConfirmDialog>}
-      {dialog === 'withdraw' && <ConfirmDialog title={`Revoke ${c.code}?`} confirm="Revoke certificate" onClose={() => setDialog('')} onConfirm={async () => { await api.withdraw(c.id, why); setDialog(''); notify('Certificate revoked'); load() }}><p>Use this when a certificate was given by mistake or has a wrong detail. The public check will show it as Revoked, and it cannot be sent again. You can then issue a correct one.</p><label className="field"><span className="field__label">Reason <span className="field__required">(optional, for your records)</span></span><input value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} /></label></ConfirmDialog>}
+      {next && <ConfirmDialog title={`Mark ${c.code} as ${next[1]}?`} confirm={`Mark as ${next[1]}`} calm onClose={() => setDialog('')} onConfirm={async () => { await api.status(c.id, next[0], why); setDialog(''); notify(`Certificate marked as ${next[1]}`); load() }}><p>{next[3]}</p><p>You can change it back at any time. The student is not told by email.</p>{next[0] !== 'Issued' && <label className="field"><span className="field__label">Reason <span className="field__required">(optional, for your records)</span></span><input value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} /></label>}</ConfirmDialog>}
     </>
   )
 }
