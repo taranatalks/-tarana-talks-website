@@ -11,6 +11,9 @@ import './crm/crm.css'
 const views = [['Pending', 'To check'], ['Approved', 'On the website'], ['Hidden', 'Hidden']]
 const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 
+/** A file that could not be moved, in plain words. The commonest cause is the Google Drive permission. */
+const problem = (error) => (/permission to call|authori[sz]ation/i.test(error) ? 'waiting: your Google Sheet is not allowed to use Google Drive yet. In the Sheet, open Extensions > Apps Script, run allowGoogle and tick every box. The file is safe and moves by itself after that.' : `problem: ${error}`)
+
 /** Every customer review. Nothing appears on the website until it is approved here or in the Google Sheet. */
 export default function Reviews() {
   const { notify } = useAdmin()
@@ -49,7 +52,7 @@ function Row({ r, save, onDelete }) {
         <p className="admin-reviews__meta">{r.product_title}, {when(r.created_at)}{r.email && <>, {r.email}</>}</p>
         {r.bought && <p className="admin-reviews__meta">Customer says: {monthWords(r.product_type).show.toLowerCase()} {monthName(r.bought.slice(0, 7))}. {r.paid ? `Order found: paid ${new Date(r.paid).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })}.` : 'No paid order with this email, so check it yourself.'}</p>}
         <p className="admin-reviews__body">{r.body}</p>
-        {r.review_media.length > 0 && <ul className="admin-reviews__files">{r.review_media.map((m, i) => { const Icon = m.kind === 'video' ? Video : Image; const name = `${m.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}`; return <li key={m.id}><Icon size={17} aria-hidden="true" />{m.drive_id ? <a href={`https://drive.google.com/file/d/${m.drive_id}/view`} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}, {m.error ? `problem: ${m.error}` : 'moving to Google Drive'}</span>}{m.drive_id && r.status === 'Approved' && !m.shared && <span>{m.error ? `not visible yet: ${m.error}` : 'visible within 5 minutes'}</span>}</li> })}</ul>}
+        {r.review_media.length > 0 && <ul className="admin-reviews__files">{r.review_media.map((m, i) => { const Icon = m.kind === 'video' ? Video : Image; const name = `${m.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}`; return <li key={m.id}><Icon size={17} aria-hidden="true" />{m.drive_id ? <a href={`https://drive.google.com/file/d/${m.drive_id}/view`} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}, {m.error ? problem(m.error) : 'moving to Google Drive'}</span>}{m.drive_id && r.status === 'Approved' && !m.shared && <span>{m.error ? `not visible yet, ${problem(m.error)}` : 'visible within 5 minutes'}</span>}</li> })}</ul>}
         <label className="admin-reviews__reply"><span>Public reply (optional)</span><textarea rows={2} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} /></label>
       </div>
       <div className="admin-reviews__do">

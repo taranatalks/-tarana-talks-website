@@ -140,7 +140,7 @@ As the backup, emails come from the Gmail account that owns the Sheet, named Tar
 
 ## Customer reviews
 
-Run `supabase/reviews.sql` once, after `fulfilment.sql`. Deploy the `shop` function, then update the Sheet script (see above). The script needs one new permission, Google Drive, so choose **Tarana Talks > Update now** and allow it straight away: until you do, Google stops the automatic updates, including customer emails.
+Run `supabase/reviews.sql` once, after `fulfilment.sql`. Deploy the `shop` function, then update the Sheet script (see above). The script needs one new permission, Google Drive, so open **Extensions > Apps Script**, choose **allowGoogle**, press **Run** and tick every box straight away: until you do, Google stops the automatic updates, including customer emails.
 
 ```
 Customer's phone          makes photos and video small (about 0.3 MB a photo, at most 9 MB a minute)

@@ -109,7 +109,8 @@ begin
     if r->>'job' = 'store' and r ? 'drive_id' then update public.review_media set drive_id = r->>'drive_id', error = null, attempts = 0 where id = (r->>'id')::uuid and drive_id is null;
     elsif r->>'job' = 'share' and r ? 'shared' then update public.review_media set shared = (r->>'shared')::boolean, error = null, attempts = 0 where id = (r->>'id')::uuid;
     elsif r->>'job' = 'trash' and not r ? 'error' then delete from public.review_media where id = (r->>'id')::uuid; continue;
-    else update public.review_media set attempts = attempts + 1, error = private.clean(r->>'error', 200) where id = (r->>'id')::uuid; end if;
+    else update public.review_media set attempts = attempts + case when r->>'error' ~* 'permission to call|authori[sz]ation' then 0 else 1 end, -- a missing Google permission is tried until it is given
+      error = private.clean(r->>'error', 200) where id = (r->>'id')::uuid; end if;
     update public.reviews set updated_at = now() where id = (select review_id from public.review_media where id = (r->>'id')::uuid);
   end loop;
   return jsonb_build_object('problems', problems,

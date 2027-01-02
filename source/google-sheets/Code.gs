@@ -79,7 +79,7 @@ const FORMATS = { text: '@', money: '"₹"#,##0.00', count: '#,##0', percent: '0
 // Menu ---------------------------------------------------------------------------------------
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Tarana Talks').addItem('Update now', 'updateNow').addItem('Send me a test email', 'testEmail').addSeparator().addItem('Connect', 'connect').addItem('Rebuild automatic tabs', 'rebuild').addToUi()
+  SpreadsheetApp.getUi().createMenu('Tarana Talks').addItem('Update now', 'updateNow').addItem('Send me a test email', 'testEmail').addSeparator().addItem('Connect', 'connect').addItem('Allow Google Drive and email', 'allowGoogle').addItem('Rebuild automatic tabs', 'rebuild').addToUi()
 }
 
 /** Asks for the Sheet key, prepares the tabs and starts the 5-minute updates. */
@@ -104,6 +104,12 @@ function connect() {
   ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'autoUpdate').forEach((t) => ScriptApp.deleteTrigger(t))
   ScriptApp.newTrigger('autoUpdate').timeBased().everyMinutes(5).create()
   ui.alert('Connected', 'The tabs are ready. They update by themselves every 5 minutes, even when this Sheet is closed.', ui.ButtonSet.OK)
+}
+
+/** Opens Google's permission window when something, such as Google Drive, is not allowed yet. Then it updates. */
+function allowGoogle() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL)
+  sync()
 }
 
 function updateNow() {
