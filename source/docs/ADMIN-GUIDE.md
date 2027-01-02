@@ -63,6 +63,8 @@ Customers write reviews on each product page, with up to 4 photos and one video 
 2. Choose **Approve** or **Hide**, and add a public reply if you like.
 3. Photos and videos of an approved review appear within about 5 minutes, after the Sheet has opened them to visitors.
 
+The customer also chooses the **month they bought it**, which is shown with the review. While you check a review, the dashboard shows that month beside the date of the real order, if there is one with that email. Older reviews show the month they were written.
+
 **Verified buyer** is worked out for you: the email matches a paid order for that product. Students who paid you before the website existed can also write a review, without the mark. Approve honest critical reviews too. Do not write reviews for customers.
 
 If someone asks to be removed, choose **Delete**. Their words, name and email are erased and their files go to the bin in Google Drive.

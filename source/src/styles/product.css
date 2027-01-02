@@ -278,3 +278,8 @@
 .language__note { margin: 8px 0 0; font-size: 0.9375rem; color: var(--muted); }
 .buy .language__only strong { background: #fff; }
 .checkout__language { display: block; margin-top: 2px; font-weight: 500; color: var(--muted); }
+
+/* Under the reviews and under the form's button */
+.review-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 24px; font-size: 0.9688rem; line-height: 1.5; color: var(--muted); }
+.review-note svg { flex: none; margin-top: 3px; color: #8a6412; }
+.review-form .review-note { margin-top: 2px; }

@@ -5,6 +5,7 @@ import Stars from '../components/Stars.jsx'
 import { ConfirmDialog, PageHeader } from './ui.jsx'
 import { useAdmin } from './AdminContext.jsx'
 import { crm } from './crm/api.js'
+import { monthName, monthWords } from '../utils/reviews.js'
 import './crm/crm.css'
 
 const views = [['Pending', 'To check'], ['Approved', 'On the website'], ['Hidden', 'Hidden']]
@@ -17,7 +18,7 @@ export default function Reviews() {
   const [error, setError] = useState('')
   const [view, setView] = useState('Pending')
   const [deleting, setDeleting] = useState(null)
-  const load = useCallback(() => crm.reviews().then((l) => { setList(l); setError('') }).catch((e) => setError(e.message)), [])
+  const load = useCallback(() => Promise.all([crm.reviews(), crm.reviewOrders()]).then(([l, paid]) => { setList(l.map((r) => ({ ...r, paid: paid[r.id] }))); setError('') }).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
   const save = async (r, status, reply, text) => {
     try { await crm.setReview(r.id, status, reply); notify(text); await load() } catch (e) { notify(e.message, 'error') }
@@ -46,6 +47,7 @@ function Row({ r, save, onDelete }) {
       <div>
         <p className="admin-reviews__top"><Stars value={r.rating} /><strong>{r.name}</strong>{r.place && <span>{r.place}</span>}{r.verified && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> Verified buyer</span>}</p>
         <p className="admin-reviews__meta">{r.product_title}, {when(r.created_at)}{r.email && <>, {r.email}</>}</p>
+        {r.bought && <p className="admin-reviews__meta">Customer says: {monthWords(r.product_type).show.toLowerCase()} {monthName(r.bought.slice(0, 7))}. {r.paid ? `Order found: paid ${new Date(r.paid).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })}.` : 'No paid order with this email, so check it yourself.'}</p>}
         <p className="admin-reviews__body">{r.body}</p>
         {r.review_media.length > 0 && <ul className="admin-reviews__files">{r.review_media.map((m, i) => { const Icon = m.kind === 'video' ? Video : Image; const name = `${m.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}`; return <li key={m.id}><Icon size={17} aria-hidden="true" />{m.drive_id ? <a href={`https://drive.google.com/file/d/${m.drive_id}/view`} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}, {m.error ? `problem: ${m.error}` : 'moving to Google Drive'}</span>}{m.drive_id && r.status === 'Approved' && !m.shared && <span>{m.error ? `not visible yet: ${m.error}` : 'visible within 5 minutes'}</span>}</li> })}</ul>}
         <label className="admin-reviews__reply"><span>Public reply (optional)</span><textarea rows={2} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} /></label>

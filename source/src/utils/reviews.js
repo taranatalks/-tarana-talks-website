@@ -5,12 +5,24 @@ import { send, ShopError } from './shop.js'
 
 export const limits = { photos: 4, videos: 1, seconds: 90 }
 
+const rpc = (name, body) => fetch(`${supabaseUrl}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+/** '2026-10' as "October 2026". */
+export const monthName = (m) => new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`))
+/** This month in India and the ones before it, newest first. */
+export function pastMonths(count = 36) {
+  const [y, m] = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date()).split('-').map(Number)
+  return Array.from({ length: count }, (_, i) => new Date(Date.UTC(y, m - 1 - i, 1)).toISOString().slice(0, 7))
+}
+/** An eBook or course is bought, a live class is joined. */
+export const monthWords = (type) => (type === 'liveClasses' ? { ask: 'When did you join?', show: 'Joined in' } : { ask: 'When did you buy it?', show: 'Purchased in' })
+
 export function useReviews(product) {
   const [data, setData] = useState(null)
   const load = useCallback(async () => {
     if (!backendConnected || !product) return
     try {
-      const res = await fetch(`${supabaseUrl}/rest/v1/rpc/reviews_for`, { method: 'POST', headers: { apikey: supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_product: product }) })
+      const res = await rpc('reviews_for', { p_product: product })
       if (res.ok) setData(await res.json())
     } catch { /* the page works without them */ }
   }, [product])
@@ -36,9 +48,11 @@ function upload(url, file, onSent) {
 }
 
 /** Sends the words first, then each file, then says that everything has arrived. */
-export async function sendReview(review, files, onProgress) {
+export async function sendReview({ month, ...review }, files, onProgress) {
   const { done, uploads, full } = await send('review', { ...review, consent: true, media: files.map((f) => ({ mime: f.type, bytes: f.size })) }, { tries: 2 })
   if (done) return {}
+  const kept = await rpc('review_month', { p_review: review.id, p_month: month }).then((r) => r.ok && r.json(), () => false)
+  if (!kept) throw new ShopError('The month could not be saved. Check your connection and try again.')
   const total = files.reduce((n, f) => n + f.size, 0) || 1
   let before = 0
   for (const [i, url] of uploads.entries()) {

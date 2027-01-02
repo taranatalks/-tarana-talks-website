@@ -324,8 +324,8 @@
 .checkout fieldset { display: grid; gap: 14px; }
 .checkout fieldset:disabled { opacity: 0.6; }
 .checkout label > span:first-child { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9688rem; }
-.checkout input:not([type='checkbox']) { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid #b9b0c8; border-radius: var(--radius); background: #fff; font-size: 1rem; }
-.checkout input:focus-visible { outline-offset: 0; border-color: var(--primary); }
+.checkout input:not([type='checkbox']), .checkout label > select { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid #b9b0c8; border-radius: var(--radius); background: #fff; font-size: 1rem; }
+.checkout :is(input, select):focus-visible { outline-offset: 0; border-color: var(--primary); }
 .checkout .checkout__item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 14px 0 18px; padding: 13px 0; border-block: 1px solid var(--line); color: var(--ink); }
 .checkout__item strong { color: var(--primary); }
 .checkout__item small { font-weight: 400; color: var(--muted); }

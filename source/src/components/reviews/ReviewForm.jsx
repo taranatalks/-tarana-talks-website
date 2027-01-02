@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, ImagePlus, Star, Video, X } from 'lucide-react'
+import { BadgeCheck, CircleCheck, ImagePlus, Star, Video, X } from 'lucide-react'
 import Button from '../Button.jsx'
 import { newKey, ShopError } from '../../utils/shop.js'
-import { limits, sendReview } from '../../utils/reviews.js'
+import { limits, monthName, monthWords, pastMonths, sendReview } from '../../utils/reviews.js'
 import { shrinkPhoto, shrinkVideo } from '../../utils/reviewMedia.js'
 
 const words = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent']
@@ -59,6 +59,8 @@ export default function ReviewForm({ item, onClose }) {
       }
     }
   }
+  const months = pastMonths()
+  const years = [...new Set(months.map((m) => m.slice(0, 4)))].map((y) => [y, months.filter((m) => m.startsWith(y))]).sort(([a], [b]) => b - a)
   const preparing = media.some((m) => !m.file)
 
   const submit = async (e) => {
@@ -70,7 +72,7 @@ export default function ReviewForm({ item, onClose }) {
     setProgress(0)
     setStep('sending')
     try {
-      const result = await sendReview({ id: id.current, product: item.id, rating, name: form.name.trim(), place: form.place.trim(), email: form.email.trim(), body: form.body.trim(), website: form.website }, media.map((m) => m.file), setProgress)
+      const result = await sendReview({ id: id.current, product: item.id, rating, month: form.month, name: form.name.trim(), place: form.place.trim(), email: form.email.trim(), body: form.body.trim(), website: form.website }, media.map((m) => m.file), setProgress)
       setFull(Boolean(result.full && media.length))
       setStep('done')
     } catch (err) { setError(err.message); setStep('form') }
@@ -92,7 +94,7 @@ export default function ReviewForm({ item, onClose }) {
           <div role="status">
             <CircleCheck className="checkout__icon" size={44} strokeWidth={1.5} aria-hidden="true" />
             <h2 id="review-title">Thank you for your review</h2>
-            <p>We read every review before it appears here, usually within a day or two.{full && ' Your words are saved, but we could not take the photos or video just now.'}</p>
+            <p>We verify each review before it is posted here, usually within a day or two.{full && ' Your words are saved, but we could not take the photos or video just now.'}</p>
             <Button onClick={close}>Done</Button>
           </div>
         ) : (
@@ -112,6 +114,7 @@ export default function ReviewForm({ item, onClose }) {
                 <span className="rate__word">{words[rating] || 'Tap to rate'}</span>
               </div>
               <label><span>Your review</span><textarea name="body" rows={4} required minLength={10} maxLength={1500} placeholder="What did you learn? What could be better?" /></label>
+              <label><span>{monthWords(item.type).ask}</span><select name="month" required defaultValue=""><option value="" disabled>Choose the month</option>{years.map(([y, list]) => <optgroup key={y} label={y}>{list.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}</optgroup>)}</select><small>Shown with your review.</small></label>
 
               <div className="review-media">
                 <div className="review-media__add">
@@ -146,6 +149,7 @@ export default function ReviewForm({ item, onClose }) {
               {error && <p className="checkout__error" role="alert">{error}</p>}
               {sending && media.length > 0 && <progress className="review-form__progress" max={1} value={progress} aria-label="Sending your review" />}
               <button type="submit" className="btn btn--accent" disabled={preparing}>{sending ? (media.length ? `Sending, ${Math.round(progress * 100)}%` : 'Sending') : preparing ? 'Preparing your files' : 'Send review'}</button>
+              <p className="review-note"><BadgeCheck size={18} aria-hidden="true" />We verify each review. It is posted only after we have checked it.</p>
             </fieldset>
           </form>
         )}

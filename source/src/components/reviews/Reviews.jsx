@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { BadgeCheck, ChevronLeft, ChevronRight, ExternalLink, Play, X } from 'lucide-react'
 import Button from '../Button.jsx'
 import Stars from '../Stars.jsx'
-import { drivePhoto, driveVideo } from '../../utils/reviews.js'
+import { drivePhoto, driveVideo, monthName, monthWords } from '../../utils/reviews.js'
 import { plural } from '../../utils/format.js'
 
 const ReviewForm = late(() => import('./ReviewForm.jsx'))
@@ -43,7 +43,7 @@ function Viewer({ all, start, onClose }) {
   )
 }
 
-function Review({ r, open }) {
+function Review({ r, type, open }) {
   const [long, setLong] = useState(r.body.length > 420)
   return (
     <li className="review">
@@ -51,7 +51,7 @@ function Review({ r, open }) {
       <p className="review__body">{long ? `${r.body.slice(0, 340).trimEnd()}…` : r.body}</p>
       {long && <button type="button" className="text-link review__more" onClick={() => setLong(false)}>Read more</button>}
       {r.media.length > 0 && <div className="review__media">{r.media.map((m) => <Thumb key={m.drive} m={m} name={r.name} onOpen={() => open(m.drive)} />)}</div>}
-      <p className="review__who"><strong>{r.name}</strong><span>{[r.place, day(r.at)].filter(Boolean).join(', ')}</span>{r.verified && <em><BadgeCheck size={16} aria-hidden="true" />Verified buyer</em>}</p>
+      <p className="review__who"><strong>{r.name}</strong><span>{[r.place, r.bought ? `${monthWords(type).show} ${monthName(r.bought)}` : day(r.at)].filter(Boolean).join(', ')}</span>{r.verified && <em><BadgeCheck size={16} aria-hidden="true" />Verified buyer</em>}</p>
       {r.reply && <p className="review__reply"><strong>Reply from Tarana Talks</strong>{r.reply}</p>}
     </li>
   )
@@ -77,7 +77,7 @@ export default function Reviews({ item, data }) {
               {write}
             </div>
             <div>
-              <ul className="reviews__list">{data.items.slice(0, shown).map((r) => <Review key={r.id} r={r} open={(drive) => setViewing(all.findIndex((m) => m.drive === drive))} />)}</ul>
+              <ul className="reviews__list">{data.items.slice(0, shown).map((r) => <Review key={r.id} r={r} type={item.type} open={(drive) => setViewing(all.findIndex((m) => m.drive === drive))} />)}</ul>
               {data.items.length > shown && <Button variant="outline" className="reviews__next" onClick={() => setShown(shown + STEP)}>Show more reviews</Button>}
             </div>
           </div>
@@ -87,6 +87,7 @@ export default function Reviews({ item, data }) {
             {write}
           </div>
         )}
+        <p className="review-note"><BadgeCheck size={18} aria-hidden="true" />We verify each review. It is posted only after we have checked it.</p>
       </div>
       {viewing !== null && <Viewer all={all} start={viewing} onClose={() => setViewing(null)} />}
       {writing && <Suspense fallback={null}><ReviewForm item={item} onClose={() => setWriting(false)} /></Suspense>}
