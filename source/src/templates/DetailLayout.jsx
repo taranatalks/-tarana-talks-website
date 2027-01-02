@@ -13,6 +13,7 @@ import { playVideo } from '../components/VideoPlayer.jsx'
 import { FaqAccordion } from '../components/Accordion.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { openPaymentHelp } from '../components/PaymentHelp.jsx'
+import CertificateGuide from '../components/CertificateGuide.jsx'
 import { CheckList } from './sections/parts.jsx'
 import { site } from '../data/site.js'
 import { useEarly } from '../utils/late.jsx'
@@ -147,6 +148,8 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
           </div>
         </aside>
       </div>
+
+      {['courses', 'liveClasses'].includes(item.type) && <CertificateGuide />}
 
       {item.type !== 'combos' && <Reviews item={item} data={reviews} />}
 

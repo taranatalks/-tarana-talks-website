@@ -56,7 +56,7 @@ const early = [font('inter')].filter(Boolean).map((f) => `<link rel="preload" as
 const manifest = JSON.parse(await readFile(join(dist, '.vite/manifest.json'), 'utf8'))
 await rm(join(dist, '.vite'), { recursive: true })
 const entry = Object.values(manifest).find((f) => f.isEntry)
-const pageFile = { '': 'HomePage', ebooks: 'EbooksPage', courses: 'CoursesPage', 'live-classes': 'LiveClassesPage', combos: 'CombosPage', 'become-a-partner': 'PartnerPage', founder: 'FounderPage', about: 'AboutPage', contact: 'ContactPage' }
+const pageFile = { '': 'HomePage', ebooks: 'EbooksPage', courses: 'CoursesPage', 'live-classes': 'LiveClassesPage', combos: 'CombosPage', 'become-a-partner': 'PartnerPage', founder: 'FounderPage', about: 'AboutPage', contact: 'ContactPage', 'verify-certificate': 'VerifyPage' }
 function scripts(path) {
   const [, first, second] = path.split('/')
   const start = manifest[`src/pages/${second ? 'DetailPages' : pageFile[first] || 'LegalPage'}.jsx`]

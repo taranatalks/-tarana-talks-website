@@ -13,6 +13,7 @@ const fixedPages = {
   '/founder': { title: 'Our founder', description: 'Meet the founder of Tarana Talks, and read why it began and what it stands for.' },
   '/about': { title: 'About us', description: 'What Tarana Talks offers, who runs it and how to reach us.' },
   '/contact': { title: 'Contact us', description: 'Reach Tarana Talks by email, phone or WhatsApp about a product, an order or a class.' },
+  '/verify-certificate': { title: 'Check a certificate', description: 'Enter a Certificate ID to confirm that it was issued by Tarana Talks.' },
   '/refund-policy': { title: 'Refund and cancellation policy', description: 'When Tarana Talks refunds eBooks, recorded courses and live classes, and how to ask.' },
   '/delivery-policy': { title: 'Delivery policy', description: 'How and when your eBooks, courses and class details reach you.' },
   '/privacy-policy': { title: 'Privacy policy', description: 'How Tarana Talks handles personal information.' },

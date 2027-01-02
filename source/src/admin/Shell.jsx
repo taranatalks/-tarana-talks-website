@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { BookOpen, Boxes, FileHeart, Handshake, ChartColumn, CircleCheck, CircleAlert, ExternalLink, LayoutDashboard, LogOut, Menu, MonitorPlay, Settings as Cog, Star, Users, Video, X } from 'lucide-react'
+import { Award, BookOpen, Boxes, FileHeart, Handshake, ChartColumn, CircleCheck, CircleAlert, ExternalLink, LayoutDashboard, LogOut, Menu, MonitorPlay, Settings as Cog, Star, Users, Video, X } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
 import Button from '../components/Button.jsx'
 import { useAdmin } from './AdminContext.jsx'
@@ -13,6 +13,7 @@ const links = [
   { to: '/admin/live-classes', label: 'Live Classes', icon: Video },
   { to: '/admin/combos', label: 'Combo Offers', icon: Boxes },
   { to: '/admin/reviews', label: 'Reviews', icon: Star },
+  { to: '/admin/certificates', label: 'Certificate Management', icon: Award },
   { to: '/admin/partners', label: 'Partner Enquiries', icon: Handshake },
   { to: '/admin/instructors', label: 'Instructors', icon: Users },
   { to: '/admin/pages', label: 'Pages', icon: FileHeart },

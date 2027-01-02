@@ -204,3 +204,16 @@ The refund, delivery, privacy and terms pages are in `src/pages/LegalPage.jsx`. 
 
 ## The achievement on the homepage
 Open **Pages > Achievement on the homepage** to change the large 3D number, the words below it, or up to three smaller figures. The number takes figures, commas and a plus sign. Add only figures you can prove. The switch at the top hides the section.
+
+## Certificates
+
+**Certificate Management** in the menu. Nothing here happens by itself: you check the student, then you issue.
+
+1. **Issue New Certificate**: fill in the form and press **Generate Certificate**. It is a draft with its own ID. You can still edit or cancel it.
+2. Check the preview, then press **Send Certificate** or **Download PDF**. Either one issues it, and its details are locked from then on.
+3. **Sent successfully** means the mail server accepted it. **Failed** means the address was refused: press Retry and correct it. **Retry required** means a passing problem: try again later. A retry always uses the same certificate and ID.
+4. For a wrong detail after issuing, **Withdraw this certificate** and issue a new one.
+
+**Signature** sets who signs, with an optional picture of the signature. The words on course and class pages are under **Pages > How to get your certificate**. Anyone can check an ID at /verify-certificate, which never shows a name.
+
+Setup: run `supabase/certificates.sql` once, after `review-month-switch.sql`, and deploy the function `certificates` with JWT checking off (it checks the admin itself). It uses the mailbox secrets of `mailer`.

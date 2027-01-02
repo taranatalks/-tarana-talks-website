@@ -285,8 +285,20 @@ export const schemas = {
         { key: 'stats', label: 'Smaller figures (optional)', type: 'rows', item: 'figure', help: 'Up to three. Add only figures you can prove. Leave this empty to show none.', fields: [{ key: 'value', label: 'Figure', type: 'text', width: 'half', placeholder: 'For example, 10+' }, { key: 'label', label: 'What it counts', type: 'text', width: 'half', placeholder: 'For example, Years of teaching' }] },
       ] },
 
+      { title: 'How to get your certificate', when: is('certificate-guide'), fields: [
+        { key: 'on', label: 'Show this section on course and live class pages', type: 'switch', blank: true },
+        { key: 'title', label: 'Heading', type: 'text' },
+        { key: 'text', label: 'Description', type: 'textarea', rows: 4 },
+        { key: 'steps', label: 'Steps', type: 'rows', item: 'step', help: 'Write your exact certification rules here once you have decided them.', fields: titled },
+        { key: 'note', label: 'Who qualifies', type: 'textarea', rows: 2, help: 'Keep it clear that buying alone does not earn a certificate.' },
+      ] },
+      { title: 'Highlighted message', when: is('certificate-guide'), fields: [
+        { key: 'highlightTitle', label: 'Heading', type: 'text' },
+        { key: 'highlight', label: 'Message', type: 'textarea', rows: 3 },
+      ] },
+
       { title: 'Payment assistance', when: is('payment-help'), fields: [
-        { key: 'buttonOn', label: 'Show the floating "Having payment issues?" button', type: 'switch', blank: true },
+        { key: 'buttonOn', label: 'Show the floating Help button', type: 'switch', blank: true },
         { key: 'manualOn', label: 'Enable UPI payment assistance', type: 'switch', blank: true, help: 'Off: the panel offers WhatsApp support only.' },
         { key: 'title', label: 'Heading', type: 'text' },
         { key: 'intro', label: 'Introduction', type: 'textarea', rows: 3 },

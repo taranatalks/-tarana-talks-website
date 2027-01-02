@@ -42,6 +42,7 @@ export default function Footer() {
             {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
             {phone && <li><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></li>}
             <li><Link to="/contact">Contact us</Link></li>
+            <li><Link to="/verify-certificate">Check a certificate</Link></li>
             {location && <li>{location}</li>}
             <li><button type="button" onClick={openPaymentHelp}>Payment help</button></li>
           </Column>

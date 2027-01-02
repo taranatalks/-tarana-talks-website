@@ -14,6 +14,7 @@ const FounderPage = page(() => import('./pages/FounderPage.jsx'))
 const LegalPage = page(() => import('./pages/LegalPage.jsx'))
 const AboutPage = page(() => import('./pages/AboutPage.jsx'))
 const ContactPage = page(() => import('./pages/ContactPage.jsx'))
+const VerifyPage = page(() => import('./pages/VerifyPage.jsx'))
 const NotFoundPage = page(() => import('./pages/NotFoundPage.jsx'))
 const detail = () => import('./pages/DetailPages.jsx')
 const EbookPage = page(detail, 'EbookPage')
@@ -44,6 +45,7 @@ export const routes = [
       { path: '/founder', element: <FounderPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/contact', element: <ContactPage /> },
+      { path: '/verify-certificate', element: <VerifyPage /> },
       { path: '/refund-policy', element: <LegalPage type="refund" /> },
       { path: '/delivery-policy', element: <LegalPage type="delivery" /> },
       { path: '/privacy-policy', element: <LegalPage type="privacy" /> },

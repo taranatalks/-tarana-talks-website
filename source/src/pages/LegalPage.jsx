@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import PageHero from '../components/PageHero.jsx'
 
 /* The owner's rules in plain words. Have them checked by a legal adviser, and keep the date below in step with changes. */
-const updated = '26 December 2026'
+const updated = '2 January 2027'
 const documents = {
   privacy: {
     title: 'Privacy Policy',
@@ -14,6 +14,7 @@ const documents = {
       ['Partner enquiries', 'If you ask to become a partner, we keep your name, email, WhatsApp number and your answers about what you offer and play. We use them only to discuss a partnership, and only our administrators can see them. Ask us at any time to delete them.'],
       ['Reviews', 'A review shows your name, city, words, photos and video on our website once we approve it. Your email is never shown. We use it only to check whether you bought the product. Photos and videos are made smaller on your device before they are sent, and kept in our Google Drive. Approved ones can be viewed by anyone. Ask us at any time to remove your review and its files.'],
       ['Videos', 'Lesson and introduction videos play from YouTube. YouTube receives information about your visit only after you press play.'],
+      ['Certificates', 'If we issue you a certificate, we keep your name, email, the course or class, the dates and our own notes about your completion. We email the certificate to you. On our checking page, anyone with your Certificate ID can see that it is genuine, its course and its dates, but never your name or email. Someone who types a name there is told only whether it matches.'],
       ['Where it is kept', 'Our records are kept with Supabase, in a private Google Sheet and in Google Drive. Only authorised Tarana Talks administrators can open them, apart from approved reviews. We keep order records for as long as tax and accounting rules require.'],
       ['Your choices', 'You can ask to see, correct or delete your details by writing to contact@taranatalks.com. Clearing your browser data removes the visit number and your advertising choice.'],
     ],

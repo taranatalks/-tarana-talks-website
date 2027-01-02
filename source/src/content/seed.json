@@ -1024,6 +1024,37 @@
       "number": "1,000+",
       "text": "Helping aspiring musicians find their rhythm, build their skills and grow through the joy of music.",
       "stats": []
+    },
+    {
+      "id": "5a3c0f1e-6d0b-4c55-9a51-0c1d5b7e1a06",
+      "slug": "certificate-guide",
+      "title": "Complete Your Learning Journey. Earn Your Certificate.",
+      "photoId": null,
+      "createdAt": "2027-01-02T00:00:00Z",
+      "updatedAt": "2027-01-02T00:00:00Z",
+      "on": true,
+      "text": "At Tarana Talks, we believe every learning milestone deserves recognition. Successfully complete your course or live class, fulfil the certification requirements and receive your certificate of achievement directly in your registered email.",
+      "steps": [
+        {
+          "title": "Complete Your Course or Live Classes",
+          "text": "Finish the relevant course or complete the required live class sessions and learning activities."
+        },
+        {
+          "title": "Complete the Assessment",
+          "text": "Answer the required assessment questions to demonstrate your understanding and learning progress."
+        },
+        {
+          "title": "Verification",
+          "text": "Our team will review your completion and assessment. A verification call may be conducted where required."
+        },
+        {
+          "title": "Receive Your Certificate",
+          "text": "Once successfully verified and approved, your certificate will be issued and sent to your registered email address as a PDF."
+        }
+      ],
+      "note": "Certificates are awarded after completion and successful verification. A purchase alone does not qualify for one.",
+      "highlightTitle": "Your Achievement. Yours for a Lifetime.",
+      "highlight": "Once issued, your Tarana Talks certificate is yours to keep. You can download it, save it and share your achievement."
     }
   ]
 }

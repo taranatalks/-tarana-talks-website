@@ -6,6 +6,7 @@ import { useAdmin } from './AdminContext.jsx'
 const about = {
   achievement: ['Achievement on the homepage', 'The large 3D number after the opening, and the words below it.', '/'],
   founder: ['Founder page', 'Your name, photograph, story, vision and philosophy.', '/founder'],
+  'certificate-guide': ['How to get your certificate', 'The steps on every course and live class page.', '/courses'],
   tribute: ['Tribute on the eBooks page', 'The photograph and quotation of Pandit Ravi Shankar.', '/ebooks'],
 }
 

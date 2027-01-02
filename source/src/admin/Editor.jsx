@@ -185,7 +185,7 @@ function Form({ collection, record, parent }) {
             {record && (
               <div className="save-links">
                 {previewTo && <Link to={previewTo} className="link-btn"><Eye size={16} aria-hidden="true" />Preview page</Link>}
-                {collection === 'pages' && form.slug !== 'payment-help' && <a href={{ founder: '/founder', tribute: '/ebooks' }[form.slug] || '/'} target="_blank" rel="noopener" className="link-btn"><Eye size={16} aria-hidden="true" />See it on the website</a>}
+                {collection === 'pages' && form.slug !== 'payment-help' && <a href={{ founder: '/founder', tribute: '/ebooks', 'certificate-guide': '/courses' }[form.slug] || '/'} target="_blank" rel="noopener" className="link-btn"><Eye size={16} aria-hidden="true" />See it on the website</a>}
                 {!schema.fixed && <button type="button" className="link-btn link-btn--danger" onClick={() => setDeleting({ collection, record })}><Trash2 size={16} aria-hidden="true" />Delete</button>}
               </div>
             )}

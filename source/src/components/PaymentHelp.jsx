@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Check, Copy, LifeBuoy, MessageCircle, QrCode, Smartphone, X } from 'lucide-react'
+import { Check, CircleQuestionMark, Copy, LifeBuoy, MessageCircle, QrCode, Smartphone, X } from 'lucide-react'
 import Button from './Button.jsx'
 import { asset, whatsappTo } from '../utils/links.js'
 import { site } from '../data/site.js'
@@ -84,7 +84,7 @@ export default function PaymentHelp() {
   if (!help || help.buttonOn === false) return null
   return (
     <>
-      <button type="button" ref={fab} className="help-fab" aria-haspopup="dialog" onClick={() => setOpen(true)}><LifeBuoy size={20} aria-hidden="true" /><span>Having payment issues?</span></button>
+      <button type="button" ref={fab} className="help-fab" aria-haspopup="dialog" aria-label="Help with payments" onClick={() => setOpen(true)}><CircleQuestionMark size={18} aria-hidden="true" /><span>Help</span></button>
       {open && <Panel help={help} onClose={() => setOpen(false)} />}
     </>
   )
