@@ -70,3 +70,7 @@
 .cert-pick { cursor: pointer; }
 .cert-pick:focus-within { outline: 3px solid var(--accent); }
 @media (max-width: 900px) { .cert-one { grid-template-columns: 1fr; } }
+.cert-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.cert-reset { justify-self: start; }
+.cert-sheet > .field__help { margin: 12px 4px 4px; }
+.admin .range input { min-height: 0; padding: 0; border: 0; }

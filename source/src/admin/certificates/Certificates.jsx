@@ -6,6 +6,7 @@ import { ConfirmDialog, PageHeader } from '../ui.jsx'
 import { useAdmin } from '../AdminContext.jsx'
 import { newId } from '../../content/model.js'
 import { api, savePdf, showPdf } from './api.js'
+import { liftInk } from './ink.js'
 import '../crm/crm.css'
 import './certificates.css'
 
@@ -14,7 +15,7 @@ const date = (d) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', time
 const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 const mailWord = { Sent: 'Sent successfully' }
-const state = (c) => (c.status === 'Issued' ? mailWord[c.email_status] || c.email_status : c.status)
+const state = (c) => (c.status === 'Issued' ? mailWord[c.email_status] || c.email_status : c.status === 'Withdrawn' ? 'Revoked' : c.status)
 const tone = (c) => (c.status === 'Withdrawn' || ['Failed', 'Retry required'].includes(c.email_status) ? 'bad' : c.status === 'Draft' ? 'draft' : c.email_status === 'Sent' ? 'good' : 'plain')
 const Status = ({ c }) => <span className={`badge cert-state cert-state--${tone(c)}`}>{state(c)}</span>
 const needsRetry = (c) => c.status === 'Issued' && ['Failed', 'Retry required'].includes(c.email_status)
@@ -29,7 +30,7 @@ const Trouble = ({ error, retry }) => <div className="panel" role="alert"><h2>Th
 
 const views = [
   ['All', () => true], ['Sent', (c) => c.status === 'Issued' && c.email_status === 'Sent'], ['Not sent', (c) => c.status === 'Issued' && ['Not sent', 'Sending'].includes(c.email_status)],
-  ['Needs a retry', needsRetry], ['Drafts', (c) => c.status === 'Draft'], ['Withdrawn', (c) => c.status === 'Withdrawn'],
+  ['Needs a retry', needsRetry], ['Drafts', (c) => c.status === 'Draft'], ['Revoked', (c) => c.status === 'Withdrawn'],
 ]
 function List() {
   const { notify } = useAdmin()
@@ -56,7 +57,7 @@ function List() {
   return (
     <>
       <PageHeader title="Certificate Management" text="Check a student yourself, then make their certificate and email it.">
-        <Button variant="outline" size="sm" icon={PenLine} to="/admin/certificates/signature">Signature</Button>
+        <Button variant="outline" size="sm" icon={PenLine} to="/admin/certificates/signature">Signature Management</Button>
         <Button size="sm" icon={Plus} to="/admin/certificates/new">Issue New Certificate</Button>
       </PageHeader>
       {error ? <Trouble error={error} retry={load} /> : !list ? <p className="loading" role="status">Loading</p> : !list.length ? (
@@ -187,7 +188,7 @@ function Form({ draft, onSaved, onCancel }) {
           <section className="panel">
             <h2>Student details</h2>
             <div className="fields">
-              <label className="field field--half"><span className="field__label">Student full name</span><input required minLength={2} maxLength={80} autoComplete="off" {...put('name')} /><span className="field__help">Exactly as it should be printed.</span></label>
+              <label className="field field--half"><span className="field__label">Student full name</span><input required minLength={2} maxLength={80} autoComplete="off" {...put('name')} /><span className="field__help">Exactly as it should be printed. Anyone who checks the certificate’s ID sees it too.</span></label>
               <label className="field field--half"><span className="field__label">Registered email address</span><input type="email" required maxLength={200} autoComplete="off" {...put('email')} /><span className="field__help">The certificate is sent here.</span></label>
               <label className="field field--half"><span className="field__label">Course or live class name</span><input required maxLength={140} list="cert-products" autoComplete="off" placeholder="Choose one or type a name" value={v.course} onChange={(e) => choose(e.target.value)} /><datalist id="cert-products">{products.map((p) => <option key={p.id} value={p.title}>{p.category}</option>)}</datalist></label>
               <label className="field field--half"><span className="field__label">Category</span><select required {...put('category')}><option value="" disabled>Choose a category</option>{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -200,7 +201,7 @@ function Form({ draft, onSaved, onCancel }) {
           </section>
           <section className="panel">
             <h2>Verification details</h2>
-            <p className="panel__text">For your own records. The student and visitors never see these.</p>
+            <p className="panel__text">For your own records. Visitors never see these. The certificate mentions an assessment only when you answer Yes to it.</p>
             {questions.map(([k, q]) => (
               <div key={k} className="cert-ask" role="radiogroup" aria-label={q}>
                 <span>{q}</span>
@@ -258,7 +259,7 @@ function One({ id }) {
   }, [id])
   useEffect(() => { load() }, [load])
   // A draft is drawn again after each change. An issued one never changes.
-  const version = c && (c.status === 'Draft' ? c.updated_at : 'stored')
+  const version = c && (c.status === 'Draft' ? c.updated_at : `stored ${c.version}`)
   const [design, setDesign] = useState('')
   useEffect(() => {
     if (!version) return undefined
@@ -289,7 +290,7 @@ function One({ id }) {
     setBusy('')
   }
   if (edit) return <><div className="editor__head"><Back to={`/admin/certificates/${id}`}>Back</Back><h1>Edit {c.code}</h1></div><Form draft={c} onCancel={() => setEdit(false)} onSaved={async () => { await load(); setEdit(false) }} /></>
-  const facts = [['Student', c.name], ['Email', c.email], ['Course or class', c.course], ['Category', c.category], ['Instructor', c.instructor], ['Student ID', c.student_id], ['Completed on', date(c.completed_on)], ['Issued on', date(c.issued_on)]]
+  const facts = [['Student', c.name], ['Email', c.email], ['Course or class', c.course], ['Category', c.category], ['Instructor', c.instructor], ['Student ID', c.student_id], ['Completed on', date(c.completed_on)], ['Issued on', date(c.issued_on)], ['PDF version', c.version > 1 && String(c.version)]]
   const checks = [['Course or class completed', c.completed], ['Assessment completed', c.assessed], ['Verification call completed', c.called]]
   return (
     <>
@@ -302,7 +303,7 @@ function One({ id }) {
           <h2>{draft ? 'Check before you send' : 'Certificate details'}</h2>
           <dl className="status-list">{facts.filter(([, x]) => x).map(([k, x]) => <div key={k}><dt>{k}</dt><dd className={['Student', 'Email'].includes(k) ? 'is-key' : ''}>{x}</dd></div>)}</dl>
           <Progress busy={busy === 'send'} c={c.status === 'Issued' ? c : null} error={trouble} />
-          {c.status === 'Withdrawn' && <p className="offer-state">Withdrawn {when(c.withdrawn_at)}{c.withdrawn_why && `: ${c.withdrawn_why}`}. The public check says it is no longer valid.</p>}
+          {c.status === 'Withdrawn' && <p className="offer-state">Revoked {when(c.withdrawn_at)}{c.withdrawn_why && `: ${c.withdrawn_why}`}. The public check says so.</p>}
           <div className="cert-stack">
             {c.status === 'Issued' ? <Button icon={Mail} disabled={Boolean(busy)} onClick={() => setDialog('send')}>{needsRetry(c) ? 'Retry email' : c.sends ? 'Resend email' : 'Send Certificate'}</Button>
               : draft && <Button icon={Mail} disabled={Boolean(busy) || !blob} onClick={send}>{busy === 'send' ? 'Sending' : 'Send Certificate'}</Button>}
@@ -311,7 +312,7 @@ function One({ id }) {
             {draft && <Button variant="outline" icon={Pencil} disabled={Boolean(busy)} onClick={() => setEdit(true)}>Edit details</Button>}
             {draft && <Button variant="outline" icon={X} disabled={Boolean(busy)} onClick={() => setDialog('discard')}>Cancel</Button>}
           </div>
-          {draft ? <p className="field__help">Sending or downloading issues the certificate. After that its details are locked.</p> : c.status === 'Issued' && <button type="button" className="link-btn link-btn--danger" onClick={() => setDialog('withdraw')}>Withdraw this certificate</button>}
+          {draft ? <p className="field__help">Sending or downloading issues the certificate. After that its details are locked.</p> : c.status === 'Issued' && <div className="cert-more"><button type="button" className="link-btn" onClick={() => setDialog('redraw')}>Update to the current design</button><button type="button" className="link-btn link-btn--danger" onClick={() => setDialog('withdraw')}>Revoke this certificate</button></div>}
         </section>
       </div>
       <section className="panel">
@@ -323,72 +324,106 @@ function One({ id }) {
       {large && blob && <Large blob={blob} label={label} onClose={() => setLarge(false)} />}
       {dialog === 'send' && <SendDialog c={c} onClose={() => { setDialog(''); load() }} />}
       {dialog === 'discard' && <ConfirmDialog title="Discard this draft?" confirm="Discard draft" onClose={() => setDialog('')} onConfirm={async () => { await api.discard(c.id); notify('Draft discarded'); go('/admin/certificates', { replace: true }) }}><p>Nothing was sent. The ID {c.code} will not be used again.</p></ConfirmDialog>}
-      {dialog === 'withdraw' && <ConfirmDialog title={`Withdraw ${c.code}?`} confirm="Withdraw certificate" onClose={() => setDialog('')} onConfirm={async () => { await api.withdraw(c.id, why); setDialog(''); notify('Certificate withdrawn'); load() }}><p>Use this when a certificate was given by mistake or has a wrong detail. The public check will say that it is no longer valid, and it cannot be sent again. You can then issue a correct one.</p><label className="field"><span className="field__label">Reason <span className="field__required">(optional, for your records)</span></span><input value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} /></label></ConfirmDialog>}
+      {dialog === 'redraw' && <ConfirmDialog title="Update this certificate’s design?" confirm="Update design" onClose={() => setDialog('')} onConfirm={async () => { await api.redraw(c); setDialog(''); notify('The PDF is updated. Resend it if the student should have the new one.'); load() }}><p>The PDF is made again with today’s design, wording and signature. The ID {c.code} and all details stay the same, and the earlier PDF is kept.</p><p>The student still has the earlier PDF until you resend it.</p></ConfirmDialog>}
+      {dialog === 'withdraw' && <ConfirmDialog title={`Revoke ${c.code}?`} confirm="Revoke certificate" onClose={() => setDialog('')} onConfirm={async () => { await api.withdraw(c.id, why); setDialog(''); notify('Certificate revoked'); load() }}><p>Use this when a certificate was given by mistake or has a wrong detail. The public check will show it as Revoked, and it cannot be sent again. You can then issue a correct one.</p><label className="field"><span className="field__label">Reason <span className="field__required">(optional, for your records)</span></span><input value={why} maxLength={300} onChange={(e) => setWhy(e.target.value)} /></label></ConfirmDialog>}
     </>
   )
 }
 
-/** Trims the empty edges of a photo or scan of a signature, and makes white paper see-through. */
+/** Reads a photo or scan of a signature and takes the paper away. The strokes stay exactly as they are (see ink.js). */
 async function readSignature(file) {
   const bitmap = await createImageBitmap(file).catch(() => { throw new Error('This picture could not be opened. Use a PNG or JPG.') })
-  const s = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height))
-  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(bitmap.width * s), height: Math.round(bitmap.height * s) })
+  const k = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(bitmap.width * k), height: Math.round(bitmap.height * k) })
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data
-  let x0 = canvas.width, x1 = 0, y0 = canvas.height, y1 = 0
-  for (let i = 0; i < d.length; i += 4) {
-    const light = (d[i] + d[i + 1] + d[i + 2]) / 3
-    d[i + 3] = Math.round(d[i + 3] * Math.min(1, Math.max(0, (215 - light) / 70)))
-    if (d[i + 3] > 40) { const x = (i / 4) % canvas.width, y = Math.floor(i / 4 / canvas.width); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
-  }
-  if (x1 <= x0 || y1 <= y0) throw new Error('No signature was found. Use a dark signature on white paper.')
-  ctx.putImageData(img, 0, 0)
-  const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(1, 640 / w, 260 / h)
-  const out = Object.assign(document.createElement('canvas'), { width: Math.round(w * k), height: Math.round(h * k) })
-  out.getContext('2d').drawImage(canvas, x0, y0, w, h, 0, 0, out.width, out.height)
-  return out.toDataURL('image/png')
+  const ink = liftInk(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)
+  if (!ink || ink.width < 20 || ink.height < 8) throw new Error('No signature was found. Use a dark signature on plain white paper.')
+  Object.assign(canvas, { width: ink.width, height: ink.height })
+  ctx.putImageData(new ImageData(ink.data, ink.width, ink.height), 0, 0)
+  const s = Math.min(1, 1000 / Math.max(ink.width, ink.height))
+  if (s === 1) return canvas.toDataURL('image/png')
+  const small = Object.assign(document.createElement('canvas'), { width: Math.round(ink.width * s), height: Math.round(ink.height * s) })
+  const to = small.getContext('2d')
+  to.imageSmoothingQuality = 'high'
+  to.drawImage(canvas, 0, 0, small.width, small.height)
+  return small.toDataURL('image/png')
 }
+const sample = () => ({ code: `TT-${today().slice(0, 4)}-SAMPLE`, name: 'Student Name', course: 'Course or Class Name', assessed: true, instructor: 'Instructor Name', completed_on: today(), issued_on: today() })
+const Switch = ({ on, onChange, children }) => <button type="button" className="switch" role="switch" aria-checked={on} onClick={() => onChange(!on)}><i aria-hidden="true" /><span>{children}</span></button>
+const Slider = ({ label, value, show, ...rest }) => <label className="field range"><span className="field__label">{label}<output>{show}</output></span><input type="range" value={value} {...rest} /></label>
+
+/** Signature Management: the picture, its size and place, and a live preview on a real certificate. */
 function Signature() {
   const { notify } = useAdmin()
   const [v, setV] = useState(null)
+  const [saved, setSaved] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const load = useCallback(() => api.settings().then((s) => { setV(s); setError('') }, (e) => setError(e.message)), [])
+  const [blob, setBlob] = useState(null)
+  const [large, setLarge] = useState(false)
+  const take = (s) => { setV(s); setSaved(JSON.stringify(s)); setError('') }
+  const load = useCallback(() => api.settings().then(take, (e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    if (!v) return undefined
+    let live = true
+    const t = setTimeout(() => api.draw(sample(), v).then((b) => live && setBlob(b), (e) => live && setError(e.message)), 250)
+    return () => { live = false; clearTimeout(t) }
+  }, [v])
   if (!v) return <><Back />{error ? <Trouble error={error} retry={load} /> : <p className="loading" role="status">Loading</p>}</>
+  const set = (patch) => setV((x) => ({ ...x, ...patch }))
   const pick = async (e) => {
     const file = e.target.files[0]
     e.target.value = ''
     if (!file) return
-    try { const signature = await readSignature(file); setV((x) => ({ ...x, signature })); setError('') } catch (err) { setError(err.message) }
+    try { set({ signature: await readSignature(file), show_signature: true }); setError('') } catch (err) { setError(err.message) }
   }
   const save = async (e) => {
     e.preventDefault()
     setBusy(true)
-    try { setV(await api.settings(v)); setError(''); notify('Signature saved. New certificates will use it.') } catch (err) { setError(err.message) }
+    try { take(await api.settings(v)); notify('Saved. New certificates will use this.') } catch (err) { setError(err.message) }
     setBusy(false)
   }
+  const dirty = JSON.stringify(v) !== saved
+  const moved = Number(v.scale) !== 1 || Number(v.dx) || Number(v.dy)
   return (
     <>
-      <div className="editor__head"><Back /><h1>Authorised signature</h1></div>
-      <form className="panel" onSubmit={save}>
-        <p className="panel__text">This appears at the foot of each new certificate. Certificates already issued stay as they are.</p>
-        <div className="fields">
-          <label className="field field--half"><span className="field__label">Name of the person who signs</span><input required maxLength={60} value={v.signatory} onChange={(e) => setV({ ...v, signatory: e.target.value })} /></label>
-          <label className="field field--half"><span className="field__label">Their role</span><input required maxLength={60} value={v.role} onChange={(e) => setV({ ...v, role: e.target.value })} /></label>
-          <div className="field">
-            <span className="field__label">Picture of the signature <span className="field__required">(optional)</span></span>
-            {v.signature ? <div className="cert-signature"><img src={v.signature} alt="The signature" /></div> : <p className="field__help">Sign on white paper with a dark pen, take a clear photo and choose it here. The paper is removed for you. Without a picture, the line stays empty so you can sign a printed copy by hand.</p>}
-            <div className="image-field__actions">
-              <label className="link-btn cert-pick">{v.signature ? 'Replace' : 'Choose a picture'}<input type="file" accept="image/png,image/jpeg,image/webp" className="visually-hidden" onChange={pick} /></label>
-              {v.signature && <button type="button" className="link-btn link-btn--danger" onClick={() => setV({ ...v, signature: null })}>Remove</button>}
+      <div className="editor__head"><Back /><h1>Signature Management</h1></div>
+      <form className="cert-one" onSubmit={save}>
+        <section className="panel cert-sheet">
+          {blob ? <button type="button" onClick={() => setLarge(true)} aria-label="Open the preview at full size"><Sheet blob={blob} label="A sample certificate with these settings" /></button> : <p className="loading" role="status">Drawing the preview</p>}
+          <p className="field__help">A sample with the settings beside it. Certificates already issued keep the signature and design they have.</p>
+        </section>
+        <section className="panel">
+          <h2>Signature</h2>
+          <div className="fields">
+            <Switch on={v.show_signature} onChange={(on) => set({ show_signature: on })}>Show it on new certificates</Switch>
+            <div className="field">
+              {v.signature ? <div className="cert-signature"><img src={v.signature} alt="Your signature as it will be printed" /></div> : <p className="field__help">No signature yet. Sign on plain white paper with a dark pen, take a clear photo and choose it here. Only the paper is removed. Your handwriting is not changed.</p>}
+              <div className="image-field__actions">
+                <label className="link-btn cert-pick">{v.signature ? 'Replace' : 'Upload signature'}<input type="file" accept="image/png,image/jpeg,image/webp" className="visually-hidden" onChange={pick} /></label>
+                {v.signature && <button type="button" className="link-btn link-btn--danger" onClick={() => set({ signature: null })}>Remove</button>}
+              </div>
+            </div>
+            {v.signature && v.show_signature && <>
+              <Slider label="Size" min={0.5} max={1.6} step={0.05} value={v.scale} show={`${Math.round(v.scale * 100)}%`} onChange={(e) => set({ scale: Number(e.target.value) })} />
+              <Slider label="Left or right" min={-60} max={60} step={2} value={v.dx} show={Number(v.dx) ? `${Math.abs(v.dx)} ${v.dx < 0 ? 'left' : 'right'}` : 'Centre'} onChange={(e) => set({ dx: Number(e.target.value) })} />
+              <Slider label="Up or down" min={-20} max={40} step={1} value={v.dy} show={Number(v.dy) ? `${Math.abs(v.dy)} ${v.dy < 0 ? 'down' : 'up'}` : 'On the line'} onChange={(e) => set({ dy: Number(e.target.value) })} />
+              {moved ? <button type="button" className="link-btn cert-reset" onClick={() => set({ scale: 1, dx: 0, dy: 0 })}>Back to the standard size and place</button> : null}
+            </>}
+            <label className="field"><span className="field__label">Name below it</span><input required maxLength={60} value={v.signatory} onChange={(e) => set({ signatory: e.target.value })} /></label>
+            <label className="field"><span className="field__label">Role</span><input required maxLength={60} value={v.role} onChange={(e) => set({ role: e.target.value })} /></label>
+            <div className="field">
+              <Switch on={v.show_udyam} onChange={(on) => set({ show_udyam: on })}>Print the Udyam number in the small text</Switch>
+              <p className="field__help">{v.udyam ? <>Your number is <strong>{v.udyam}</strong>. Change</> : 'No number is saved, so none is printed. Add'} it under <Link className="text-link" to="/admin/settings/business-verification">Settings, Business Verification</Link>.</p>
             </div>
           </div>
-        </div>
-        {error && <p className="field__error" role="alert">{error}</p>}
-        <div className="btn-row cert-buttons"><Button type="submit" disabled={busy}>{busy ? 'Saving' : 'Save'}</Button></div>
+          {error && <p className="field__error" role="alert">{error}</p>}
+          <div className="btn-row cert-buttons"><Button type="submit" disabled={busy || !dirty}>{busy ? 'Saving' : dirty ? 'Save' : 'Saved'}</Button></div>
+        </section>
       </form>
+      {large && blob && <Large blob={blob} label="A sample certificate" onClose={() => setLarge(false)} />}
     </>
   )
 }

@@ -5,12 +5,15 @@
  */
 import { PDFDocument, PDFName, PDFString, rgb, setCharacterSpacing } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
+import qrcode from 'qrcode-generator'
 
 const W = 841.89, H = 595.28 // A4 landscape, in points
 const colour = (hex) => rgb(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255))
-const primary = colour('#463561'), accent = colour('#dbad43'), ink = colour('#26222e'), muted = colour('#5f596b'), line = colour('#cdc3de'), lilac = colour('#efecf4'), white = rgb(1, 1, 1)
+const primary = colour('#463561'), accent = colour('#dbad43'), ink = colour('#26222e'), primaryInk = colour('#2a1f3d'), muted = colour('#5f596b'), line = colour('#cdc3de'), lilac = colour('#efecf4'), white = rgb(1, 1, 1)
 const LEFT = 76, RIGHT = W - 76
-export const words = { eBook: 'the eBook', 'Online Course': 'the online course', 'Group Live Class': 'the group live class', 'One-on-One Class': 'the one-on-one class', Other: 'the programme' }
+const site = 'taranatalks.com/verify-certificate'
+/** What the certificate is, and what it is not. `udyam` is the registration number from Settings > Business Verification. */
+export const disclosure = (udyam) => `This is an independent institutional certificate issued by Tarana Talks, a private enterprise registered as an MSME under the Government of India’s Udyam Registration framework${udyam ? ` (${udyam})` : ''}. It recognises the learner’s completion and/or achievement within the stated programme. It is not a government-issued qualification, a university degree or a government accreditation, and Udyam registration is not government approval of this programme.`
 export const longDate = (d) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))
 
 /** The site's own shape: three tight corners and one wide curve, from the flag in the logo. */
@@ -56,33 +59,45 @@ export async function drawCertificate(c, files, signer = {}) {
   page.drawSvgPath(flag(26, 26, W - 52, H - 52, 6, 112), { x: 0, y: H, color: lilac, borderColor: primary, borderWidth: 1.6 })
   page.drawSvgPath(flag(38, 38, W - 76, H - 76, 4, 101), { x: 0, y: H, color: white, borderColor: accent, borderWidth: 0.9 })
   const mark = await doc.embedPng(files.mark)
-  const mw = 318
-  page.drawImage(mark, { x: W - 76 - mw, y: H - 128 - (mw * mark.height) / mark.width, width: mw, height: (mw * mark.height) / mark.width, opacity: 0.045 })
+  const mw = 216
+  page.drawImage(mark, { x: W - 92 - mw, y: H - 142 - (mw * mark.height) / mark.width, width: mw, height: (mw * mark.height) / mark.width, opacity: 0.045 })
 
   const logo = await doc.embedPng(files.logo)
-  page.drawImage(logo, { x: LEFT, y: H - 74 - (196 * logo.height) / logo.width, width: 196, height: (196 * logo.height) / logo.width })
-  const right = (v, y, size, font, color) => put(v, RIGHT - wide(v, size, font), y, size, font, color)
-  right('Certificate ID', 84, 9.5, regular, muted)
-  right(c.code, 100, 12, bold, primary)
+  page.drawImage(logo, { x: LEFT, y: H - 64 - (190 * logo.height) / logo.width, width: 190, height: (190 * logo.height) / logo.width })
 
-  put('Certificate of Completion', LEFT, 184, 30, bold, primary, -0.75)
-  put('This certificate is presented to', LEFT, 218, 12.5, regular, muted)
+  // The QR code opens this certificate's own page. Drawn as shapes, so it stays sharp at any size.
+  const address = `https://${site}/?id=${c.code}`
+  const qr = qrcode(0, 'M')
+  qr.addData(address)
+  qr.make()
+  const cells = qr.getModuleCount(), qs = 66, cell = qs / cells, qx = RIGHT - qs, qy = 58
+  let path = ''
+  for (let r = 0; r < cells; r++) for (let k = 0; k < cells; k++) if (qr.isDark(r, k)) path += `M${(k * cell).toFixed(3)} ${(r * cell).toFixed(3)}h${(cell + 0.02).toFixed(3)}v${(cell + 0.02).toFixed(3)}h-${(cell + 0.02).toFixed(3)}z`
+  page.drawSvgPath(path, { x: qx, y: H - qy, color: primaryInk })
+  const beside = (v, y, size, font, color) => put(v, qx - 16 - wide(v, size, font), y, size, font, color)
+  beside('Certificate ID', 74, 9.5, regular, muted)
+  beside(c.code, 90, 12.5, bold, primary)
+  beside('Scan to verify', 108, 9.5, regular, muted)
+
   const room = RIGHT - LEFT
-  const name = fit(c.name, bold, 50, 30, room, -0.032)
-  let y = 218 + 14 + name.size * 0.98
+  put('Certificate of Achievement', LEFT, 168, 30, bold, primary, -0.75)
+  put('This certificate is proudly awarded to', LEFT, 197, 12.5, regular, muted)
+  const name = fit(c.name, bold, 47, 28, room, -0.032)
+  let y = 197 + 12 + name.size * 0.98
   name.lines.forEach((l, i) => put(l, LEFT, y + i * name.size * 1.08, name.size, bold, primary, name.size * -0.032))
-  y += (name.lines.length - 1) * name.size * 1.08 + 22
+  y += (name.lines.length - 1) * name.size * 1.08 + 18
   page.drawRectangle({ x: LEFT, y: H - y, width: 72, height: 2.6, color: accent })
-  y += 32
-  put(`who has successfully completed ${words[c.category]}`, LEFT, y, 12.5, regular, muted)
-  const course = fit(c.course, bold, 23, 16, room - 40, -0.02)
-  y += 9 + course.size
+  y += 27
+  put('In recognition of successfully completing', LEFT, y, 12.5, regular, muted)
+  const course = fit(c.course, bold, 23, 15, 490, -0.02)
+  y += 8 + course.size
   course.lines.forEach((l, i) => put(l, LEFT, y + i * course.size * 1.2, course.size, bold, ink, course.size * -0.02))
-  y += (course.lines.length - 1) * course.size * 1.2 + 24
-  put('and has met the certification requirements of Tarana Talks.', LEFT, y, 12.5, regular, muted)
+  y += (course.lines.length - 1) * course.size * 1.2 + 21
+  // An assessment is only named when the records say that there was one.
+  put(`and fulfilling the learning ${c.assessed === false ? '' : 'and assessment '}requirements prescribed by Tarana Talks.`, LEFT, y, 12.5, regular, muted)
 
   // The foot: dates, teacher and signature, on one line.
-  const foot = 498
+  const foot = 452
   const facts = [['Completed on', longDate(c.completed_on)], ['Issued on', longDate(c.issued_on)], c.instructor && ['Instructor', c.instructor]].filter(Boolean)
   facts.forEach(([k, v], i) => {
     const x = LEFT + i * 146, f = fit(v, medium, 12.5, 9, 132, 0)
@@ -90,28 +105,30 @@ export async function drawCertificate(c, files, signer = {}) {
     put(k, x, foot, 9.5, regular, muted)
     f.lines.forEach((l, n) => put(l, x, foot + 17 + n * 12, f.size, medium, ink))
   })
-  const sx = RIGHT - 196
-  if (signer.signature) {
+  const sx = RIGHT - 184, sw = 168
+  if (signer.show_signature !== false && signer.signature) {
     const pic = await doc.embedPng(signer.signature)
-    const s = Math.min(170 / pic.width, 58 / pic.height)
-    page.drawImage(pic, { x: sx, y: H - foot + 23, width: pic.width * s, height: pic.height * s })
+    // One scale for both directions, so it is never stretched. It rests on the line, as if signed there.
+    const s = Math.min(176 / pic.width, 92 / pic.height) * (Number(signer.scale) || 1)
+    page.drawImage(pic, { x: sx + (sw - pic.width * s) / 2 + (Number(signer.dx) || 0), y: H - foot + 11 + (Number(signer.dy) || 0), width: pic.width * s, height: pic.height * s })
   }
-  page.drawLine({ start: { x: sx, y: H - foot + 20 }, end: { x: sx + 170, y: H - foot + 20 }, thickness: 1, color: primary })
-  put('Authorised signature', sx, foot, 9.5, regular, muted)
-  const who = fit(signer.signatory || 'Tarana Talks', medium, 12.5, 9, 165, 0)
-  put(who.lines[0], sx, foot + 17, who.size, medium, ink)
-  if (signer.role) put(signer.role, sx, foot + 31, 9.5, regular, muted)
+  page.drawLine({ start: { x: sx, y: H - foot + 20 }, end: { x: sx + sw, y: H - foot + 20 }, thickness: 0.9, color: primary })
+  const who = fit(signer.signatory || 'Tarana Talks', bold, 12.5, 9, sw, 0)
+  put(who.lines[0], sx, foot + 2, who.size, bold, ink)
+  if (signer.role) put(signer.role, sx, foot + 15, 9.5, regular, muted)
+  put('Tarana Talks', sx, foot + 27, 9.5, regular, muted)
 
-  const site = 'taranatalks.com/verify-certificate'
-  const lead = 'Confirm that this certificate is genuine at '
-  put(lead, LEFT, 549, 8.5, regular, muted)
-  const lx = LEFT + wide(lead, 8.5, regular)
-  put(site, lx, 549, 8.5, medium, primary)
-  const link = doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [lx, H - 553, lx + wide(site, 8.5, medium), H - 540], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(`https://${site}/?id=${c.code}`) } }))
-  page.node.set(PDFName.of('Annots'), doc.context.obj([link]))
+  // Who issued this, and what it is not. 8 points: small, and still easy to read on paper.
+  const size = 8, until = 628
+  const lines = ['']
+  disclosure(signer.show_udyam !== false && signer.udyam).split(' ').forEach((w) => { const next = `${lines.at(-1)} ${w}`.trim(); if (wide(next, size, regular) <= until) lines[lines.length - 1] = next; else lines.push(w) })
+  const first = 546 - (lines.length - 1) * 11
+  lines.forEach((l, i) => put(l, LEFT, first + i * 11, size, regular, muted))
+  const link = (x, top, w, h) => doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [x, H - top - h, x + w, H - top], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(address) } }))
+  page.node.set(PDFName.of('Annots'), doc.context.obj([link(qx, qy, qs, qs)]))
 
   const day = new Date(`${c.issued_on}T00:00:00Z`)
-  doc.setTitle(`Certificate of Completion, ${c.name}`, { showInWindowTitleBar: true })
+  doc.setTitle(`Certificate of Achievement, ${c.name}`, { showInWindowTitleBar: true })
   doc.setAuthor('Tarana Talks')
   doc.setSubject(`${c.course}. Certificate ${c.code}`)
   doc.setCreator('Tarana Talks')

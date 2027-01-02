@@ -69,3 +69,4 @@
 .verify__result dl div { display: grid; grid-template-columns: minmax(110px, 0.5fr) 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid rgb(51 38 74 / 0.14); }
 .verify__result dt { color: var(--muted); }
 .verify__result dd { font-weight: 600; overflow-wrap: anywhere; }
+.verify__note { padding-top: 22px; border-top: 1px solid var(--line); font-size: 0.9688rem; color: var(--muted); }

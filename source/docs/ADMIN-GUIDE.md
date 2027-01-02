@@ -212,8 +212,8 @@ Open **Pages > Achievement on the homepage** to change the large 3D number, the 
 1. **Issue New Certificate**: fill in the form and press **Generate Certificate**. It is a draft with its own ID. You can still edit or cancel it.
 2. Check the preview, then press **Send Certificate** or **Download PDF**. Either one issues it, and its details are locked from then on.
 3. **Sent successfully** means the mail server accepted it. **Failed** means the address was refused: press Retry and correct it. **Retry required** means a passing problem: try again later. A retry always uses the same certificate and ID.
-4. For a wrong detail after issuing, **Withdraw this certificate** and issue a new one.
+4. For a wrong detail after issuing, **Revoke this certificate** and issue a new one. **Update to the current design** makes its PDF again with today's design and signature, under the same ID.
 
-**Signature** sets who signs, with an optional picture of the signature. The words on course and class pages are under **Pages > How to get your certificate**. Anyone can check an ID at /verify-certificate, which never shows a name.
+**Signature Management** holds the signature, its size and place, who signs, and whether the Udyam number is printed. The number itself is under Settings > Business Verification. The signature picture is kept only in the private database, never in this repository. The words on course and class pages are under **Pages > How to get your certificate**. Anyone can check an ID at /verify-certificate, or by scanning its QR code. It shows Valid, Revoked or Not Found, with the student's name, the course and the issue date, and never an email or your notes.
 
-Setup: run `supabase/certificates.sql` once, after `review-month-switch.sql`, and deploy the function `certificates` with JWT checking off (it checks the admin itself). It uses the mailbox secrets of `mailer`.
+Setup: run `supabase/certificates.sql` and then `supabase/certificates-2.sql` once, after `review-month-switch.sql`, and deploy the function `certificates` with JWT checking off (it checks the admin itself). It uses the mailbox secrets of `mailer`.

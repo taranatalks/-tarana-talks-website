@@ -13,7 +13,7 @@ const check = ({ data, error }) => {
 }
 const rpc = async (name, args) => check(await client.rpc(name, args))
 const store = () => client.storage.from('certificates')
-const name = (c) => `${c.id}.pdf`
+const name = (c, version = c.version || 1) => `${c.id}${version > 1 ? `-${version}` : ''}.pdf`
 
 let files
 /** The fonts and pictures of the certificate, fetched once. */
@@ -38,8 +38,18 @@ export const api = {
       if (error || !data?.size) throw new Error('The stored PDF could not be loaded. Check your connection and try again.')
       return data
     }
-    const [{ drawCertificate }, signer, design] = await Promise.all([import('./draw.js'), api.settings(), parts()])
-    return new Blob([await drawCertificate(c, design, signer)], { type: 'application/pdf' })
+    return api.draw(c)
+  },
+  /** Draws it in the current design. `signer` is given while the signature is being set up. */
+  async draw(c, signer) {
+    const [{ drawCertificate }, now, design] = await Promise.all([import('./draw.js'), signer || api.settings(), parts()])
+    return new Blob([await drawCertificate(c, design, now)], { type: 'application/pdf' })
+  },
+  /** Gives an issued certificate the current design and signature. Same ID. Its earlier PDF is kept. */
+  async redraw(c) {
+    const { error } = await store().upload(name(c, c.version + 1), await api.draw(c), { contentType: 'application/pdf', upsert: true })
+    if (error) throw new Error('The new PDF could not be stored, so nothing was changed. Check your connection and try again.')
+    return rpc('cert_redraw', { p_id: c.id, p_version: c.version })
   },
   /** Stores the PDF that was just looked at, then locks the details. */
   async issue(c, blob) {

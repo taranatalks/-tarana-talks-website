@@ -18,8 +18,8 @@ function Sheet3D() {
         <div className="cert3d__face">
           <div className="cert3d__page">
             <Logo height={26} lazy />
-            <b>Certificate of Completion</b>
-            <span>This certificate is presented to</span>
+            <b>Certificate of Achievement</b>
+            <span>This certificate is proudly awarded to</span>
             <strong>Your Name</strong>
             <em />
             <u /><u />
