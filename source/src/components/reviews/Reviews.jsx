@@ -90,7 +90,7 @@ export default function Reviews({ item, data }) {
         <p className="review-note"><BadgeCheck size={18} aria-hidden="true" />We verify each review. It is posted only after we have checked it.</p>
       </div>
       {viewing !== null && <Viewer all={all} start={viewing} onClose={() => setViewing(null)} />}
-      {writing && <Suspense fallback={null}><ReviewForm item={item} onClose={() => setWriting(false)} /></Suspense>}
+      {writing && <Suspense fallback={null}><ReviewForm item={item} askMonth={data.ask_month !== false} onClose={() => setWriting(false)} /></Suspense>}
     </section>
   )
 }

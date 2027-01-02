@@ -51,7 +51,8 @@ function upload(url, file, onSent) {
 export async function sendReview({ month, ...review }, files, onProgress) {
   const { done, uploads, full } = await send('review', { ...review, consent: true, media: files.map((f) => ({ mime: f.type, bytes: f.size })) }, { tries: 2 })
   if (done) return {}
-  const kept = await rpc('review_month', { p_review: review.id, p_month: month }).then((r) => r.ok && r.json(), () => false)
+  // The month is asked only while it is switched on in the dashboard.
+  const kept = !month || await rpc('review_month', { p_review: review.id, p_month: month }).then((r) => r.ok && r.json(), () => false)
   if (!kept) throw new ShopError('The month could not be saved. Check your connection and try again.')
   const total = files.reduce((n, f) => n + f.size, 0) || 1
   let before = 0

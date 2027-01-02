@@ -10,7 +10,7 @@ const words = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent']
 const size = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
 /** A short form. Photos and the video are made smaller here, on the customer's own device, before anything is sent. */
-export default function ReviewForm({ item, onClose }) {
+export default function ReviewForm({ item, askMonth, onClose }) {
   const ref = useRef(null)
   const id = useRef(newKey())
   const jobs = useRef(new Map())
@@ -114,7 +114,7 @@ export default function ReviewForm({ item, onClose }) {
                 <span className="rate__word">{words[rating] || 'Tap to rate'}</span>
               </div>
               <label><span>Your review</span><textarea name="body" rows={4} required minLength={10} maxLength={1500} placeholder="What did you learn? What could be better?" /></label>
-              <label><span>{monthWords(item.type).ask}</span><select name="month" required defaultValue=""><option value="" disabled>Choose the month</option>{years.map(([y, list]) => <optgroup key={y} label={y}>{list.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}</optgroup>)}</select><small>Shown with your review.</small></label>
+              {askMonth && <label><span>{monthWords(item.type).ask}</span><select name="month" required defaultValue=""><option value="" disabled>Choose the month</option>{years.map(([y, list]) => <optgroup key={y} label={y}>{list.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}</optgroup>)}</select><small>Shown with your review.</small></label>}
 
               <div className="review-media">
                 <div className="review-media__add">

@@ -214,3 +214,6 @@
 
 .badge--language { background: #f3e6c4; color: #5f4710; }
 .txn-mail .badge--published { color: #fff; }
+.review-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.review-option > div { flex: 1 1 18rem; }
+.review-option .panel__text { margin-bottom: 0; }

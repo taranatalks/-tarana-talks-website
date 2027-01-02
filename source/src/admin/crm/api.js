@@ -33,6 +33,8 @@ export const crm = {
   students: (test, batch, search, limit) => rpc('crm_students', { p_test: test, p_batch: batch || null, p_search: search || null, p_limit: limit }),
   reviewOrders: async () => check(await client.rpc('crm_review_orders')),
   reviews: async () => check(await client.from('reviews').select('*, review_media(*)').in('status', ['Pending', 'Approved', 'Hidden']).order('created_at', { ascending: false }).order('position', { referencedTable: 'review_media' }).limit(1000)),
+  /** Whether the review form asks for the month. Give true or false to change it. */
+  reviewMonth: async (on = null) => check(await client.rpc('crm_review_month', { p_on: on })),
   setReview: (id, status, reply) => rpc('crm_review_set', { p_id: id, p_status: status, p_reply: reply }),
   deleteReview: (id) => rpc('crm_review_delete', { p_id: id }),
   partners: () => rpc('crm_partners'),

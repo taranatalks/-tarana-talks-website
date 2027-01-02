@@ -21,22 +21,33 @@ export default function Reviews() {
   const [error, setError] = useState('')
   const [view, setView] = useState('Pending')
   const [deleting, setDeleting] = useState(null)
-  const load = useCallback(() => Promise.all([crm.reviews(), crm.reviewOrders()]).then(([l, paid]) => { setList(l.map((r) => ({ ...r, paid: paid[r.id] }))); setError('') }).catch((e) => setError(e.message)), [])
+  const [asks, setAsks] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const load = useCallback(() => Promise.all([crm.reviews(), crm.reviewOrders(), crm.reviewMonth()]).then(([l, paid, on]) => { setAsks(on); setList(l.map((r) => ({ ...r, paid: paid[r.id] }))); setError('') }).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
   const save = async (r, status, reply, text) => {
     try { await crm.setReview(r.id, status, reply); notify(text); await load() } catch (e) { notify(e.message, 'error') }
+  }
+  const switchMonth = async () => {
+    setBusy(true)
+    try { const on = await crm.reviewMonth(!asks); setAsks(on); notify(on ? 'The review form asks for the month again' : 'The review form no longer asks for the month') } catch (e) { notify(e.message, 'error') }
+    setBusy(false)
   }
   const shown = list?.filter((r) => r.status === view) || []
   return (
     <>
       <PageHeader title="Reviews" text="Approve a review to show it on its product page. Approve critical ones too: buyers trust a page more when it shows them, and hiding honest criticism can mislead people." />
       {error ? <div className="panel" role="alert"><h2>The reviews could not be loaded</h2><p className="panel__text">{error}</p><Button onClick={load}>Try again</Button></div>
-        : !list ? <p className="loading" role="status">Loading</p> : (
+        : !list ? <p className="loading" role="status">Loading</p> : (<>
+          <section className="panel review-option">
+            <div><h2>Month of purchase</h2><p className="panel__text">{asks ? 'The review form asks “When did you buy it?”, or “When did you join?” for live classes. The month is shown with the review.' : 'The review form does not ask for the month. New reviews show the month they were written. Months already given stay on their reviews.'}</p></div>
+            <button type="button" className="switch" role="switch" aria-checked={asks} aria-label="Ask for the month of purchase" disabled={busy} onClick={switchMonth}><i aria-hidden="true" /><span>{asks ? 'On' : 'Off'}</span></button>
+          </section>
           <section className="panel">
             <div className="chips__row crm-filter">{views.map(([s, label]) => <button type="button" key={s} className="chip" aria-pressed={view === s} onClick={() => setView(s)}>{label} <span>{list.filter((r) => r.status === s).length}</span></button>)}</div>
             {shown.length ? <ul className="admin-reviews">{shown.map((r) => <Row key={r.id + r.updated_at} r={r} save={save} onDelete={() => setDeleting(r)} />)}</ul> : <p>{view === 'Pending' ? 'No reviews are waiting.' : 'Nothing here yet.'}</p>}
           </section>
-        )}
+        </>)}
       {deleting && <ConfirmDialog title="Delete this review for good?" confirm="Delete review" onClose={() => setDeleting(null)} onConfirm={async () => { await crm.deleteReview(deleting.id); setDeleting(null); notify('Review deleted'); load() }}><p>The words, name and email of {deleting.name} are erased. Photos and videos go to the bin in your Google Drive. Use Hide instead if you only want it off the website.</p></ConfirmDialog>}
     </>
   )
