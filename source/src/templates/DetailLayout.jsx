@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BookOpen, Lock, Play } from 'lucide-react'
+import { ArrowDown, BookOpen, Lock, Play } from 'lucide-react'
 import Price from '../components/Price.jsx'
 import PurchaseButton, { loadCheckout } from '../components/PurchaseButton.jsx'
 import Button from '../components/Button.jsx'
@@ -103,7 +103,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
             <div className="detail-hero__head">
               <h1>{item.title}</h1>
               {(byline || tags.some(Boolean)) && <p className="detail-hero__by">{byline}{tags.filter(Boolean).map((t) => <span key={t}>{t}</span>)}</p>}
-              {item.type !== 'combos' && score?.count > 0 && <a className="detail-hero__rating" href="#reviews"><Stars value={Number(score.average)} /><strong>{Number(score.average).toFixed(1)}</strong><span>{plural(score.count, 'review')}</span></a>}
+              {item.type !== 'combos' && score?.count > 0 && <a className="detail-hero__rating" href="#reviews"><Stars value={Number(score.average)} /><strong>{Number(score.average).toFixed(1)}</strong><span className="detail-hero__see">See {plural(score.count, 'review')}<ArrowDown size={18} aria-hidden="true" /></span></a>}
             </div>
             <div className="detail-hero__media">{media}</div>
             <div className="detail-hero__copy">
