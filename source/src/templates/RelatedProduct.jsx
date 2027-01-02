@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import Price from '../components/Price.jsx'
+import Rating from '../components/Rating.jsx'
 import ComboCover from '../components/ComboCover.jsx'
 import PurchaseButton from '../components/PurchaseButton.jsx'
 import { productTypes } from '../content/model.js'
@@ -20,6 +21,7 @@ export function FeatureCard({ entry }) {
       <div className="card__body">
         <p className="card__meta one__meta">{facts.map((f) => <span key={f}>{f}</span>)}</p>
         <h3><Link to={to}>{title}</Link></h3>
+        <Rating item={item} />
         {item.description && <p className="card__text">{item.description}</p>}
         <div className="one__foot" data-buy>
           <Price item={price} />

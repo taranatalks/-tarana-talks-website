@@ -1,3 +1,4 @@
+import Rating from '../components/Rating.jsx'
 import { Link } from 'react-router-dom'
 import DetailLayout from './DetailLayout.jsx'
 import RelatedProduct from './RelatedProduct.jsx'
@@ -28,6 +29,7 @@ export default function ComboTemplate({ item }) {
               <CoverImage item={i} className={`combo-list__cover combo-list__cover--${i.type}`} sizes="(max-width: 560px) 92px, 170px" />
               <div>
                 <h3>{i.title}</h3>
+                <Rating item={i} />
                 <p className="combo-list__kind">{[i.type === 'ebooks' ? 'eBook' : 'Course', i.level, i.person?.name].filter(Boolean).join(', ')}</p>
                 {i.description && <p>{i.description}</p>}
                 <p className="combo-list__foot"><span>By itself <strong>{money(i.price)}</strong></span> <Link className="text-link" to={`${productTypes[i.type].base}/${i.slug}`}>See this {productTypes[i.type].noun}<span className="visually-hidden">: {i.title}</span></Link></p>

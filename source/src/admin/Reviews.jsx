@@ -23,10 +23,13 @@ export default function Reviews() {
   const [deleting, setDeleting] = useState(null)
   const [asks, setAsks] = useState(true)
   const [busy, setBusy] = useState(false)
-  const load = useCallback(() => Promise.all([crm.reviews(), crm.reviewOrders(), crm.reviewMonth()]).then(([l, paid, on]) => { setAsks(on); setList(l.map((r) => ({ ...r, paid: paid[r.id] }))); setError('') }).catch((e) => setError(e.message)), [])
+  const load = useCallback(() => Promise.all([crm.reviews(), crm.reviewOrders(), crm.reviewMonth()]).then(([l, paid, on]) => { setAsks(on); setList(l.map((r) => ({ ...r, match: paid[r.id] }))); setError('') }).catch((e) => setError(e.message)), [])
   useEffect(() => { load() }, [load])
   const save = async (r, status, reply, text) => {
     try { await crm.setReview(r.id, status, reply); notify(text); await load() } catch (e) { notify(e.message, 'error') }
+  }
+  const verify = async (r, on) => {
+    try { await crm.verifyReview(r.id, on); notify(on ? 'Marked as a verified buyer' : 'The mark is removed'); await load() } catch (e) { notify(e.message, 'error') }
   }
   const switchMonth = async () => {
     setBusy(true)
@@ -45,7 +48,7 @@ export default function Reviews() {
           </section>
           <section className="panel">
             <div className="chips__row crm-filter">{views.map(([s, label]) => <button type="button" key={s} className="chip" aria-pressed={view === s} onClick={() => setView(s)}>{label} <span>{list.filter((r) => r.status === s).length}</span></button>)}</div>
-            {shown.length ? <ul className="admin-reviews">{shown.map((r) => <Row key={r.id + r.updated_at} r={r} save={save} onDelete={() => setDeleting(r)} />)}</ul> : <p>{view === 'Pending' ? 'No reviews are waiting.' : 'Nothing here yet.'}</p>}
+            {shown.length ? <ul className="admin-reviews">{shown.map((r) => <Row key={r.id + r.updated_at + r.verified} r={r} save={save} onDelete={() => setDeleting(r)} onVerify={(on) => verify(r, on)} />)}</ul> : <p>{view === 'Pending' ? 'No reviews are waiting.' : 'Nothing here yet.'}</p>}
           </section>
         </>)}
       {deleting && <ConfirmDialog title="Delete this review for good?" confirm="Delete review" onClose={() => setDeleting(null)} onConfirm={async () => { await crm.deleteReview(deleting.id); setDeleting(null); notify('Review deleted'); load() }}><p>The words, name and email of {deleting.name} are erased. Photos and videos go to the bin in your Google Drive. Use Hide instead if you only want it off the website.</p></ConfirmDialog>}
@@ -53,7 +56,8 @@ export default function Reviews() {
   )
 }
 
-function Row({ r, save, onDelete }) {
+function Row({ r, save, onDelete, onVerify }) {
+  const m = r.match
   const [reply, setReply] = useState(r.reply || '')
   const changed = reply.trim() !== (r.reply || '')
   return (
@@ -61,7 +65,9 @@ function Row({ r, save, onDelete }) {
       <div>
         <p className="admin-reviews__top"><Stars value={r.rating} /><strong>{r.name}</strong>{r.place && <span>{r.place}</span>}{r.verified && <span className="badge"><BadgeCheck size={14} aria-hidden="true" /> Verified buyer</span>}</p>
         <p className="admin-reviews__meta">{r.product_title}, {when(r.created_at)}{r.email && <>, {r.email}</>}</p>
-        {r.bought && <p className="admin-reviews__meta">Customer says: {monthWords(r.product_type).show.toLowerCase()} {monthName(r.bought.slice(0, 7))}. {r.paid ? `Order found: paid ${new Date(r.paid).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })}.` : 'No paid order with this email, so check it yourself.'}</p>}
+        {r.bought && <p className="admin-reviews__meta">Customer says: {monthWords(r.product_type).show.toLowerCase()} {monthName(r.bought.slice(0, 7))}.</p>}
+        <p className="admin-reviews__meta">{m ? <><strong>Paid order found with this {m.by}:</strong> {m.code}, paid {new Date(m.paid).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })}.{m.by === 'name' && (m.others > 0 ? ` ${m.others} more ${m.others === 1 ? 'customer has' : 'customers have'} this name, so check carefully.` : ' Check that it is the same person.')}</> : 'No paid order with this name or email, so check it yourself.'}</p>
+        {m && (m.by === 'name' || r.verified) && <button type="button" className="link-btn" onClick={() => onVerify(!r.verified)}>{r.verified ? 'Remove the Verified buyer mark' : 'Give the Verified buyer mark'}</button>}
         <p className="admin-reviews__body">{r.body}</p>
         {r.review_media.length > 0 && <ul className="admin-reviews__files">{r.review_media.map((m, i) => { const Icon = m.kind === 'video' ? Video : Image; const name = `${m.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}`; return <li key={m.id}><Icon size={17} aria-hidden="true" />{m.drive_id ? <a href={`https://drive.google.com/file/d/${m.drive_id}/view`} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}, {m.error ? problem(m.error) : 'moving to Google Drive'}</span>}{m.drive_id && r.status === 'Approved' && !m.shared && <span>{m.error ? `not visible yet, ${problem(m.error)}` : 'visible within 5 minutes'}</span>}</li> })}</ul>}
         <label className="admin-reviews__reply"><span>Public reply (optional)</span><textarea rows={2} maxLength={1000} value={reply} onChange={(e) => setReply(e.target.value)} /></label>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, CircleCheck, ImagePlus, Star, Video, X } from 'lucide-react'
+import { BadgeCheck, CircleCheck, ImagePlus, Star, UserCheck, Video, X } from 'lucide-react'
 import Button from '../Button.jsx'
 import { newKey, ShopError } from '../../utils/shop.js'
 import { limits, monthName, monthWords, pastMonths, sendReview } from '../../utils/reviews.js'
@@ -139,11 +139,12 @@ export default function ReviewForm({ item, askMonth, onClose }) {
                 )}
               </div>
 
+              <p className="review-form__name" id="review-name"><UserCheck size={19} aria-hidden="true" /><span><strong>Fill in your name correctly.</strong> Use the same name as when you {item.type === 'liveClasses' ? 'joined' : 'bought it'}. We use it to verify your purchase.</span></p>
               <div className="review-form__two">
-                <label><span>Your name</span><input name="name" autoComplete="name" required minLength={2} maxLength={60} /></label>
+                <label><span>Your name</span><input name="name" autoComplete="name" required minLength={2} maxLength={60} aria-describedby="review-name" /></label>
                 <label><span>City (optional)</span><input name="place" autoComplete="address-level2" maxLength={60} /></label>
               </div>
-              <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} aria-describedby="review-email" /><small id="review-email">Never shown. Use the one you bought with to get the Verified buyer mark.</small></label>
+              <label><span>Email (optional)</span><input name="email" type="email" autoComplete="email" maxLength={200} aria-describedby="review-email" /><small id="review-email">Never shown. With the email you bought with, we can verify your purchase faster.</small></label>
               <label className="checkout__trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
               <label className="checkout__consent"><input type="checkbox" required /><span>Tarana Talks may show my review, name, city, photos and video on its website. Everyone shown in them agrees, and a parent agrees for anyone under 18. See the <Link to="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>
               {error && <p className="checkout__error" role="alert">{error}</p>}

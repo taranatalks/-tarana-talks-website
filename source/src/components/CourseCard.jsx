@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Button from './Button.jsx'
 import Price from './Price.jsx'
+import Rating from './Rating.jsx'
 import CoverImage from './CoverImage.jsx'
 
 export default function CourseCard({ item }) {
@@ -12,6 +13,7 @@ export default function CourseCard({ item }) {
       </Link>
       <div className="card__body">
         <h3><Link to={to}>{item.title}</Link></h3>
+        <Rating item={item} />
         {item.person && <p className="card__by">with {item.person.name}</p>}
         <p className="card__text">{item.description}</p>
         <p className="card__meta">{item.level && <span className="level" data-level={item.level}>{item.level}</span>}{item.category && <span>{item.category}</span>}</p>

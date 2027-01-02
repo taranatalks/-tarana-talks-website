@@ -63,7 +63,7 @@ Customers write reviews on each product page, with up to 4 photos and one video 
 2. Choose **Approve** or **Hide**, and add a public reply if you like.
 3. Photos and videos of an approved review appear within about 5 minutes, after the Sheet has opened them to visitors.
 
-The customer also chooses the **month they bought it**, which is shown with the review. While you check a review, the dashboard shows that month beside the date of the real order, if there is one with that email. Older reviews show the month they were written. To stop or start asking for it, use the **Month of purchase** switch at the top of Reviews. It works on the website at once.
+The customer also chooses the **month they bought it**, which is shown with the review. While you check a review, the dashboard shows that month and the paid order found with the same email, or with the same name when no email was given. After a match by name, press **Give the Verified buyer mark** if you are sure it is the same person. The average stars of approved reviews appear on every card of that product. Older reviews show the month they were written. To stop or start asking for it, use the **Month of purchase** switch at the top of Reviews. It works on the website at once.
 
 **Verified buyer** is worked out for you: the email matches a paid order for that product. Students who paid you before the website existed can also write a review, without the mark. Approve honest critical reviews too. Do not write reviews for customers.
 

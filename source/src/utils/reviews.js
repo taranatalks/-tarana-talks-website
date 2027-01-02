@@ -47,9 +47,11 @@ function upload(url, file, onSent) {
   })
 }
 
+/** Sent when the email is left empty, because the server asks for one. The database stores nothing for it (supabase/review-ratings.sql). */
+const NO_EMAIL = 'no-email@review.invalid'
 /** Sends the words first, then each file, then says that everything has arrived. */
 export async function sendReview({ month, ...review }, files, onProgress) {
-  const { done, uploads, full } = await send('review', { ...review, consent: true, media: files.map((f) => ({ mime: f.type, bytes: f.size })) }, { tries: 2 })
+  const { done, uploads, full } = await send('review', { ...review, email: review.email || NO_EMAIL, consent: true, media: files.map((f) => ({ mime: f.type, bytes: f.size })) }, { tries: 2 })
   if (done) return {}
   // The month is asked only while it is switched on in the dashboard.
   const kept = !month || await rpc('review_month', { p_review: review.id, p_month: month }).then((r) => r.ok && r.json(), () => false)

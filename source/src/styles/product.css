@@ -277,3 +277,13 @@
 .review-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 24px; font-size: 0.9688rem; line-height: 1.5; color: var(--muted); }
 .review-note svg { flex: none; margin-top: 3px; color: #8a6412; }
 .review-form .review-note { margin-top: 2px; }
+
+/* ---------- Star rating on cards ---------- */
+.rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; font-size: 0.9375rem; line-height: 1.3; color: var(--primary); }
+.rating strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rating > span:last-child { color: var(--muted); }
+.rating--small { display: inline-flex; gap: 5px; margin: 1px 0 0; font-size: 0.875rem; }
+.combo-includes .rating svg { margin-top: 0; color: #c08a14; }
+
+.review-form .review-form__name { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin: 0; padding: 12px 14px; border-radius: 4px 4px 14px 4px; background: #f8efd9; color: var(--ink); font-size: 0.9375rem; line-height: 1.45; }
+.review-form__name svg { margin-top: 2px; color: #7a5a10; }

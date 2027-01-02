@@ -31,7 +31,9 @@ export const crm = {
   fulfilment: (id) => rpc('crm_fulfilment', { p_order: id }),
   sendEmail: (id, email, batch) => rpc('crm_send_email', { p_order: id, p_email: email, p_batch: batch || null }),
   students: (test, batch, search, limit) => rpc('crm_students', { p_test: test, p_batch: batch || null, p_search: search || null, p_limit: limit }),
-  reviewOrders: async () => check(await client.rpc('crm_review_orders')),
+  /** The paid order behind each review: { by: 'email' | 'name', paid, code, others }. */
+  reviewOrders: async () => check(await client.rpc('crm_review_matches')),
+  verifyReview: (id, on) => rpc('crm_review_verify', { p_id: id, p_on: on }),
   reviews: async () => check(await client.from('reviews').select('*, review_media(*)').in('status', ['Pending', 'Approved', 'Hidden']).order('created_at', { ascending: false }).order('position', { referencedTable: 'review_media' }).limit(1000)),
   /** Whether the review form asks for the month. Give true or false to change it. */
   reviewMonth: async (on = null) => check(await client.rpc('crm_review_month', { p_on: on })),

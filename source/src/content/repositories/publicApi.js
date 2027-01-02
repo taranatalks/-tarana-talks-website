@@ -16,6 +16,7 @@ async function together(url, key) {
     if (!all || !collectionNames.every((n) => n === 'combos' || Array.isArray(all[collections[n].table]))) return null
     const content = Object.fromEntries(collectionNames.map((n) => [n, (all[collections[n].table] || []).map((r) => fromRow(n, r, url))]))
     addLanguages(content, all.languages)
+    content.ratings = all.ratings || {}
     return content
   } catch { return null }
 }

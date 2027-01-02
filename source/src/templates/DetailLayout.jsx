@@ -68,6 +68,7 @@ const Secure = () => <p className="secure"><Lock size={16} aria-hidden="true" />
  */
 export default function DetailLayout({ item, parent, tags, byline, media, preview, noun, watch, buy, facts, children, related, offer = item }) {
   const reviews = useReviews(item.type === 'combos' ? null : item.id) // each product in a combo has its own reviews
+  const score = reviews || item.rating // the one from the build stands there until the reviews arrive
   const payable = offer.price != null && !buy.enquire
   useEarly(loadCheckout, payable) // the checkout is waiting when the Buy button is tapped
   // The language is chosen here, before the checkout. With two, nothing is chosen for the customer, so nobody pays for the wrong one by accident.
@@ -102,7 +103,7 @@ export default function DetailLayout({ item, parent, tags, byline, media, previe
             <div className="detail-hero__head">
               <h1>{item.title}</h1>
               {(byline || tags.some(Boolean)) && <p className="detail-hero__by">{byline}{tags.filter(Boolean).map((t) => <span key={t}>{t}</span>)}</p>}
-              {reviews?.count > 0 && <a className="detail-hero__rating" href="#reviews"><Stars value={Number(reviews.average)} /><strong>{Number(reviews.average).toFixed(1)}</strong><span>{plural(reviews.count, 'review')}</span></a>}
+              {item.type !== 'combos' && score?.count > 0 && <a className="detail-hero__rating" href="#reviews"><Stars value={Number(score.average)} /><strong>{Number(score.average).toFixed(1)}</strong><span>{plural(score.count, 'review')}</span></a>}
             </div>
             <div className="detail-hero__media">{media}</div>
             <div className="detail-hero__copy">

@@ -104,6 +104,7 @@ export function resolveContent(source, { includeDrafts = false } = {}) {
   const common = (type) => (r) => ({
     ...r,
     type,
+    rating: raw.ratings?.[r.id] || null, // { average, count } of its approved reviews
     category: categoryMap.get(r.categoryId)?.name || '',
     person: people.get(r.instructorId) || null,
     ...cover(r.coverId),
